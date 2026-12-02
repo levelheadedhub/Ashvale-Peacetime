@@ -2115,7 +2115,7 @@ function renderInfo(){
  const s=sel.filter(e=>!e.dead);
  if(placing&&placing.type==='bridge'){const tl=placing.tiles||[],c=costOf('bridge',0);itext.innerHTML=`<h3>${bName('bridge',0)}</h3><div class="pdesc">${tl.why?'<span style="color:#ff8a76">'+tl.why+'</span>':'Straight across a river, up to '+BRIDGE_MAX+' tiles of water, land at both ends. One laborer builds it plank by plank from his own bank.'}</div>${tl.ok?`<div class="phint">${costStr({w:c.w*tl.length})}</div>`:''}`;drawPortrait(null);return}
  if(placing&&LINE(placing.type)){const RD=placing.type==='road',c=costOf(placing.type,0),n=(placing.tiles||[]).filter(t=>t[2]).length;itext.innerHTML=`<h3>${RD?bName('road',0):tech[0].citadel?'Stone Wall':'Palisade'}</h3><div class="pdesc">${RD?'Cobbles: troops and laborers travel much faster. Can be laid over dirt tracks. Drag to lay it.':'Blocks enemy troops. Drag along the ground to draw it.'}</div><div class="phint">${costStr({g:c.g*n,w:c.w*n,...(c.s?{s:c.s*n}:{})})}</div>`;drawPortrait({cat:'b',type:RD?'road':'wall',team:0,tx:0,ty:0,w:1,h:1,complete:true,prog:1,x:T/2,y:T/2});return}
- if(placing){const d=B[placing.type];itext.innerHTML=`<h3>${bName(placing.type,0)}</h3><div class="pdesc">${placing.rocky?'<span style="color:#ff8a76">'+ROCKY+'</span>':placing.type==='hunt'&&placing.tx!=null?(placing.hw?'<span style="color:'+(placing.hw.cut?'#ff8a76':'#8fe07a')+'">'+(placing.hw.what?'Here: '+placing.hw.what+'. Favour −'+(4+placing.hw.cut)+'.':'Open land: favour −4.')+'</span>':'<span style="color:#ff8a76">Not here: no water, mines, keep or crown works.</span>'):bDesc(placing.type,0)}</div>`;drawPortrait({cat:'b',type:placing.type,team:0,tx:0,ty:0,w:d.w,h:d.h,complete:true,prog:1,x:d.w*T/2,y:d.h*T/2});return}
+ if(placing){const d=B[placing.type];itext.innerHTML=`<h3>${bName(placing.type,0)}</h3><div class="pdesc">${placing.rocky?'<span style="color:#ff8a76">'+ROCKY+'</span>':placing.type==='hunt'&&placing.tx!=null?(placing.hw?'<span style="color:'+(placing.hw.cut?'#ff8a76':'#8fe07a')+'">'+(placing.hw.what?'Here: '+placing.hw.what+'. Favour −'+(8+placing.hw.cut)+'.':'Open land: favour −8.')+'</span>':'<span style="color:#ff8a76">Not here: no water, mines, keep or crown works.</span>'):bDesc(placing.type,0)}</div>`;drawPortrait({cat:'b',type:placing.type,team:0,tx:0,ty:0,w:d.w,h:d.h,complete:true,prog:1,x:d.w*T/2,y:d.h*T/2});return}
  if(targetMode==='amove'){itext.innerHTML='<h3>Charge</h3>Tap a spot. Troops attack anything they meet on the way.';drawPortrait(s[0]);return}
  if(targetMode==='repair'){itext.innerHTML=`<h3>Repair</h3>Tap a damaged building. ${uPl('worker',0)} carrying goods hold onto them.`;drawPortrait(s[0]);return}
  if(targetMode==='rally'){itext.innerHTML='<h3>Rally point</h3>Tap where new troops should gather. Tap a gold mine or trees to send laborers straight to work.';drawPortrait(s[0]);return}
@@ -6079,7 +6079,7 @@ function negTend(){const G=PEACE&&PEACE.reign;if(!G||G.over)return;G.neg=Math.ma
 const reignOn=()=>!!(PEACE&&PEACE.reign&&!PEACE.reign.over);
 /* buildings folded into upgrades and decrees: the Mill, Granary and Guildhall are Marketplace upgrades, the Tilting Yard's tourney is held at the Tavern, the Almshouse is the Alms decree, the Tax Collector's House is a Keep upgrade (Shane, Nov 27) */
 /* what each building does for the people's mood, shown on the build buttons in peace so players see they build to keep the people happy (Shane, Nov 27) */
-const BFAV={flowers:.25,tavern:8,market:6,garden:6,granary:5,tilt:4,statue:4,well:3,chapel:4,dungeon:-5,toll:-3,hunt:-4,taxhouse:-2,school:5}/* a small sting: the first build every ruler makes (Shane, Nov 30) */;
+const BFAV={flowers:.25,tavern:8,market:6,garden:6,granary:5,tilt:4,statue:4,well:3,chapel:4,dungeon:-10,toll:-6,hunt:-8,taxhouse:-2,school:5}/* a small sting: the first build every ruler makes (Shane, Nov 30) */;
 const FOLDED=['guild','alms'];/* the Flour Mill stands on its own again, among the farms (Shane, Nov 30) */
 /* one of a kind: once it stands (or is going up) it leaves the laborers' menu (Shane, Nov 30) */
 const MANY=['well','tavern','flowers','toll','school'];const oneBuilt=t=>(['market','chapel','roost'].includes(t)||B[t].legacy&&!MANY.includes(t))&&ents.some(e=>!e.dead&&e.team===0&&e.type===t);/* the Tax House is a building of its own again (Shane, Nov 29) *//* the Granary and the Arena stand on their own: favour buildings (Shane, Nov 27) */
@@ -6103,9 +6103,9 @@ function greedTax(){return reignOn()&&taxmen()?1.25:1}
 function greedGold(){const n=t=>ents.filter(e=>!e.dead&&e.team===0&&e.type===t&&e.complete).length;return{hunt:n('hunt')*90,toll:n('toll')*30,walls:0}}
 function greedParts(){if(!reignOn())return[];const P=[],n=t=>ents.filter(e=>!e.dead&&e.team===0&&e.type===t&&e.complete);
  if(taxmen())P.push(['The Royal Tax Collectors',-6]);
- if(n('dungeon').length)P.push(['The Dungeon: they fear it',-5]);
- for(const h of n('hunt'))P.push(['The Royal Hunting Grounds'+(h.hwhat?' ('+h.hwhat+')':''),-(4+(h.hcut||0))]);
- {const k=n('toll').length;if(k)P.push([k>1?k+' Toll Gates':'A Toll Gate',-(k*(k+5)/2)])}// 3, then 4, 5… each
+ if(n('dungeon').length)P.push(['The Dungeon: they fear it',-10]);
+ for(const h of n('hunt'))P.push(['The Royal Hunting Grounds'+(h.hwhat?' ('+h.hwhat+')':''),-(8+(h.hcut||0))]);
+ {const k=n('toll').length;if(k)P.push([k>1?k+' Toll Gates':'A Toll Gate',-(k*(k+11)/2)])}// 6, then 7, 8… each
  
  const G=PEACE.reign;if(G&&G.mods){G.mods=G.mods.filter(m=>m.until>gameTime);for(const m of G.mods)P.push([m.n,m.v])}
  return P}
