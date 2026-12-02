@@ -6678,7 +6678,8 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button,label.chk');if(
 const GAME_VERSION=window.GAME_VERSION;
 // ---- play stats: a few anonymous events to PostHog (no SDK, no recording, no cookies) ----
 // Add ?notrack to the game's address once on a device to stop that device being counted.
-const PH_KEY='phc_zdZuU5SLbXMt4zdv8vpVuiiZZQD87YuwzqDhW78pm4pS',PH_URL='https://us.i.posthog.com/i/v0/e/';
+/* Ashvale: Peacetime is a separate game: until it has its own analytics, leaderboard and multiplayer server, these point nowhere so nothing here reaches Ashvale Wars' services */
+const PH_KEY='',PH_URL='https://peacetime.invalid/';
 let phId=null,phOff=false,phStart=0;
 try{if(/[?&]notrack\b/.test(location.search))localStorage.setItem('ashvale_notrack','1');phOff=localStorage.getItem('ashvale_notrack')==='1';
  phId=localStorage.getItem('ashvale_pid');if(!phId){phId='p_'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ashvale_pid',phId)}}catch(e){phId=phId||'p_'+Math.random().toString(36).slice(2)}
@@ -6730,8 +6731,8 @@ function peaceLeave(how){if(!PEACE||PEACE.left)return;PEACE.left=1;track('peace_
 window.addEventListener('pagehide',()=>{if(PEACE&&running){track('peace_session',{how:'closed',...peaceInfo()})}});
 setInterval(()=>{if(!PEACE)return;for(const t of ['tavern','market','statue']){const b=ents.find(e=>!e.dead&&e.team===0&&e.type===t&&e.complete);if(b&&!PEACE['b_'+t]){PEACE['b_'+t]=1;track('legacy_built',{type:t,peace_minutes:peaceMin()})}}},5000);
 // ---- multiplayer: match code, invites, lobby, chat (relay server on Render) ----
-const MP_URL='wss://ashvale-wars-mp.onrender.com/ws';
-const GAME_URL=!/^https?:$/.test(location.protocol)?'https://ashvale-wars.onrender.com/':location.origin+location.pathname;// the app (capacitor://) shares web links
+const MP_URL='wss://peacetime.invalid/ws';
+const GAME_URL=!/^https?:$/.test(location.protocol)?'https://ashvale-peacetime.onrender.com/':location.origin+location.pathname;// the app (capacitor://) shares web links
 const MP={ws:null,status:'off',retry:0,timer:null,wakeT:null,tab:'battle',confirmLeave:false};
 function getMatch(){try{const m=JSON.parse(localStorage.getItem('ashvale_match')||'null');return m&&m.code?m:null}catch(e){return null}}
 function setMatch(m){try{if(m)localStorage.setItem('ashvale_match',JSON.stringify(m));else localStorage.removeItem('ashvale_match')}catch(e){}}
