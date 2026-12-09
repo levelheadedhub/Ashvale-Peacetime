@@ -828,14 +828,16 @@ function ember(){const bs=ents.filter(b=>!b.dead&&b.cat==='b'&&b.complete&&b.tea
  const b=bs[(rng()*bs.length)|0];b.burn=12+rng()*12;TSTRIKE=true;hit(null,b,b.maxHp*.04);TSTRIKE=false;if(b.type==='keep'&&!b.dead)b.hp=Math.max(b.hp,Math.round(b.maxHp/3));
  HK.fx({k:'puff',x:b.x,y:b.y-b.h*T*.3,t:0,d:.8});if(!b.dead&&human(b.team))note(b.team,'Embers on the ash wind set thy '+bName(b.type,b.team)+' alight!',true)}
 const TALL={tower:7,keep:6,castle:6,wyrmlair:0,wall:1,torch:1.5,road:0,plot:0,paddock:.5};
+/* the realm's hidden mood (set by the page from favour, Shane, Dec 8): a happy realm gets less rain and more game, a despairing one more rain and less */
+let RAIN_GAP=1,RAIN_LEN=1,WILD_MUL=1;
 function rainTick(dt){
  if(TORN&&TORN.ph!=='fade'&&!RAIN.on){RAIN.on=true;RAIN.end=gameTime+30;RAIN.bt=12+rng()*8}// let the rain roll in before the first bolt
  if(TORN&&TORN.ph!=='fade')RAIN.storm=!!TORN.lt;// only some tornadoes bring lightning (about 1 in 3, and those are milder)
  if(TORN)RAIN.torn=true;// a tornado's storm (lightning only kindles buildings away from the funnel, see TORN_CALM)
  if(TORN&&TORN.ph!=='fade')RAIN.end=Math.max(RAIN.end,gameTime+20);
- if(!RAIN.on&&gameTime>=RAIN.next){RAIN.on=true;RAIN.end=gameTime+35+rng()*150;RAIN.ash=!!LP().ash;RAIN.snow=!!LP().snow;RAIN.fog=!!LP().fog;RAIN.fogL=RAIN.fog?(rng()<.68?1:2):0;RAIN.storm=!RAIN.ash&&!RAIN.snow&&!RAIN.fog&&rng()<.45;RAIN.bt=RAIN.ash?8+rng()*10:12+rng()*10}// the first bolt waits until the rain is plainly falling
+ if(!RAIN.on&&gameTime>=RAIN.next){RAIN.on=true;RAIN.end=gameTime+(35+rng()*150)*RAIN_LEN;RAIN.ash=!!LP().ash;RAIN.snow=!!LP().snow;RAIN.fog=!!LP().fog;RAIN.fogL=RAIN.fog?(rng()<.68?1:2):0;RAIN.storm=!RAIN.ash&&!RAIN.snow&&!RAIN.fog&&rng()<.45;RAIN.bt=RAIN.ash?8+rng()*10:12+rng()*10}// the first bolt waits until the rain is plainly falling
  if(RAIN.on&&RAIN.ash){RAIN.bt-=dt;if(RAIN.bt<=0){RAIN.bt=14+rng()*22;ember()}}
- if(RAIN.on&&gameTime>=RAIN.end){RAIN.on=false;RAIN.storm=false;RAIN.torn=false;RAIN.ash=false;RAIN.snow=false;RAIN.fog=false;RAIN.next=gameTime+300+rng()*600}
+ if(RAIN.on&&gameTime>=RAIN.end){RAIN.on=false;RAIN.storm=false;RAIN.torn=false;RAIN.ash=false;RAIN.snow=false;RAIN.fog=false;RAIN.next=gameTime+(300+rng()*600)*RAIN_GAP}
  if(RAIN.on&&RAIN.storm){RAIN.bt-=dt;if(RAIN.bt<=0){RAIN.bt=10+rng()*22;bolt()}}
  for(let i=FIRES.length-1;i>=0;i--){const f=FIRES[i];f.t-=dt;if(f.t<=0){FIRES.splice(i,1);if(terrain[f.i]===1){fellTree(f.i);HK.decal({k:'scorch',x:(f.i%MW+.5)*T,y:(((f.i/MW)|0)+.5)*T,t:0,life:90,r:22})}}}
  for(const b of ents)if(b.burn>0&&!b.dead&&b.cat==='b'){b.burn-=dt;TSTRIKE=true;if(rng()<dt)hit(null,b,Math.max(3,b.maxHp*.005));TSTRIKE=false;if(b.type==='keep'&&!b.dead)b.hp=Math.max(b.hp,Math.round(b.maxHp/3));if(b.burn<=0)b.burn=0}}
@@ -1040,7 +1042,7 @@ function critOk(x,y){const tx=tileOf(x),ty=tileOf(y);return inMap(tx,ty)&&walk(t
 function spawnCritters(){
  if(nightK()>.25)return;const first=!ents.some(e=>e.type==='deer'||e.type==='rabbit');// the map starts (and each morning begins) well stocked
  const sc=Math.sqrt(MW*MH/5184);// grows with map width, not area, so big 4-kingdom maps don't overflow with game
- for(const type of ['deer','rabbit']){const C=CR[type],have=ents.filter(e=>!e.dead&&e.cat==='c'&&e.type===type).length,cap=Math.max(1,Math.round(C.max*sc));
+ for(const type of ['deer','rabbit']){const C=CR[type],have=ents.filter(e=>!e.dead&&e.cat==='c'&&e.type===type).length,cap=Math.max(1,Math.round(C.max*sc*WILD_MUL));
   let herds=first?12:2,cnt=have;
   for(let tries=0;tries<(first?400:60)&&herds>0&&cnt<cap;tries++){const x=(rng()*MW)|0,y=(rng()*MH)|0;if(!walk(x,y)||terrain[idx(x,y)]!==0)continue;
    let wood=false;for(let dy=-2;dy<=2&&!wood;dy++)for(let dx=-2;dx<=2;dx++)if(inMap(x+dx,y+dy)&&terrain[idx(x+dx,y+dy)]===1){wood=true;break}

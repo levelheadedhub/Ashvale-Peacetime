@@ -783,27 +783,30 @@ function spentMine(g,cx,cy){const hs=(a,b)=>hash(Math.round(cx/T)*7+a,Math.round
   g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(bx+1.5,by+2,r,r*.7,0,0,TAU);g.fill();g.fillStyle=k%3?'#8e877b':'#a39c90';g.beginPath();g.arc(bx,by,r,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(bx-r*.3,by-r*.3,r*.45,0,TAU);g.fill()}
  const wx=cx+16*(hs(9,1)>.5?1:-1),wy=cy+10;g.strokeStyle='#5e4228';g.lineWidth=1.8;g.beginPath();g.arc(wx,wy,5.5,.4,TAU-.9);g.stroke();g.lineWidth=1.1;g.beginPath();for(let k=0;k<4;k++){const a=k*Math.PI/4+.3;g.moveTo(wx,wy);g.lineTo(wx+Math.cos(a)*5.5,wy+Math.sin(a)*5.5)}g.stroke();
 }
-function snowFir(g,px,py,s){g.fillStyle='rgba(60,80,110,.25)';g.beginPath();g.ellipse(px+4,py+2,s*.4,s*.16,0,0,TAU);g.fill();
+function snowFir(g,px,py,s){s*=1+Math.max(0,TREE_M)*.22-Math.max(0,-TREE_M)*.15;g.fillStyle='rgba(60,80,110,.25)';g.beginPath();g.ellipse(px+4,py+2,s*.4,s*.16,0,0,TAU);g.fill();
  g.fillStyle='#3d2c1e';g.fillRect(px-1.2,py-4,2.4,6);
  const tiers=[['#173229',1],['#1d3c31',.8],['#25483a',.6],['#2c5243',.4]];
- tiers.forEach(([c,k],i)=>{const by=py-2-i*s*.22,hw=s*.36*k,tp=by-s*.42;g.fillStyle=c;g.beginPath();g.moveTo(px-hw,by);g.lineTo(px+hw,by);g.lineTo(px,tp);g.closePath();g.fill();
+ tiers.forEach(([c,k],i)=>{c=treeCol(c);const by=py-2-i*s*.22,hw=s*.36*k,tp=by-s*.42;g.fillStyle=c;g.beginPath();g.moveTo(px-hw,by);g.lineTo(px+hw,by);g.lineTo(px,tp);g.closePath();g.fill();
   g.fillStyle='#f2f6fa';g.beginPath();g.moveTo(px-hw*.92,by-1);g.lineTo(px-hw*.35,by-3.2);g.lineTo(px+hw*.1,by-1.6);g.lineTo(px+hw*.6,by-3);g.lineTo(px+hw*.92,by-1);g.lineTo(px+hw*.6,by-.2);g.lineTo(px-hw*.6,by-.2);g.closePath();g.fill();
   g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.moveTo(px-hw*.28,tp+s*.16);g.lineTo(px,tp);g.lineTo(px+hw*.22,tp+s*.14);g.closePath();g.fill()})}
-function pine(g,px,py,s){
+/* a tree's colour in the realm's mood: browner and drier in despair, a livelier green in delight */
+function treeCol(c){const M=TREE_M;if(!M)return c;const n=parseInt(c.slice(1),16);let r=n>>16,gg=(n>>8)&255,b=n&255;
+ if(M<0){const k=-M*.6;r+=(120-r)*k;gg+=(98-gg)*k;b+=(60-b)*k}else{const k=M*.35;r+=(70-r)*k*.4;gg+=(150-gg)*k;b+=(60-b)*k*.4}return'rgb('+(r|0)+','+(gg|0)+','+(b|0)+')'}
+function pine(g,px,py,s){s*=1+Math.max(0,TREE_M)*.25-Math.max(0,-TREE_M)*.15;
  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(px+4,py+2,s*.55,s*.22,0,0,TAU);g.fill();
- g.fillStyle='#4a3420';g.fillRect(px-1.5,py-4,3,6);
- const tiers=[['#1f4a26',1],['#2a5f30',.78],['#3a7a3c',.55]];
- tiers.forEach(([c,k],i)=>{g.fillStyle=c;g.beginPath();const by=py-3-i*s*.28,hw=s*.5*k;g.moveTo(px-hw,by);g.lineTo(px+hw,by);g.lineTo(px,by-s*.55);g.closePath();g.fill()});
+ g.fillStyle='#4a3420';g.fillRect(px-1.5,py-4-(TREE_M<-.4?3:0),3,6+(TREE_M<-.4?3:0));
+ const tiers=[['#1f4a26',1],['#2a5f30',.78],['#3a7a3c',.55]].slice(0,TREE_M<=-.75?2:3);
+ tiers.forEach(([c,k],i)=>{c=treeCol(c);k*=TREE_M<-.4?.8:1;g.fillStyle=c;g.beginPath();const by=py-3-i*s*.28,hw=s*.5*k;g.moveTo(px-hw,by);g.lineTo(px+hw,by);g.lineTo(px,by-s*.55);g.closePath();g.fill()});
 }
 function boulder(g,cx,cy,r,h){g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(cx+3,cy+r*.5,r*1.05,r*.45,0,0,TAU);g.fill();
  const gr=g.createRadialGradient(cx-r*.35,cy-r*.45,r*.1,cx,cy,r*1.1);gr.addColorStop(0,'#aea89c');gr.addColorStop(.6,'#7a746a');gr.addColorStop(1,'#545049');
  g.fillStyle=gr;g.beginPath();for(let i=0;i<8;i++){const a=i/8*TAU,rr=r*(.85+hash(i,h*99|0)*.25);i?g.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.8):g.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.8)}g.closePath();g.fill();
  g.strokeStyle='rgba(20,14,8,.6)';g.lineWidth=1;g.stroke();g.strokeStyle='rgba(0,0,0,.3)';g.beginPath();g.moveTo(cx-r*.2,cy-r*.3);g.lineTo(cx+r*.1,cy+r*.1);g.stroke()}
 // a Thornwood tree: a gnarled near-black trunk and a dense crown of deep teal, with thorny twigs sticking out
-function thornTree(g,px,py,s,h){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(px+4,py+2,s*.55,s*.22,0,0,TAU);g.fill();
+function thornTree(g,px,py,s,h){s*=1+Math.max(0,TREE_M)*.22-Math.max(0,-TREE_M)*.15;g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(px+4,py+2,s*.55,s*.22,0,0,TAU);g.fill();
  g.strokeStyle='#0d1412';g.lineWidth=3.4;g.lineCap='round';g.beginPath();g.moveTo(px,py+1);g.quadraticCurveTo(px+(h-.5)*6,py-s*.25,px+(h-.5)*3,py-s*.5);g.stroke();
  g.lineWidth=1.4;g.beginPath();g.moveTo(px-1,py-2);g.lineTo(px-5,py+1);g.moveTo(px+1,py-2);g.lineTo(px+5,py+2);g.stroke();// roots
- const cy=py-s*.62;for(const [ox,oy,r,c] of [[-s*.26,s*.08,s*.3,'#071a18'],[s*.24,s*.1,s*.3,'#071a18'],[0,-s*.12,s*.36,'#0a2422'],[-s*.12,-s*.02,s*.26,'#0f302d'],[s*.12,-s*.2,s*.2,'#143c38']]){g.fillStyle=c;g.beginPath();g.arc(px+ox+(h-.5)*3,cy+oy,r,0,TAU);g.fill()}
+ const cy=py-s*.62;for(const [ox,oy,r,c] of [[-s*.26,s*.08,s*.3,'#071a18'],[s*.24,s*.1,s*.3,'#071a18'],[0,-s*.12,s*.36,'#0a2422'],[-s*.12,-s*.02,s*.26,'#0f302d'],[s*.12,-s*.2,s*.2,'#143c38']]){g.fillStyle=treeCol(c);g.beginPath();g.arc(px+ox+(h-.5)*3,cy+oy,r,0,TAU);g.fill()}
  g.fillStyle='rgba(110,170,150,.12)';g.beginPath();g.arc(px-s*.1,cy-s*.22,s*.13,0,TAU);g.fill();
  g.strokeStyle='#0a1210';g.lineWidth=1;for(let k=0;k<4;k++){const a=hash(k*3,h*97|0)*TAU,r0=s*.34,x0=px+Math.cos(a)*r0,y0=cy+Math.sin(a)*r0*.8;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0+Math.cos(a)*4,y0+Math.sin(a)*4);g.stroke()}
  g.lineCap='butt'}
@@ -1285,7 +1288,7 @@ const HLINES={
  giant:['Brute... SMASH.','Crush... small ones.','Hungry.','Mountain... wakes.']
 };
 /* recorded voices: vo/<side>_<unit>_<n>.mp3 (cut from the ElevenLabs batches). Missing or not yet loaded -> phone voice instead */
-const VO_N={worker:7,spear:12,archer:3,knight:3,warden:3,ranger:3,champion:3,giant:4},VOB={};let voLoading=false,voSrc=null;
+const VO_N={worker:7,spear:12,archer:3,knight:3,warden:3,ranger:3,champion:3,giant:4,captain:3},VOB={};let voLoading=false,voSrc=null;
 const audQ=[];let audBusy=0;
 /* a stalled download can't block the queue: each job gets 20 s */
 function audPump(){while(audBusy<2&&audQ.length){const j=audQ.shift();audBusy++;let done=false;const fin=()=>{if(done)return;done=true;audBusy--;setTimeout(audPump,60)};Promise.race([Promise.resolve().then(j),new Promise(r=>setTimeout(r,20000))]).catch(()=>{}).finally(fin)}}
@@ -1297,7 +1300,7 @@ function voLoad(){if(voLoading||!AC)return;voLoading=true;
   audLoad(()=>getBuf('vo/'+k+'.mp3').then(b=>decBuf('vo/'+k,b)).then(buf=>{VOB[k]=buf}).catch(()=>{}))}}
 function voPlay(u,n){// n = clip number (1-based) in this unit's batch; true if a recording played
  const k=(isHorde(u.team)?'hd':'hg')+'_'+u.type+'_'+n,buf=VOB[k];if(muted)return true;if(!buf||!AC||AC.state!=='running')return false;
- try{if(voSrc){try{voSrc.stop()}catch(e){}}const src=AC.createBufferSource(),g=AC.createGain();src.buffer=buf;g.gain.value=u.type==='giant'?.62:.5;src.connect(g);g.connect(OUT);src.start();voSrc=src;src.onended=()=>{if(voSrc===src)voSrc=null};
+ try{if(voSrc){try{voSrc.stop()}catch(e){}}const src=AC.createBufferSource(),g=AC.createGain();src.buffer=buf;g.gain.value=u.type==='giant'?.62:u.type==='captain'?.55:.5;if(u.rate)src.playbackRate.value=u.rate;src.connect(g);g.connect(OUT);src.start();voSrc=src;src.onended=()=>{if(voSrc===src)voSrc=null};
   try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}return true}catch(e){return false}}
 const VSET={giant:[.4,.8],worker:[.75,.92],spear:[.6,.9],archer:[.72,.95],knight:[.55,.88],warden:[.5,.86],ranger:[.68,.92],champion:[.45,.85]};
 let lastSpeak=0,pickedVoice=null,lineIdx={};
@@ -4729,9 +4732,9 @@ function ambTick(){const now=performance.now()/1000,dt=Math.min(.1,now-(amb.last
    else if(u.t>=2.1&&!u.lift){u.lift=1;w.order={k:'idle'};w.path=null;w.hidden=true;u.wx=w.x;u.wy=w.y}
    else if(u.lift&&u.t>=3.5){w.dead=true;w.hp=0;u.vic=null;u.took=1;HK.changed()}}
   if(u.t>5.2)amb.ufo=null}
- amb.nextBird-=dt;if(amb.nextBird<=0&&!amb.birds.length&&nightK()<.5){amb.nextBird=25+Math.random()*40;
-  const n=3+(Math.random()*5|0),a=Math.random()*TAU,sp=55+Math.random()*25,dx=Math.cos(a),dy=Math.sin(a),cx=vx+vw/2-dx*(vw*.7),cy=vy+vh/2-dy*(vh*.7);
-  for(let i=0;i<n;i++){const k=i-(n-1)/2;amb.birds.push({x:cx-dx*Math.abs(k)*22+(-dy)*k*20,y:cy-dy*Math.abs(k)*22+dx*k*20,vx:dx*sp,vy:dy*sp,ph:Math.random()*TAU,life:(Math.max(vw,vh)*1.6)/sp})}}
+ amb.nextBird-=dt;if(amb.nextBird<=0&&!amb.birds.length&&nightK()<.5){amb.nextBird=(25+Math.random()*40)*(1+MOOD.d*2.5)/(1+MOOD.u*3);
+  if(MOOD.d<=.75){const n=3+(Math.random()*5|0)+Math.round(MOOD.u*5)-Math.round(MOOD.d*3),a=Math.random()*TAU,sp=55+Math.random()*25,dx=Math.cos(a),dy=Math.sin(a),cx=vx+vw/2-dx*(vw*.7),cy=vy+vh/2-dy*(vh*.7);
+  for(let i=0;i<n;i++){const k=i-(n-1)/2;amb.birds.push({x:cx-dx*Math.abs(k)*22+(-dy)*k*20,y:cy-dy*Math.abs(k)*22+dx*k*20,vx:dx*sp,vy:dy*sp,ph:Math.random()*TAU,life:(Math.max(vw,vh)*1.6)/sp})}}}
  for(const b of amb.birds){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;b.ph+=dt*(9+Math.sin(b.life)*2)}amb.birds=amb.birds.filter(b=>b.life>0);
  amb.nextMon-=dt;if(amb.mon){amb.mon.t+=dt;if(amb.mon.t>7)amb.mon=null}
  else if(amb.nextMon<=0){amb.nextMon=4;// she's due: keep watching every few seconds until a lake is in view, instead of giving up for another 7-13 minutes
@@ -5623,8 +5626,11 @@ function spawnCaptain(){if(capt())return capt();const k=myB('keep')[0];if(!k)ret
 let captTap=0;
 function captChip(){let b=$('#captBtn');const u=PEACE&&capt();if(!b){const ab=$('#armyBtn');if(!ab)return;b=document.createElement('button');b.className='sbtn';b.id='captBtn';b.title='Thy Captain';b.setAttribute('aria-label','Thy Captain');
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9l3 3 4-6 4 6 3-3-1 9H6z"/><path d="M6 21h12"/></svg><em class="lbl">Captain</em>';ab.parentNode.insertBefore(b,ab);
-  b.addEventListener('click',e=>{e.stopPropagation();initAudio();const c=capt();if(!c)return;if(b.classList.contains('alert')){sfx('sel');sbFocus();return}sfx('sel');dutyPop()})/* the chip opens his card: orders and his men (Shane, Nov 30) *//* a second tap, however much later, goes to him, as long as nothing else was tapped between (Shane, Nov 27) */;document.addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#captBtn'))captTap=0},true)}
+  b.addEventListener('click',e=>{e.stopPropagation();initAudio();const c=capt();if(!c)return;try{captSay(c)}catch(er){}if(b.classList.contains('alert')){sfx('sel');sbFocus();return}sfx('sel');dutyPop()})/* the chip opens his card: orders and his men (Shane, Nov 30) *//* a second tap, however much later, goes to him, as long as nothing else was tapped between (Shane, Nov 27) */;document.addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#captBtn'))captTap=0},true)}
  const h=!u;if(b.hidden!==h)b.hidden=h}
+/* the Captain answers when called: 'Sire?', 'At your command.', 'What do you need, my liege?'. As the realm sinks into despair his voice drags, slower and heavier (Shane, Dec 8) */
+let captLine=0,captSpoke=0;function captSay(c){if(!voicesOn||muted)return;const now=performance.now();if(now-captSpoke<500)return;captSpoke=now;captLine=(captLine+1+((Math.random()*2)|0))%3;
+ if(!voPlay({team:c.team,type:'captain',rate:1-MOOD.d*.3+MOOD.u*.04},captLine+1))try{voMiss()}catch(e){}}
 function guardDisbandAsk(list){list=list.filter(u=>!u.dead&&u.team===0&&u.type==='guard');if(!list.length)return;const n=list.length,cap=list.some(u=>u.capt);
  let el=$('#disbandPop');if(!el){el=document.createElement('div');el.id='disbandPop';document.body.appendChild(el)}
  el.innerHTML=`<div class="rp"><h3>Disband ${n>1?n+' guards':'this guard'}?</h3><p>${n>1?'They hang up their spears and go home to their families.':'He hangs up his spear and goes home to his family.'} The people breathe easier with fewer guards about, but there will be ${n>1?'fewer':'one fewer'} to stop thieves and bandits.${cap?' <b>Thy Captain is among them:</b> the guard will have no captain.':''}</p>
@@ -6190,18 +6196,35 @@ function paintGilded(g,w,h){g.save();g.globalCompositeOperation='source-atop';co
 /* ---------- who the ruler is becoming (Shane, Nov 23: like Fable) ----------
    Greed (its buildings, guards, crushing taxes) greys and darkens the realm: crows over the keep, a black banner.
    A beloved ruler's realm glows warm: flowers by the cabins, butterflies in the air. Seen everywhere, no meter needed. */
-let MOOD={g:0,k:0};
+let MOOD={g:0,k:0,d:0,u:0};/* d: despair, u: delight, both hidden: favour moving either way from where it started (Shane, Dec 8) */
+var TREE_M=0;
 function moodRaw(){if(!PEACE)return{g:0,k:0};const G=PEACE.reign,tx=G?Object.values(G.tax).reduce((a,b)=>a+b,0):0;
- const g=clamp(greedN()*.17+Math.min(.35,guardN()*.035)+Math.max(0,tx-8)*.05,0,1),k=clamp(((PEACE.fav==null?40:PEACE.fav)-55)/30,0,1)*(1-g);return{g,k}}
-function moodTick(){const m=moodRaw();MOOD.g+=(m.g-MOOD.g)*.06;MOOD.k+=(m.k-MOOD.k)*.06}
-function drawMoodTint(){const g0=MOOD.g,k0=MOOD.k;if(!PEACE||(g0<.03&&k0<.03))return;ctx.save();ctx.setTransform(1,0,0,1,0,0);const w=W*DPR,h=H*DPR;
+ const g=clamp(greedN()*.17+Math.min(.35,guardN()*.035)+Math.max(0,tx-8)*.05,0,1),f=PEACE.fav==null?40:PEACE.fav,f0=PEACE.fav0==null?40:PEACE.fav0,d=clamp((f0-f)/(f0-10),0,1),u=clamp((f-f0)/45,0,1),k=Math.max(clamp((f-55)/30,0,1),u)*(1-g);return{g,k,d,u}}/* d reaches 1 at 10 favour, where the people rise */
+function moodTick(){const m=moodRaw();MOOD.g+=(m.g-MOOD.g)*.06;MOOD.k+=(m.k-MOOD.k)*.06;MOOD.d+=(m.d-MOOD.d)*.04;MOOD.u+=(m.u-MOOD.u)*.04;
+ const d=MOOD.d,u=MOOD.u;RAIN_GAP=(1+u*1.4)/(1+d*1.2);RAIN_LEN=(1+d*.8)/(1+u*.6);WILD_MUL=Math.max(.15,1+u*.8-d*.85);
+ /* the trees answer slowly: a new look only when the mood has moved a full step */const tb=Math.round((u-d)*4)/4;if(PEACE&&tb!==TREE_M){TREE_M=tb;try{renderTerrain()}catch(e){}}}
+function drawMoodTint(){const g0=MOOD.g,k0=MOOD.k,d0=MOOD.d,u0=MOOD.u;if(!PEACE||(g0<.03&&k0<.03&&d0<.03&&u0<.03))return;ctx.save();ctx.setTransform(1,0,0,1,0,0);const w=W*DPR,h=H*DPR;
  if(g0>=.03){ctx.globalCompositeOperation='saturation';ctx.globalAlpha=Math.min(.6,g0*.65);ctx.fillStyle='#808080';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='multiply';ctx.globalAlpha=g0*.35;ctx.fillStyle='#6a6070';ctx.fillRect(0,0,w,h)}
+ /* despair: the green drains out and the land goes dry and dusty */if(d0>=.03){ctx.globalCompositeOperation='saturation';ctx.globalAlpha=Math.min(.7,d0*.7);ctx.fillStyle='#808080';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='multiply';ctx.globalAlpha=d0*.32;ctx.fillStyle='#9a8058';ctx.fillRect(0,0,w,h)}
  if(k0>=.03){ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=k0*.4;ctx.fillStyle='#ffcc70';ctx.fillRect(0,0,w,h)}
+ /* delight: richer colours and more sunshine */if(u0>=.03){ctx.globalCompositeOperation='saturation';ctx.globalAlpha=u0*.22;ctx.fillStyle='hsl(110,100%,50%)';ctx.fillRect(0,0,w,h);const day=1-nightK();
+  if(day>.2){ctx.globalCompositeOperation='screen';ctx.globalAlpha=u0*.07*day;ctx.fillStyle='#fff1c8';ctx.fillRect(0,0,w,h);
+   if(u0>.3&&!(RAIN&&RAIN.on)){const tm=performance.now()/1000,a=(u0-.3)*.22*day;for(let i=0;i<4;i++){const x0=w*(.1+i*.27)+Math.sin(tm*.15+i)*w*.04,bw=w*(.07+.03*Math.sin(tm*.2+i*2));const gr=ctx.createLinearGradient(x0,0,x0+h*.5,h);gr.addColorStop(0,'rgba(255,240,190,'+a+')');gr.addColorStop(1,'rgba(255,240,190,0)');ctx.fillStyle=gr;ctx.globalAlpha=1;ctx.beginPath();ctx.moveTo(x0,0);ctx.lineTo(x0+bw,0);ctx.lineTo(x0+bw+h*.5,h);ctx.lineTo(x0+h*.5,h);ctx.closePath();ctx.fill()}}}}
  ctx.restore()}
 function drawExp(g){const t=performance.now()/1000;for(const b of ents){if(b.dead||b.team!==0||!b.complete||!b.exp||(b.type!=='market'&&b.type!=='tavern'))continue;const x0=b.tx*T,y0=b.ty*T,w=B[b.type].w*T;
   if(b.type==='market'){const cols=['#c0402a','#e8bb52','#2f5aa8','#5a9a3a'];for(let r=0;r<b.exp;r++){const y=y0+8+r*10,sag=6;for(let i=0;i<9;i++){const f=i/8,x=x0+4+f*(w-8),yy=y+Math.sin(f*Math.PI)*sag+Math.sin(t*2+i)*.6;poly(g,[x-3,yy,x+3,yy,x,yy+6],cols[(i+r)%4],OL,.4)}}}
   else{const ln=b.exp*2;for(let i=0;i<ln;i++){const x=x0+8+i*(w-16)/Math.max(1,ln-1),y=y0+T*.9+Math.sin(t*1.5+i)*1;g.strokeStyle='#3a2a1c';g.lineWidth=1;g.beginPath();g.moveTo(x,y-6);g.lineTo(x,y-2);g.stroke();circ(g,x,y+1,3,'#ffcf6a',OL,.5);g.save();g.globalAlpha=.25+.1*Math.sin(t*3+i);circ(g,x,y+1,8,'#ffcf6a');g.restore()}if(b.exp>=2){rr(g,x0+w-6,y0+T*1.4,12,9,1,'#7a5434',OL,.6);g.fillStyle='#e8bb52';g.fillRect(x0+w-3,y0+T*1.4+3,6,2)}}}}
-function drawMood(g){if(!PEACE)return;const t=performance.now()/1000,gm=MOOD.g,km=MOOD.k;
+/* despair blows through the streets: tumbleweeds bouncing along and litter fluttering in the wind */
+const DRIFT=[];let driftLast=0;
+function driftTick(){const now=performance.now()/1000,dt=Math.min(.1,now-(driftLast||now));driftLast=now;if(paused||!running||!PEACE){if(!PEACE)DRIFT.length=0;return}
+ const d=MOOD.d,vx=cam.x,vy=cam.y,vw=W/cam.z,vh=H/cam.z,want=[d>.2?Math.round((d-.15)*6):0,d>.1?Math.round(d*16):0];
+ for(const [kind,n] of [['tw',want[0]],['tr',want[1]]]){const have=DRIFT.filter(o=>o.k===kind).length;if(have<n&&Math.random()<dt*1.2){const tw=kind==='tw';DRIFT.push({k:kind,x:vx-30,y:vy+vh*(.15+Math.random()*.8),vx:(tw?45:60)+Math.random()*35,ph:Math.random()*TAU,r:tw?7+Math.random()*5:0,c:['#e8dcc0','#cbb994','#a88f6a','#f0ece0'][(Math.random()*4)|0]})}}
+ for(const o of DRIFT){o.x+=o.vx*dt;o.ph+=dt*(o.k==='tw'?o.vx/(o.r||6):6);if(o.k==='tr')o.y+=Math.sin(o.ph*.7)*dt*14}
+ for(let i=DRIFT.length-1;i>=0;i--){const o=DRIFT[i];if(o.x>vx+vw+40||o.y<vy-60||o.y>vy+vh+60||(MOOD.d<.08&&Math.random()<dt))DRIFT.splice(i,1)}}
+function drawDrift(g){if(!DRIFT.length)return;g.save();for(const o of DRIFT){if(o.k==='tw'){const hop=Math.abs(Math.sin(o.ph*.35))*8,y=o.y-hop;g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(o.x,o.y+o.r*.7,o.r*(1-hop/20),o.r*.3,0,0,TAU);g.fill();
+  g.strokeStyle='#8a6a3a';g.lineWidth=1.1;g.beginPath();for(let k=0;k<7;k++){const a=o.ph+k*.9;g.moveTo(o.x+Math.cos(a)*o.r,y+Math.sin(a)*o.r);g.quadraticCurveTo(o.x+Math.cos(a+2)*o.r*.3,y+Math.sin(a+2)*o.r*.3,o.x+Math.cos(a+3.4)*o.r,y+Math.sin(a+3.4)*o.r)}g.stroke();g.strokeStyle='#b8925a';g.beginPath();g.arc(o.x,y,o.r*.8,o.ph,o.ph+4);g.stroke()}
+  else{g.save();g.translate(o.x,o.y);g.rotate(Math.sin(o.ph)*1.2);g.scale(1,.4+.6*Math.abs(Math.cos(o.ph*1.3)));g.fillStyle=o.c;g.fillRect(-3.5,-2.5,7,5);g.strokeStyle='rgba(60,40,20,.5)';g.lineWidth=.6;g.strokeRect(-3.5,-2.5,7,5);g.restore()}}g.restore()}
+function drawMood(g){if(!PEACE)return;const t=performance.now()/1000,gm=MOOD.g,km=MOOD.k;try{driftTick();drawDrift(g)}catch(e){}
  if(gm>.2){const k=ents.find(e=>!e.dead&&e.team===0&&e.type==='keep');if(k){const n=Math.round(gm*9);for(let i=0;i<n;i++){const a=t*(.5+i*.07)+i*2.3,r=40+(i*29)%70,x=k.x+Math.cos(a)*r,y=k.y-60+Math.sin(a)*r*.4,fl=Math.sin(t*9+i)*3;
    g.strokeStyle='#121014';g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.moveTo(x-7,y-fl);g.quadraticCurveTo(x-3,y-2,x,y);g.quadraticCurveTo(x+3,y-2,x+7,y-fl);g.stroke()}
   if(gm>.4){const px=k.tx*T+6,py=k.ty*T-6,wv=Math.sin(t*2)*3;g.fillStyle='#3a2a1c';g.fillRect(px-1.5,py-44,3,46);g.beginPath();g.moveTo(px+1.5,py-44);g.quadraticCurveTo(px+14,py-40+wv,px+26,py-42+wv);g.lineTo(px+22,py-34+wv);g.lineTo(px+26,py-26+wv);g.quadraticCurveTo(px+14,py-28+wv,px+1.5,py-26);g.closePath();g.fillStyle='#2a0a10';g.fill();g.strokeStyle='#0a0406';g.lineWidth=1;g.stroke()}}}
@@ -6492,7 +6515,7 @@ function paintRuin(g,tc,H){const s=(H?.8:1);
 function stayInAshvale(){for(const e of ents)if(!e.dead&&e.cat==='u'&&e.team>0&&KINGS.includes(e.team)&&hostile(0,e.team)&&!CR[e.type])kill(e);// stragglers of the beaten kingdoms (a dragon hiding in the fog) don't haunt the peace
  try{localStorage.removeItem(PEACE_START)}catch(e){} const army=ents.filter(e=>!e.dead&&e.team===0&&canSettle(e)).length,spoils=army*DISBAND_PAY;R[0].g=spoils+PEACE_PURSE;/* every ruler starts the peace on the same footing: wages for every soldier, and the same purse left once they're paid, big army or small (Shane, Nov 27) */
  let dry=0;for(const m of ents)if(!m.dead&&m.cat==='m'&&m.type!=='hoard'){kill(m);dry++}/* the war has exhausted the gold of the region: from now on the crown lives on its people's crops, trade and taxes */
- MOOD={g:0,k:0};PEACE={got:{},t0:gameTime,tax0:stats.tax||0,road0:stats.roadN||0,guests:0,id0:nextId,warPts:WAR_PTS||0,g0:R[0].g,spoils,armyN:army};spawnRuins();if(suit.c&&!WED)suit.c=null;/* a carriage still on the road from the war turns back *//* let the peace breathe: clear skies, and no storm or tornado for the first five minutes */RAIN.on=false;RAIN.storm=false;RAIN.torn=false;RAIN.ash=false;RAIN.snow=false;RAIN.fog=false;RAIN.next=gameTime+300+Math.random()*120;if(TORN)TORN=null;tornT=Math.max(tornT,300);PEACE.pick=pickRealm();track('peace_start',{army:ents.filter(e=>!e.dead&&e.team===0&&e.cat==='u'&&e.type!=='worker').length});over=false;winAt=null;ov.hidden=true;running=true;paused=false;realmTick();saveGame();eraCard('II','The Peace of Ashvale','The banners come down. The war has bled the hills of their gold: from now on the crown lives on its people. Raise a realm worth the war.<br><br>The <span style="color:#ffd76a">gold chip</span> at the bottom shows thy next task. Follow them all the way and Ashvale may yet see a Golden Age.')}/* no disband prompt on arrival: a player who sends everyone home before reading The Road Ahead could find a task (the Elder Dragon) that still needs soldiers (Shane, Nov 26). Disbanding is a choice made from the army, in thy own time */
+ MOOD={g:0,k:0,d:0,u:0};TREE_M=0;PEACE={got:{},t0:gameTime,tax0:stats.tax||0,road0:stats.roadN||0,guests:0,id0:nextId,warPts:WAR_PTS||0,g0:R[0].g,spoils,armyN:army};spawnRuins();if(suit.c&&!WED)suit.c=null;/* a carriage still on the road from the war turns back *//* let the peace breathe: clear skies, and no storm or tornado for the first five minutes */RAIN.on=false;RAIN.storm=false;RAIN.torn=false;RAIN.ash=false;RAIN.snow=false;RAIN.fog=false;RAIN.next=gameTime+300+Math.random()*120;if(TORN)TORN=null;tornT=Math.max(tornT,300);PEACE.pick=pickRealm();track('peace_start',{army:ents.filter(e=>!e.dead&&e.team===0&&e.cat==='u'&&e.type!=='worker').length});over=false;winAt=null;ov.hidden=true;running=true;paused=false;realmTick();saveGame();eraCard('II','The Peace of Ashvale','The banners come down. The war has bled the hills of their gold: from now on the crown lives on its people. Raise a realm worth the war.<br><br>The <span style="color:#ffd76a">gold chip</span> at the bottom shows thy next task. Follow them all the way and Ashvale may yet see a Golden Age.')}/* no disband prompt on arrival: a player who sends everyone home before reading The Road Ahead could find a task (the Elder Dragon) that still needs soldiers (Shane, Nov 26). Disbanding is a choice made from the army, in thy own time */
 const DISBAND_PAY=100,PEACE_PURSE=1200;
 function disbandGo(list){let n=0;const pay=DISBAND_PAY;for(const u of list){if(R[0].g<pay)break;if(disband(u)){R[0].g-=pay;n++}}
  if(n){sel=sel.filter(e=>!e.settler&&!e.muster&&!e.retire);cmdSig='';toast(n===1?'A soldier takes his wages and marches to the keep to lay down his arms. His war is over.':n+' soldiers take their wages and march to the keep to lay down their arms. Their war is over.');sfx('cmd');saveGame()}return n}
