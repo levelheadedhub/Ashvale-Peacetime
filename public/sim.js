@@ -1270,12 +1270,13 @@ function doBuild(u,o,d,dt){
    return}
   if(!canPlace(o.tx,o.ty,bd.w,bd.h,0)){if(!(o.queue&&o.queue.length))note(u.team,'Something is in the way');nextBuild(u,o);return}
   if(o.type==='keep'&&nearMine(o.tx,o.ty,bd.w,bd.h)){note(u.team,ROCKY);u.order={k:'idle'};return}
-  if(!afford(u.team,costOf(o.type,u.team))){note(u.team,'Not enough to build a '+bName(o.type,u.team));u.order={k:'idle'};return}
-  if(o.type==='roost'){const l=roostLock(u.team,true);if(l){note(u.team,l);u.order={k:'idle'};return}}
+  const MV=o.mv?byId.get(o.mv):null;if(o.mv&&(!MV||MV.dead||MV.team!==u.team)){u.order={k:'idle'};return}/* moving a building (Shane, Dec 8): a small fee, and the old one stands until the new one is up */
+  const BC=MV?moveFee(MV):costOf(o.type,u.team);if(!afford(u.team,BC)){note(u.team,MV?'Not enough gold to move the '+bName(o.type,u.team):'Not enough to build a '+bName(o.type,u.team));u.order={k:'idle'};return}
+  if(o.type==='roost'&&!MV){const l=roostLock(u.team,true);if(l){note(u.team,l);u.order={k:'idle'};return}}
   if(bd.req&&!ents.some(e=>!e.dead&&e.team===u.team&&e.type===bd.req&&e.complete)){note(u.team,'Needs a finished '+B[bd.req].name);u.order={k:'idle'};return}
   if(bd.castle&&!tech[u.team].castle){note(u.team,'Needs a '+rsName('castle',u.team));u.order={k:'idle'};return}
   if(bd.citB&&!tech[u.team].citadel&&!peaceOn(u.team)){note(u.team,'Needs a '+rsName('citadel',u.team));u.order={k:'idle'};return}
-  spend(u.team,costOf(o.type,u.team));const b=mkBuilding(o.type,u.team,o.tx,o.ty,false);
+  spend(u.team,BC);const b=mkBuilding(o.type,u.team,o.tx,o.ty,false);if(MV){b.moveOf=MV.id;b.prog=.5;b.hp=Math.round(b.maxHp*.5)}
   b.builder=u.id;u.hidden=true;u.x=b.x;u.y=b.y;u.path=null;o.ph='in';o.b=b.id;b.hamT=1.2;
   HK.sfxAt('start',b.x,b.y,u.team);
   return;
@@ -1285,7 +1286,13 @@ function doBuild(u,o,d,dt){
 }
 // construction: the builder inside and every laborer helping from outside each add the same progress
 function buildTick(b,dt){const bt2=(b.btime||B[b.type].time)/bm(b.team);b.prog+=dt/bt2;b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.9*dt/bt2)}
-function buildDone(b){if(b.complete)return;b.prog=1;b.complete=true;const w=byId.get(b.builder);
+/* a moved building: the fee is a share of what it cost, the work half a new build */
+const MOVE_SKIP=new Set(['id','tx','ty','x','y','w','h','prog','complete','builder','moveOf','dead','hurt','blaze','cracked','hp','maxHp','btime','hamT','demoT','demoQ','seen','queue','qt','rally']);
+function moveFee(b){const c=costOf(b.type,b.team)||{};return{g:Math.max(20,Math.round((c.g||0)*.15)),w:0,s:0}}
+function moveFinish(o,b){for(const k of Object.keys(o))if(!MOVE_SKIP.has(k))b[k]=o[k];b.maxHp=o.maxHp;b.hp=o.maxHp;b.rally=o.rally;b.queue=o.queue||[];b.qt=o.qt||0;
+ for(const u of ents)if(!u.dead&&u.cat==='u'&&u.hidden&&u.shel&&u.shel.b===o.id)u.shel.b=b.id;
+ o.dead=true;setOcc(o,0);if(typeof FLW!=='undefined')FLW.delete(o.id);delete b.moveOf;HK.sfx('built',b.team)}
+function buildDone(b){if(b.complete)return;b.prog=1;b.complete=true;if(b.moveOf){const o0=byId.get(b.moveOf);if(o0&&!o0.dead)moveFinish(o0,b);else delete b.moveOf}const w=byId.get(b.builder);
  if(w&&!w.dead&&w.bld===b.id){w.bld=null;nextBuild(w,w.order)}
  else if(w&&!w.dead&&w.hidden){w.hidden=false;placeOutRect(w,b);nextBuild(w,w.order)}
  if(b.type!=='wall'&&b.type!=='cabin'&&b.type!=='plot'&&b.type!=='paddock'&&b.type!=='lodge'){note(b.team,bName(b.type,b.team)+' complete');HK.sfx('built',b.team)}}// settlers' cabins and fields go up quietly

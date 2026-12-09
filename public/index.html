@@ -2087,6 +2087,9 @@ function confirmPlace(){
  if(p.garden){const G=p.garden;if(R[0].g<400){toast('The treasury can\'t spare 400 gold yet.');return}R[0].g-=400;const r=startGarden(0,[p.tx,p.ty]);if(!r){R[0].g+=400;toast("Can't build there");return}
   const sp=ents.find(e=>!e.dead&&e.settler&&e.settler.consort);if(sp)sp.settler.t=0;
   toast(r.n?G.nm+' calls '+r.n+' laborers from the keep to build '+G.her+' garden.':G.nm+'\'s garden is laid out. Send laborers to build it.');fx.push({k:'ring',x:(p.tx+2)*T,y:(p.ty+2)*T,t:0,d:.6,c:'#8fe07a'});sfx('cmd');placing=null;cmdSig='';updateUI();saveGame();return}
+ if(p.mv){const o=byId.get(p.mv);if(!o||o.dead){placing=null;return}const f=moveFee(o);if(!afford(0,f)){toast(lack(0,f));return}
+  const ws=ents.filter(u=>!u.dead&&u.team===0&&u.type==='worker'&&!u.settler&&!u.hidden&&!u.lost);if(!ws.length){toast('No laborer free to move it');return}const cx=(p.tx+d.w/2)*T,cy=(p.ty+d.h/2)*T;ws.sort((a,b)=>((a.x-cx)**2+(a.y-cy)**2)-((b.x-cx)**2+(b.y-cy)**2));
+  ws[0].order={k:'build',type:p.type,tx:p.tx,ty:p.ty,mv:p.mv};ws[0].path=null;fx.push({k:'ring',x:cx,y:cy,t:0,d:.6,c:'#8fe07a'});sfx('cmd');toast('A laborer sets off to move the '+bName(p.type,0)+'. It stays open until the new one is up.');placing=null;jobDeselect();cmdSig='';updateUI();return}
  if(!afford(0,d.cost)){toast('Not enough resources');return}
  const ws=ownUnits().filter(u=>u.type==='worker');if(!ws.length){placing=null;return}
  const cx=(p.tx+d.w/2)*T,cy=(p.ty+d.h/2)*T;
@@ -2175,7 +2178,7 @@ function drawPortrait(e){
  else{const k=DPR*44/(e.w*T);pctx.setTransform(k,0,0,k,s/2-e.x*k,s/2-e.y*k);if(e.cat==='m')drawMine(pctx,e);else drawBuilding(pctx,e)}
 }
 function cmdList(){
- if(placing)return[{c:'confirm',b:'Build here',s:placing.garden?'400 gold':placing.type==='bridge'?((placing.tiles||[]).ok?(n=>n+(n===1?' span':' spans'))(placing.tiles.length):'drag bank to bank'):LINE(placing.type)?(n=>n+(n===1?' segment':' segments'))((placing.tiles||[]).filter(t=>t[2]).length):costStr(costOf(placing.type,0)),cls:'go wide'},{c:'cancel',b:'Cancel',s:''}];
+ if(placing)return[{c:'confirm',b:'Build here',s:placing.garden?'400 gold':placing.type==='bridge'?((placing.tiles||[]).ok?(n=>n+(n===1?' span':' spans'))(placing.tiles.length):'drag bank to bank'):LINE(placing.type)?(n=>n+(n===1?' segment':' segments'))((placing.tiles||[]).filter(t=>t[2]).length):placing.mv?costStr(moveFee(byId.get(placing.mv)||{type:placing.type,team:0}))+' · move':costStr(costOf(placing.type,0)),cls:'go wide'},{c:'cancel',b:'Cancel',s:''}];
  if(targetMode)return[{c:'cancel',b:'Cancel',s:''}];
  const s=sel.filter(e=>!e.dead);if(s.length===1&&s[0].type==='wyrm'&&PEACE&&!s[0].friendW&&!s[0].raidCtl)return FEAST?[{c:'feastgo',b:'Herd sent',s:'tap to follow',cls:''}]:[{c:'feast',b:'Feast',s:FEAST_G+' gold · cattle',cls:'go'}];
  if(!s.length||s[0].team!==0)return[];
@@ -2218,6 +2221,7 @@ function cmdList(){
  if(b.type==='sages'&&b.balloon===2)out.push({c:'noop',b:'Aloft',s:'watching the sky',dis:true});
  if(b.queue.length)out.push({c:'dequeue',b:'Cancel',s:'last order',cls:'warn'});
  if(trainsFor(b).length)out.push({c:'rally',b:'Rally',s:'set point'});
+ if(PEACE&&b.team===0&&b.complete&&!b.demoT&&!['keep','wall','road','bridge','ruin','plot','paddock','cabin','lodge','gate','torch'].includes(b.type)&&B[b.type]&&B[b.type].w){const going=ents.some(n=>!n.dead&&n.moveOf===b.id),f=moveFee(b);out.push(going?{c:'noop',b:'Moving',s:'a laborer is on it',dis:true}:{c:'move',b:'Move',s:costStr(f)+' · a laborer',cost:f})}/* move a building, for a small fee and a laborer's work (Shane, Dec 8) */
  if(b.type!=='wall'&&b.type!=='plot'&&b.type!=='paddock'&&b.type!=='cabin'&&b.type!=='lodge'){const lastKeep=b.type==='keep'&&!ents.some(e=>e!==b&&!e.dead&&e.team===0&&e.type==='keep');
   out.push(b.demoT>0?{c:'noop',b:'Coming down',s:Math.ceil(b.demoT)+'s',cls:'warn',dis:true}:{c:'demolish',b:b.type==='ruin'?'Clear':'Demolish',s:b.type==='ruin'?'salvage timber, stone':lastKeep?'last keep!':underFire(b)?'under attack: nothing back':PEACE&&WAR_SELL.includes(b.type)?'sell: full cost':'get back half',cls:b.type==='ruin'?'go':'warn'})}
  return pageCmds(out);
@@ -2286,7 +2290,8 @@ function cmdClick(e){
  if(k==='demolish'){confirmDemolish(s[0]);return}
  if(k==='build'){if(!afford(0,costOf(arg,0))){toast(lack(0,costOf(arg,0)));return}
   placing={type:arg,placed:false};const w=toWorld(W/2,topH+(H-topH-panelH)/2);const d=B[arg];placing.tx=clamp(Math.round(w.x/T-d.w/2),0,MW-d.w);placing.ty=clamp(Math.round(w.y/T-d.h/2),0,MH-d.h);if(LINE(arg)){placing.a=[placing.tx,placing.ty];placing.b=placing.a.slice();toast(arg==='road'?'Drag along the ground to lay your road':'Drag along the ground to draw your wall')}validateGhost();sfx('sel')}
- else if(k==='confirm')confirmPlace();
+ else if(k==='move'){const b=s[0];if(!b||b.cat!=='b')return;const f=moveFee(b);if(!afford(0,f)){toast(lack(0,f));return}placing={type:b.type,placed:false,mv:b.id,tx:clamp(b.tx+b.w+1,0,MW-b.w),ty:b.ty};validateGhost();sfx('sel');toast('Drag the '+bName(b.type,0)+' to its new spot, then tap Build here.')}
+  else if(k==='confirm')confirmPlace();
  else if(k==='cancel'){placing=null;targetMode=null}
  else if(k==='home'){for(const u of s)if(u.cat==='u'&&u.team===0&&u.carry){const o=u.order;u.order={k:'return',next:o.k==='gather'?o:o.k==='return'?o.next:null};u.path=null}sfx('cmd')}
  else if(k==='stop'){for(const u of ownUnits()){u.patrol=0;u.order={k:'idle'};u.path=null;u.wave=false}sfx('cmd')}
