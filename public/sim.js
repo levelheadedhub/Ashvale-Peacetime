@@ -1268,7 +1268,7 @@ function doBuild(u,o,d,dt){
    if(Math.random()<dt*1.5)HK.fx({k:'puff',x:(o.tx+.2+Math.random()*.6)*T,y:(o.ty+.3+Math.random()*.5)*T,t:0,d:.5});
    if(o.pave>=1){deco[i]=RK;if(u.team===0&&typeof stats!=='undefined'&&stats){stats.roadN=(stats.roadN||0)+1;const L=stats.roadT||(stats.roadT=[]);if(!L.includes(i)&&L.length<600)L.push(i)}/* counted for peace and the people's favour */for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inMap(o.tx+dx,o.ty+dy))HK.tile(o.tx+dx,o.ty+dy,idx(o.tx+dx,o.ty+dy));nextBuild(u,o)}
    return}
-  if(!canPlace(o.tx,o.ty,bd.w,bd.h,0)){if(!(o.queue&&o.queue.length))note(u.team,'Something is in the way');nextBuild(u,o);return}
+  if(!canPlace(o.tx,o.ty,bd.w,bd.h,0)){if(u.settler){u.settler.site=null;u.order={k:'idle'};u.path=null;return}if(!(o.queue&&o.queue.length))note(u.team,'Something is in the way');nextBuild(u,o);return}
   if(o.type==='keep'&&nearMine(o.tx,o.ty,bd.w,bd.h)){note(u.team,ROCKY);u.order={k:'idle'};return}
   const MV=o.mv?byId.get(o.mv):null;if(o.mv&&(!MV||MV.dead||MV.team!==u.team)){u.order={k:'idle'};return}/* moving a building (Shane, Dec 8): a small fee, and the old one stands until the new one is up */
   const BC=MV?moveFee(MV):costOf(o.type,u.team);if(!afford(u.team,BC)){note(u.team,MV?'Not enough gold to move the '+bName(o.type,u.team):'Not enough to build a '+bName(o.type,u.team));u.order={k:'idle'};return}
@@ -1412,7 +1412,8 @@ function settleSpot(u,relax=0){const k=ents.find(e=>!e.dead&&e.team===u.team&&e.
  const far=Math.max(26,MW*.3),span=Math.max(12,MW*.28);
  for(let i=0;i<220;i++){const a=Math.random()*TAU,r=(i<160?far:14)+Math.random()*span,tx=Math.round(k.x/T+Math.cos(a)*r),ty=Math.round(k.y/T+Math.sin(a)*r);
   if(!canPlace(tx,ty,2,2,1)||!canPlace(tx-2,ty,6,2,0)||nearMine(tx-2,ty,6,2))continue;if(!frontOpen(tx,ty))continue;let trees=0;for(let y=ty-3;y<ty+5;y++)for(let x=tx-3;x<tx+5;x++)if(inMap(x,y)&&terrain[idx(x,y)]===1)trees++;
-  if(trees<(relax?0:i<120?6:2))continue;if(dang[idx(tx,ty)]||ents.some(e=>!e.dead&&(e.type==='wyrm'||e.type==='bear')&&Math.hypot(e.x/T-tx,e.y/T-ty)<11))continue;if(ents.some(e=>!e.dead&&(e.type==='cabin'||e.type==='keep'||e.type==='farm')&&Math.hypot(e.tx-tx,e.ty-ty)<(e.type==='cabin'?8-relax*2:7-relax)))continue;return[tx,ty]}return null}
+  if(trees<(relax?0:i<120?6:2))continue;if(dang[idx(tx,ty)]||ents.some(e=>!e.dead&&(e.type==='wyrm'||e.type==='bear')&&Math.hypot(e.x/T-tx,e.y/T-ty)<11))continue;if(ents.some(e=>!e.dead&&(e.type==='cabin'||e.type==='keep'||e.type==='farm')&&Math.hypot(e.tx-tx,e.ty-ty)<(e.type==='cabin'?8-relax*2:7-relax)))continue;
+  if(ents.some(e=>e!==u&&!e.dead&&e.settler&&e.settler.site&&Math.hypot(e.settler.site[0]-tx,e.settler.site[1]-ty)<8-relax*2))continue;return[tx,ty]}return null}
 // send a settler to chop at the nearest tree (each load of firewood: +1 for him, +2 timber for the kingdom)
 function chopNear(u,cx,cy){let best=null,bd=1e9;const hx=tileOf(cx),hy=tileOf(cy);for(let y=hy-10;y<=hy+10;y++)for(let x=hx-10;x<=hx+10;x++){if(!inMap(x,y)||terrain[idx(x,y)]!==1)continue;const d=Math.hypot(x-hx,y-hy);if(d<bd){bd=d;best=[x,y]}}
  if(!best)return false;const n=nearestWalk(best[0],best[1]);if(!n)return false;u.order={k:'move',dest:{x:(n[0]+.5)*T,y:(n[1]+.5)*T},job:{k:'chop',t:10+Math.random()*10,fx:(best[0]+.5)*T,fy:(best[1]+.5)*T}};u.path=null;return true}
