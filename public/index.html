@@ -638,6 +638,9 @@ body.pbars #tipCard.lean,#tipCard.lean{background:none!important;margin-top:0!im
 #lpTip{position:fixed;z-index:60;max-width:250px;padding:9px 11px;border-radius:9px;background:rgba(28,23,17,.96);border:1.5px solid #e8bb52;color:#f3ead8;font-size:13.5px;line-height:1.3;box-shadow:0 6px 22px rgba(0,0,0,.55);pointer-events:none}
 #lpHint{position:absolute;z-index:4;left:max(10px,env(safe-area-inset-left,0px));bottom:150px;font-size:12px;color:#e6dcc6;font-style:italic;pointer-events:none;background:rgba(27,23,18,.82);border:1px solid rgba(232,187,82,.35);border-radius:999px;padding:3px 10px}
 #lpTip h4{margin:0 0 3px;font-size:15.5px;color:#f2d68a}#lpTip .c{color:#cfc4ac;font-size:12.5px;margin-top:5px}#lpTip .lk{color:#ff9a84;font-size:12.5px;margin-top:4px}
+/* Ashvale: Peacetime: the menu is a carved stone slab lit by the dawn of a Golden Age, with a gilded rim (Shane, Dec 19) */
+.card{background:radial-gradient(ellipse 110% 55% at 50% -6%,#ffd77acc 0%,#f2b84a55 38%,#00000000 70%),radial-gradient(ellipse 120% 85% at 50% 48%,#00000000 40%,#00000088 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160' viewBox='0 0 240 160'%3E%3Cg fill='none' stroke='%23231e18' stroke-width='3'%3E%3Cpath d='M0 1.5H240M0 41.5H240M0 81.5H240M0 121.5H240'/%3E%3Cpath d='M70 0V40M170 0V40M30 40V80M120 40V80M210 40V80M80 80V120M180 80V120M40 120V160M140 120V160M225 120V160'/%3E%3C/g%3E%3Cg fill='none' stroke='%23ffe9b0' stroke-opacity='.10' stroke-width='1'%3E%3Cpath d='M0 4H240M0 44H240M0 84H240M0 124H240'/%3E%3C/g%3E%3Cg fill='%23000' fill-opacity='.10'%3E%3Crect x='72' y='3' width='97' height='37'/%3E%3Crect x='122' y='43' width='87' height='37'/%3E%3Crect x='0' y='83' width='79' height='37'/%3E%3Crect x='142' y='123' width='82' height='37'/%3E%3C/g%3E%3Cg fill='%23fff' fill-opacity='.05'%3E%3Crect x='0' y='3' width='69' height='37'/%3E%3Crect x='212' y='43' width='28' height='37'/%3E%3Crect x='182' y='83' width='58' height='37'/%3E%3Crect x='42' y='123' width='97' height='37'/%3E%3C/g%3E%3C/svg%3E") 0 0/240px 160px,linear-gradient(#6e665a,#58514a 45%,#4a443e)!important;border:2px solid #e0b24e!important;box-shadow:0 0 0 1px #3a2a0c,0 0 0 5px #6a5426,0 0 0 6px #e8c46a88,0 0 40px #ffcf6a55,0 24px 60px #000b!important}
+.card::before{content:'';position:absolute;inset:7px;border:1px solid #f3d27a66;border-radius:8px;pointer-events:none}
 </style>
 
 </head>
@@ -3339,20 +3342,33 @@ function paintHall(g,tc,lv){
   for(let r=0;r<3;r++)for(let k=0;k<4-r;k++)circ(g,6+k*5+r*2.5,86-r*4.5,2.4,'#8a6238',OL,.5);
   rr(g,82,82,8,6,1,'#7a5232',OL,.6);
   return{flags:[[48,8]],smoke:[30,4]}}
- /* the Manor Hall */
- grounded(g,2,30,92,62);
- bricks(g,8,62,80,26,'#9a9282',6,10);g.strokeStyle=OL;g.lineWidth=1;g.strokeRect(8,62,80,26);
- rr(g,10,34,76,30,0,'#e8dcc0',OL,1.1);g.strokeStyle='#4a3020';g.lineWidth=2.4;
- for(const x of [10,29,48,67,86]){g.beginPath();g.moveTo(x,34);g.lineTo(x,64);g.stroke()}g.beginPath();g.moveTo(10,49);g.lineTo(86,49);g.stroke();
- for(const x of [10,29,48,67]){g.lineWidth=1.6;g.beginPath();g.moveTo(x,34);g.lineTo(x+19,49);g.moveTo(x+19,34);g.lineTo(x,49);g.stroke()}
- g.fillStyle='rgba(0,0,0,.16)';g.fillRect(67,34,19,54);
- rr(g,70,-2,9,26,1,'#8a8478',OL,.7);
- poly(g,[2,36,48,0,94,36],'#8a3a2a',OL,1.3);for(let i=1;i<6;i++){g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1;g.beginPath();g.moveTo(2+i*6.5,36-i*5.1);g.lineTo(94-i*6.5,36-i*5.1);g.stroke()}
- g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.moveTo(48,0);g.lineTo(94,36);g.lineTo(64,36);g.closePath();g.fill();
- for(const x of [16,35,54]){rr(g,x,52,9,9,1,'#2a2a34',OL,.6);g.fillStyle='#ffcf6a';g.globalAlpha=.5;g.fillRect(x+1,53,7,7);g.globalAlpha=1}
- arch(g,40,70,16,18,'#2a1e14');rr(g,36,86,24,4,1,'#8a8478',OL,.6);
- g.fillStyle=tc.c;g.fillRect(20,64,10,14);poly(g,[20,78,30,78,25,82],tc.c);g.fillStyle='#e8bb52';g.fillRect(24,67,2,8);
- return{flags:[[48,-2]],smoke:[74,-6]}}
+ /* the Manor Hall: a lord's stone house with a round corner tower and a slate roof, so it never reads as a tavern (Shane, Dec 19) */
+ grounded(g,0,30,96,62);
+ /* main hall: dressed stone, two floors */
+ bricks(g,30,40,60,48,'#a8a090',7,12);g.strokeStyle=OL;g.lineWidth=1.1;g.strokeRect(30,40,60,48);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(72,40,18,48);
+ g.fillStyle='#8a8272';g.fillRect(30,62,60,3);/* string course between floors */
+ rr(g,74,-4,10,30,1,'#8a8478',OL,.8);bricks(g,74,-4,10,30,'#8a8478',5,5);
+ /* steep slate roof with a cross gable over the door */
+ poly(g,[26,42,40,8,80,8,94,42],'#4e5a6e',OL,1.3);for(let i=1;i<6;i++){g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.beginPath();g.moveTo(26+i*2.6,42-i*5.7);g.lineTo(94-i*2.6,42-i*5.7);g.stroke()}
+ g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.moveTo(80,8);g.lineTo(94,42);g.lineTo(76,42);g.closePath();g.fill();
+ poly(g,[46,44,60,18,74,44],'#5a6880',OL,1.2);bricks(g,50,36,20,8,'#a8a090',4,7);
+ circ(g,60,32,4.5,'#2a2a34',OL,.7);g.fillStyle='#ffcf6a';g.globalAlpha=.6;circ(g,60,32,3.2,'#ffcf6a');g.globalAlpha=1;/* round gable window */
+ /* tall windows with stone mullions */
+ for(const x of [36,78]){for(const y of [46,68]){rr(g,x,y,8,12,3,'#2a2a34',OL,.7);g.fillStyle='#ffcf6a';g.globalAlpha=.45;g.fillRect(x+1,y+3,6,8);g.globalAlpha=1;g.fillStyle='#a8a090';g.fillRect(x+3.3,y+1,1.4,11)}}
+ /* arched oak doors, steps and the lord's banners */
+ arch(g,50,64,20,24,'#4a2e18');g.strokeStyle='#2a1a0c';g.lineWidth=1;g.beginPath();g.moveTo(60,68);g.lineTo(60,88);g.stroke();circ(g,57,78,1.2,'#e0b24e');circ(g,63,78,1.2,'#e0b24e');
+ rr(g,46,88,28,3,1,'#9a9282',OL,.6);rr(g,42,91,36,3,1,'#8a8272',OL,.6);
+ for(const x of [44,72]){g.fillStyle=tc.c;g.fillRect(x,46,6,14);poly(g,[x,60,x+6,60,x+3,64],tc.c);g.fillStyle='#e8bb52';g.fillRect(x+2.4,49,1.2,7)}
+ /* the round corner tower with a conical slate cap */
+ g.fillStyle='rgba(0,0,0,.25)';g.fillRect(4,34,28,56);
+ rr(g,4,30,26,60,0,'#b0a898',OL,1.1);bricks(g,4,30,26,60,'#b0a898',7,9);
+ g.fillStyle='rgba(255,255,255,.12)';g.fillRect(6,30,7,60);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(22,30,8,60);
+ ell(g,17,90,13,3,0,'rgba(0,0,0,.2)');
+ for(let i=0;i<4;i++)rr(g,4+i*7,25,5,6,0,'#b0a898',OL,.6);/* crenels */
+ poly(g,[1,30,17,-14,33,30],'#4e5a6e',OL,1.2);g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.moveTo(17,-14);g.lineTo(33,30);g.lineTo(22,30);g.closePath();g.fill();
+ for(let i=1;i<4;i++){g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.beginPath();g.moveTo(1+i*3.6,30-i*9.8);g.lineTo(33-i*3.6,30-i*9.8);g.stroke()}
+ rr(g,14,46,6,10,3,'#2a2a34',OL,.6);rr(g,14,66,6,10,3,'#2a2a34',OL,.6);g.fillStyle='#ffcf6a';g.globalAlpha=.45;g.fillRect(15,49,4,6);g.globalAlpha=1;
+ return{flags:[[17,-14]],smoke:[79,-6]}}
 // sprite caches are kept least-recently-used and small, and evicted canvases are shrunk to nothing right away:
 // iPhones cap the total memory all canvases may use, and a long game used to pile up hundreds of megabytes of sprites,
 // after which the browser starts drawing garbage (stripes across the screen) instead of the night or fog layers
@@ -7529,7 +7545,7 @@ function startScreen(step){{const c=document.getElementById('twChip');if(c)c.hid
   <path d="M38 19 Q150 6 262 19 M38 43 Q150 29 262 43" fill="none" stroke="#e0b24e" stroke-width="1" opacity=".55" stroke-dasharray="2 3"/>
   <path d="M30 14 Q150 0 270 14 L270 24 Q150 11 30 24 Z" fill="#fff" opacity=".08"/>
   <text class="rtxt" font-size="${lg?21:26}" letter-spacing="${lg?2.5:4.5}" fill="#f4cd62" stroke="#2a0604" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"><textPath href="#rtArc" startOffset="50%" text-anchor="middle">${escH(rk.toUpperCase())}</textPath></text></svg>`})()}</div><div class="rname2"><b style="white-space:nowrap;font-size:${Math.round(Math.min(36,Math.max(18,270/(rul.name.length*.52))))}px">${escH(rul.name)}</b><button id="rulerB" class="redit" aria-label="Change your ruler's name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 10.5-10.5a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button></div><div class="rembl">${medalArc()}</div>${recLine()}<svg class="flour" viewBox="0 0 200 22" aria-hidden="true"><g fill="none" stroke="url(#flg)" stroke-width="2" stroke-linecap="round"><path d="M100 11H70M100 11h30"/><path d="M70 11c-10 0-14-8-22-8-7 0-9 6-4 8 4 1.5 7-2 4-4"/><path d="M70 11c-10 0-14 8-22 8-7 0-9-6-4-8 4-1.5 7 2 4 4"/><path d="M48 11H10"/><path d="M130 11c10 0 14-8 22-8 7 0 9 6 4 8-4 1.5-7-2-4-4"/><path d="M130 11c10 0 14 8 22 8 7 0 9-6 4-8-4-1.5-7 2-4 4"/><path d="M152 11h38"/></g><defs><linearGradient id="flg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="0"><stop offset="0" stop-color="#b9821f" stop-opacity="0"/><stop offset=".25" stop-color="#e8bb52"/><stop offset=".5" stop-color="#fff0b8"/><stop offset=".75" stop-color="#e8bb52"/><stop offset="1" stop-color="#b9821f" stop-opacity="0"/></linearGradient></defs><path d="M100 4l6 7-6 7-6-7z" fill="#f2c75a" stroke="#7a5a12" stroke-width="1"/><circle cx="100" cy="11" r="1.8" fill="#7a5a12"/></svg></div>`:'';
- const hero=`${step==='home'?`<button class="ver${verFresh()?' fresh':''}" id="verB" aria-label="What's new">v${GAME_VERSION}<small>What’s new</small></button>`:`<span class="ver">v${GAME_VERSION}</span>`}<div class="hero">${CREST}<h1 class="vh">Ashvale: Peacetime</h1>${step==='home'?'<div class="tagRib"><i class="orn">✦</i><p class="tagline">Usher in the Golden Age.<br>Write thy name in history.</p><i class="orn">✦</i></div>':''}${reign}</div>`;
+ const hero=`${step==='home'?`<button class="ver${verFresh()?' fresh':''}" id="verB" aria-label="What's new">v${GAME_VERSION}<small>What’s new</small></button>`:`<span class="ver">v${GAME_VERSION}</span>`}<div class="hero">${CREST}<h1 class="vh">Ashvale: Peacetime</h1>${step==='home'?'<div class="tagRib"><i class="orn">✦</i><p class="tagline">Usher in the Golden Age.<br>Write thy name in history.</p><i class="orn">✦</i></div>':''}</div>`;
  
 // "What's new": tap the version number on the home screen. Newest first; short, player-facing.
 const NEWS=[
