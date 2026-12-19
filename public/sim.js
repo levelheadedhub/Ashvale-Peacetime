@@ -23,6 +23,9 @@ const U={
 const BASE={guard:'spear',warden:'spear',ranger:'archer',champion:'knight',giant:'spear'};
 const FEST_LEN=480;
 const RS={
+ longhouse:{name:'Longhouse',cost:{g:0,w:250},time:45},
+ manor:{name:'Manor Hall',cost:{g:300,w:300,s:100},time:70,needs:'longhouse'},
+ keephall:{name:'Keep',cost:{g:600,w:400,s:250},time:100,needs:'manor'},
  citadel:{name:'Citadel',cost:{g:1400,w:720,s:400},time:165,reqB:'barracks'},
  castle:{name:'Castle',cost:{g:2200,w:1120,s:700},time:210,needs:'citadel'},
  palace:{name:'Gilded Palace',cost:{g:3000,w:500,s:600},time:120,needs:'castle'},
@@ -129,9 +132,10 @@ const PLOT_TAX=5,CABIN_REBUILD=4;// loads of firewood a settler chops to raise a
 const HB={bridge:'Log Bridge',garden:'Chieftain\'s Garden',lodge:'Brute\'s Den',road:'Trail',tavern:'Grog Den',market:'Bazaar',statue:'Warlord Idol',sages:'Seer’s Hut',well:'Watering Hole',granary:'Grain Pit',mill:'Grinding Wheel',guild:'Trade Hall',alms:'Feeding Hut',tilt:'Fighting Ring',taxhouse:'Tribute Hut',dungeon:'Bone Pit',hunt:'Warlord’s Hunting Grounds',toll:'Tribute Gate',cabin:'Hut',paddock:'Boar Pen',plot:'Root Patch',chapel:'Spirit Totem',workshop:'Siege Pit',keep:'Bonehall',farm:'Root Farm',barracks:'Fighting Pit',stable:'Boar Pen',tower:'Spike Tower',forge:'Bloodforge',roost:'Dragon Roost',wall:'Palisade',torch:'Brazier'};
 const uName=(t,team)=>isHorde(team)?HN[t][0]:U[t].name;
 const uPl=(t,team)=>isHorde(team)?HN[t][1]:U[t].pl;
-const bName=(t,team)=>t==='road'?(isHorde(team)?'Stone Trail':'Cobbled Road'):isHorde(team)?HB[t]:B[t].name;
+const bName=(t,team)=>t==='keep'&&team===0&&hallLv(0)<3?HALL_NM[hallLv(0)]:t==='road'?(isHorde(team)?'Stone Trail':'Cobbled Road'):isHorde(team)?HB[t]:B[t].name;
 const HBD={well:'A dug watering hole ringed with stones and skulls. The clans gather here, and grumble a little less.',sages:'Old seers read the bones and the winds here. Research a weather balloon to see storms coming. Needs a Dread Fortress.',lodge:'A retired Mountain Brute raised this den with his own hands, tree by tree.',road:'Packed stone trail. Warriors and drudges travel faster on it. Drag along the ground to lay it.',tavern:'Wanderers come from afar to drink and spend their coin.',market:'Traders haggle over spoils and pay the warlord his cut.',statue:'Thy likeness carved tall, for all the clans to remember.',workshop:'Builds bonehurlers, skull rams and war carts.',keep:'Trains drudges. Gold and timber are delivered here.',barracks:'Trains infantry and hunters. Elite troops need a Stronghold.',stable:'Trains boar riders. Tusk Lords need a Stronghold.',wall:'Blocks enemy troops. Turns to stone when you raise a Stronghold.'};
-const bDesc=(t,team)=>t==='farm'&&typeof LP==='function'&&LP().farm?'Feeds '+LP().farm+' more troops. The ash makes poor soil.':(isHorde(team)&&HBD[t])||B[t].desc;
+const HALL_D=['Where the travellers set down the wagon and lit the first fire. Timber, gold and stone are brought here. Raise it into a Longhouse to grow.','A long timber hall where the settlers eat and sleep together. Trains laborers. Everything gathered is brought here.','A timber-framed manor of two storeys, the seat of a lord. Trains laborers and guards. Everything gathered is brought here.'];
+const bDesc=(t,team)=>t==='keep'&&team===0&&hallLv(0)<3?HALL_D[hallLv(0)]:t==='farm'&&typeof LP==='function'&&LP().farm?'Feeds '+LP().farm+' more troops. The ash makes poor soil.':(isHorde(team)&&HBD[t])||B[t].desc;
 const rsName=(id,team)=>isHorde(team)?({citadel:'Stronghold',castle:'Dread Fortress',bastion:'Bonewatch',festival:'Harvest Feast',palace:'Golden Warhall'}[id]||RS[id].name):RS[id].name;
 
 /* ---------- hooks: the phone and the server each fill these in ---------- */
@@ -163,6 +167,9 @@ const dayFrac=t=>Math.min(1,((t==null?gameTime:t)%CYCLE)/DAY_LEN);// 0 sunrise .
 const fogK=()=>typeof RAIN!=='undefined'&&RAIN.on&&RAIN.fog?[1,.8,.6,.45][RAIN.fogL||2]:1;// Thornwood's fog comes in two thicknesses: light (most often) and thick
 function sightOf(e){if(e.cat==='u')return U[e.type].sight*(1-.4*nightK())*fogK();return (B[e.type].sight+e.w/2)*(fogK()<1?.5+fogK()*.5:1)}// BOON: Medal of Honor replay, player builds and trains twice as fast
 function newTech(){return{citadel:false,castle:false,weap:0,arm:0,masonry:false}}
+/* Peacetime's fresh start: the home base grows with the ruler, campfire (0), Longhouse (1), Manor Hall (2), Keep (3). A save without it is a Keep already (Shane, Dec 19) */
+const HALL_NM=['Campfire','Longhouse','Manor Hall','Keep'],HALL_UP=['longhouse','manor','keephall'],HALL_HP=[400,700,1000,1400];
+function hallLv(team){const t=tech[team],v=t&&t.hall;return v==null?3:v}
 let tech=[newTech(),newTech(),newTech(),newTech(),newTech()],heroCD=[0,0,0,0,0],AIS={};let dang=new Uint8Array(N);
 function setMapSize(w){MW=MH=w;N=w*w;dang=new Uint8Array(N);G=new Float32Array(N);CF=new Int32Array(N);ST=new Int32Array(N);CL=new Int32Array(N);HI=new Int32Array(N*8);HF=new Float32Array(N*8);stamp=0;ACAP=Math.max(ACAP_MIN,Math.round(N*.6));HK.mapSize()}
 
@@ -1344,7 +1351,7 @@ function spawnFrom(b,type){
 // every troop is open to players on every difficulty; the computer opponent keeps its own per-difficulty limits
 const WAR_SELL=['barracks','stable','forge','workshop','roost'];
 const peaceOn=team=>team===0&&typeof __peaceOn==='function'&&__peaceOn();// thy realm at peace: no soldiers trained, no war upgrades
-function trainsFor(b){if(peaceOn(b.team))return b.type==='keep'?['worker','guard']:[];/* at peace the Keep trains guards; the Barracks is a war building, to be pulled down (Shane, Nov 26) */const L=[...(B[b.type].trains||[])];if(b.type==='keep')L.push('giant');return L}
+function trainsFor(b){if(peaceOn(b.team))return b.type==='keep'?(hallLv(b.team)<1?[]:hallLv(b.team)<2?['worker']:['worker','guard']):[];/* nobody is trained at a campfire: the travellers are all there is *//* at peace the Keep trains guards; the Barracks is a war building, to be pulled down (Shane, Nov 26) */const L=[...(B[b.type].trains||[])];if(b.type==='keep')L.push('giant');return L}
 function heroLock(team){if(ents.some(e=>!e.dead&&e.team===team&&(e.type==='giant'||(e.cat==='b'&&e.queue.includes('giant')))))return uName('giant',team)+' already raised';
  if(gameTime<(heroCD[team]||0))return'Returns in '+fmtTime(heroCD[team]-gameTime);return null}
 function train(b,type,quiet){
@@ -1613,6 +1620,7 @@ const WEAP_B=[0,1,2,4,6,8],weapB=team=>WEAP_B[Math.min(5,tech[team].weap)]||0;
 const atk=u=>u.settler?8:U[u.type].dmg+(u.type!=='worker'?weapB(u.team):0);
 const nameOf=e=>e.cat==='b'?(e.castle?rsName('castle',e.team):e.citadel?rsName('citadel',e.team):e.bastion?rsName('bastion',e.team):isStoneW(e)?'Stone Wall':bName(e.type,e.team)):e.cat==='u'?uName(e.type,e.team):'Gold mine';
 function researchesFor(b){
+ if(b.type==='keep'&&hallLv(b.team)<3)return[HALL_UP[hallLv(b.team)]];/* campfire, then Longhouse, then Manor Hall, then the Keep */
  if(b.type==='keep')return b.team===0&&peaceOn(0)?['citadel','castle','palace']:['citadel','castle'];if(b.type==='taxhouse')return b.team===0&&peaceOn(0)?['taxmen']:[];/* the Royal Tax Collectors work from the Tax House (Shane, Nov 29) *//* in peace the Keep can rise all the way to the Gilded Palace */
  if(peaceOn(b.team)&&(b.type==='tower'||b.type==='forge'))return[];
  if(b.type==='tower')return['bastion'];
@@ -1638,7 +1646,9 @@ function resState(team,id,b){
  if(/^[mt]exp/.test(id)){const n=+id[4];if((b.exp||0)>=n)return'done';if(b.queue.includes(id))return'busy';return'ready'}
  if(id==='balloon'){if(b.balloon)return'done';if(b.queue.includes(id))return'busy';return'ready'}
  if(id==='bastion'){if(b.bastion)return'done';if(b.queue.includes(id))return'busy';return t.citadel?'ready':'needs:Citadel'}
+ {const hi=HALL_UP.indexOf(id);if(hi>=0){if(hallLv(team)>hi)return'done';if(b&&b.queue.includes(id))return'busy';if(hallLv(team)<hi)return'needs:'+HALL_NM[hi];return'ready'}}
  if(id==='citadel'&&t.citadel)return'done';
+ if(id==='citadel'&&hallLv(team)<3)return'needs:a Keep';
  if(id==='castle'&&t.castle)return'done';
  if(id==='palace'&&t.palace)return'done';
  if(id.startsWith('weap')&&t.weap>=+id[4])return'done';
@@ -1664,7 +1674,8 @@ function startResearch(b,id,quiet){
 }
 function applyResearch(b,id){
  const t=tech[b.team];HK.sfx('upgraded',b.team);
- if(id==='citadel'){t.citadel=true;b.citadel=true;b.maxHp+=600;b.hp+=600;stoneWalls(b.team)}
+ if(HALL_UP.includes(id)){const lv=HALL_UP.indexOf(id)+1;t.hall=lv;const add=HALL_HP[lv]-b.maxHp;b.maxHp+=add;b.hp+=add;HK.changed&&HK.changed()}
+ else if(id==='citadel'){t.citadel=true;b.citadel=true;b.maxHp+=600;b.hp+=600;stoneWalls(b.team)}
  else if(id==='castle'){t.castle=true;b.castle=true;b.maxHp+=800;b.hp+=800}
  else if(id==='palace'){t.palace=true;b.gilded=true;b.maxHp+=400;b.hp+=400}/* the Gilded Palace: the king's last vanity */
  else if(id==='bastion'){b.bastion=true;b.maxHp+=300;b.hp+=300}
