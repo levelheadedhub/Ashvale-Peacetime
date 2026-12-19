@@ -2551,7 +2551,7 @@ function paintKeep(g,tc,cit,cas){
  roundTower(g,11,66,9,18,tc.c);roundTower(g,85,66,9,18,tc.c);
  return out;
 }
-function paintFarm(g,tc){
+function paintFarm(g,tc){return paintFarmT(g,tc);
  g.fillStyle='rgba(0,0,0,.25)';g.fillRect(6,8,60,58);
  g.fillStyle='#6c5730';g.fillRect(3,20,58,41);
  for(let i=0;i<6;i++){const yy=23+i*6.4;g.fillStyle='#57441f';g.fillRect(4,yy+3,56,2);g.fillStyle='#87713c';g.fillRect(4,yy,56,1.4);
@@ -2718,7 +2718,7 @@ function drawGardenFx(g,b){const t=performance.now()/1000,ox=b.tx*T,oy=b.ty*T,cx
  g.globalAlpha=.5;g.strokeStyle='#cfe6ff';g.lineWidth=.8;for(let k=0;k<2;k++){const p=(t*.5+k*.5)%1;g.beginPath();g.ellipse(cx,cy+1,4+p*12,2.4+p*7,0,0,TAU);g.stroke()}g.restore();
  const sp=ents.find(e=>!e.dead&&e.team===b.team&&e.settler&&e.settler.consort&&e.hidden&&e.settler.inG);if(!sp)return;
  const a=t*.32+sp.id,px=cx+Math.cos(a)*30,py=cy+Math.sin(a)*22+2;const pr=Object.assign(Object.create(sp),{x:px,y:py-6,fa:a+Math.PI/2,mv:true,hidden:false,anim:t*7,order:{k:'move'},lunge:0,hurt:0});drawFigure(g,pr)}
-function paintTavern(g,tc,H){
+function paintTavern(g,tc,H){if(!H)return paintTavernT(g,tc);
  grounded(g,8,14,88,82);
  g.fillStyle=H?'#7a6346':'#8a7350';g.fillRect(4,70,88,22);
  if(H){poly(g,[6,62,22,20,74,20,90,62],'#6a4e34',OL,1.2);g.strokeStyle='#3a2a1c';g.lineWidth=1.4;for(let i=0;i<7;i++){const x=14+i*11;g.beginPath();g.moveTo(x+4,22);g.lineTo(x,61);g.stroke()}
@@ -2739,7 +2739,7 @@ function paintTavern(g,tc,H){
  for(const x of [32,62])rr(g,x-4,74,9,11,3,'#7a5232',OL,.7);
  return{flags:[],smoke:[73,2]}}
 // the marketplace: striped stalls round a little square, crates, sacks and a well (Horde: a bazaar of hides and spoils)
-function paintMarket(g,tc,H){
+function paintMarket(g,tc,H){if(!H)return paintMarketT(g,tc);
  /* a flat paved square: no shadow, no yard */
  g.fillStyle=H?'#8a7350':'#a29c8c';g.fillRect(4,8,88,86);
  if(!H){g.fillStyle='rgba(0,0,0,.1)';for(let y=10;y<92;y+=6)for(let x=(y/6%2)*4+6;x<90;x+=8)g.fillRect(x,y,6.5,4.5)}
@@ -2785,7 +2785,7 @@ function drawFestivalFx(g,b){const t=performance.now()/1000,ox=b.tx*T,oy=b.ty*T,
  for(let i=0;i<6;i++){const a=t*.7+i/6*TAU,px=cx+Math.cos(a)*24,py=cy+Math.sin(a)*13+2;
   const pr=Object.assign(Object.create(src),{id:src.id+i,x:px,y:py,fa:a+Math.PI/2,mv:true,hidden:false,anim:t*8+i,order:{k:'move'},lunge:0,hurt:0,carry:null,settler:{},dance:1});drawFigure(g,pr)}}
 // the Well: a ring of stone under a little shingled roof, with a crank and a bucket (Horde: a watering hole ringed with stones and skulls)
-function paintWell(g,tc,H){
+function paintWell(g,tc,H){if(!H)return paintWellT(g,tc);
  grounded(g,10,30,46,28);
  if(H){ell(g,32,44,20,12,0,'#6a5a44',OL,1);ell(g,32,44,14,8,0,'#1c2a3a');for(let i=0;i<10;i++){const a=i/10*TAU;circ(g,32+Math.cos(a)*19,44+Math.sin(a)*11,3.2,i%3?'#8a8478':'#ddd3bb',OL,.5)}
   g.strokeStyle='#4a3420';g.lineWidth=2.5;g.beginPath();g.moveTo(12,50);g.lineTo(26,14);g.lineTo(40,50);g.stroke();rr(g,22,26,8,8,1.5,'#7a5232',OL,.7);g.strokeStyle='#5a4030';g.lineWidth=.8;g.beginPath();g.moveTo(26,14);g.lineTo(26,26);g.stroke();
@@ -2922,7 +2922,172 @@ function paintStatue(g,tc,H){
 /* sit a building on the ground (Shane, Nov 23): a trampled dirt yard, a soft shadow tucked under its base, grass at the foot of its walls; replaces a hard offset shadow box that made buildings seem to float */
 function grounded(g,x,y,w,h){const cx=x+w/2-2,by=y+h-3;ell(g,cx,by,w/2+5,Math.max(6,h*.13),0,'rgba(120,92,54,.42)');ell(g,cx,by-1,w/2,Math.max(4.5,h*.09),0,'rgba(0,0,0,.3)');
  g.strokeStyle='#4f7a2e';g.lineWidth=1.2;g.lineCap='round';for(const [fx,dy] of [[-.06,1],[.12,3],[.88,3],[1.04,0],[.4,4],[.66,4]]){const tx=x+w*fx-2,ty=by+dy;g.beginPath();g.moveTo(tx,ty);g.lineTo(tx-1.5,ty-4);g.moveTo(tx,ty);g.lineTo(tx+.5,ty-5);g.moveTo(tx,ty);g.lineTo(tx+2,ty-3.5);g.stroke()}}
-function paintCabin(g,tc,H){
+/* ===== Peacetime's textured buildings (Shane, Dec 19): real materials, and no two copies quite alike =====
+   PV is the variant (0-2) of the building being painted, taken from its id, so two cabins side by side differ */
+let PV=0;
+function mkRnd(s){let h=(Math.abs(s|0)*9301+49297)%2147483647||1;return()=>{h=h*16807%2147483647;return(h-1)/2147483646}}
+const tnv=(c,r,k)=>shadeHex(c,(r()-.5)*k);
+function vgrad(g,y0,y1,stops){const q=g.createLinearGradient(0,y0,0,y1);for(const [o,c] of stops)q.addColorStop(o,c);return q}
+function hgrad(g,x0,x1,stops){const q=g.createLinearGradient(x0,0,x1,0);for(const [o,c] of stops)q.addColorStop(o,c);return q}
+function clipPoly(g,pts){g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.closePath()}
+function polyBox(pts){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<pts.length;i+=2){x0=Math.min(x0,pts[i]);x1=Math.max(x1,pts[i]);y0=Math.min(y0,pts[i+1]);y1=Math.max(y1,pts[i+1])}return[x0,y0,x1,y1]}
+/* round logs stacked: each its own tone, lit on top, bark streaks, the odd knot, end grain showing at the corners */
+function logWall(g,x,y,w,h,n,base,r){const lh=h/n;for(let i=0;i<n;i++){const yy=y+i*lh,c=tnv(base,r,.22);
+  g.fillStyle=vgrad(g,yy,yy+lh,[[0,shadeHex(c,.28)],[.35,c],[1,shadeHex(c,-.42)]]);rr(g,x,yy,w,lh+.5,lh/2);g.fill();
+  g.strokeStyle='rgba(40,24,10,.38)';g.lineWidth=.6;for(let k=0;k<5;k++){const sx=x+3+r()*(w-10),sy=yy+lh*(.35+r()*.4);g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+3+r()*6,sy+(r()-.5));g.stroke()}
+  if(r()<.4){ell(g,x+5+r()*(w-10),yy+lh*.55,1.3,1,0,'rgba(50,30,14,.6)')}
+  for(const ex of [x-1.5,x+w+1.5]){circ(g,ex,yy+lh/2,lh/2,'#c8a070','rgba(40,24,10,.6)',.6);g.strokeStyle='rgba(120,80,40,.6)';g.lineWidth=.5;g.beginPath();g.arc(ex,yy+lh/2,lh/4,0,TAU);g.stroke()}}
+ g.strokeStyle='rgba(20,12,6,.5)';g.lineWidth=.8;for(let i=1;i<n;i++){g.beginPath();g.moveTo(x,y+i*lh);g.lineTo(x+w,y+i*lh);g.stroke()}}
+/* overlapping shingles or slates, staggered rows, every one a shade different, a shadow under each row */
+function shingleRoof(g,pts,base,r,rowH,sw){rowH=rowH||4.2;sw=sw||5.5;const [x0,y0,x1,y1]=polyBox(pts);g.save();clipPoly(g,pts);g.fillStyle=shadeHex(base,-.45);g.fill();g.clip();
+ for(let row=0,y=y0;y<y1+rowH;row++,y+=rowH){let x=x0-(row%2?sw/2:0)-r()*2;while(x<x1){const w=sw*(.8+r()*.45),c=tnv(base,r,.3);g.fillStyle=vgrad(g,y,y+rowH+1.5,[[0,shadeHex(c,.12)],[1,shadeHex(c,-.2)]]);rr(g,x+.35,y,w-.7,rowH+1.6,.9);g.fill();x+=w}
+  g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x0,y+rowH+1,x1-x0,.9)}
+ g.fillStyle=hgrad(g,x0,x1,[[0,'rgba(255,240,210,.14)'],[.5,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.25)']]);g.fillRect(x0,y0,x1-x0,y1-y0);g.restore();
+ g.strokeStyle=OL;g.lineWidth=1.1;clipPoly(g,pts);g.stroke()}
+/* bundled straw: strands in layers, sunlit tips, dark lower edge */
+function thatchRoof(g,pts,base,r){const [x0,y0,x1,y1]=polyBox(pts);g.save();clipPoly(g,pts);g.fillStyle=hgrad(g,x0,x1,[[0,shadeHex(base,.2)],[.55,base],[1,shadeHex(base,-.3)]]);g.fill();g.clip();
+ for(let y=y0+1;y<y1;y+=3.6){for(let x=x0;x<x1;x+=1.7){const hh=3.2+r()*2.4;g.strokeStyle=r()<.18?'rgba(255,238,170,.5)':r()<.5?'rgba(110,80,34,.45)':'rgba(70,50,20,.3)';g.lineWidth=.75;g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-.5)*1.2,y+hh);g.stroke()}
+  g.fillStyle='rgba(60,40,14,.22)';g.fillRect(x0,y+3.1,x1-x0,.9)}
+ g.fillStyle='rgba(30,20,8,.4)';g.fillRect(x0,y1-3,x1-x0,3);g.restore();g.strokeStyle=OL;g.lineWidth=1.1;clipPoly(g,pts);g.stroke()}
+/* fieldstone: irregular stones of many sizes and tones set in dark mortar, lit from the upper left */
+function stoneWall(g,x,y,w,h,base,r,sz){sz=sz||6;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle=shadeHex(base,-.5);g.fillRect(x,y,w,h);
+ for(let yy=y-r()*sz*.4;yy<y+h;){const rh=sz*(.75+r()*.5);let xx=x-r()*sz;while(xx<x+w){const sw=sz*(1+r()*.9),c=tnv(base,r,.32);g.fillStyle=c;rr(g,xx+.7,yy+.7,sw-1.4,rh-1.4,Math.min(2.2,rh*.35));g.fill();
+   g.strokeStyle='rgba(255,250,235,.28)';g.lineWidth=.7;g.beginPath();g.moveTo(xx+1.2,yy+rh-1.6);g.lineTo(xx+1.2,yy+1.2);g.lineTo(xx+sw-1.8,yy+1.2);g.stroke();
+   g.strokeStyle='rgba(0,0,0,.3)';g.beginPath();g.moveTo(xx+sw-1,yy+1.6);g.lineTo(xx+sw-1,yy+rh-1);g.lineTo(xx+1.6,yy+rh-1);g.stroke();xx+=sw}yy+=rh}
+ g.restore();g.strokeStyle=OL;g.lineWidth=1;g.strokeRect(x,y,w,h)}
+/* lime plaster: mottled, weather-stained toward the foot, a hairline crack or two */
+function plaster(g,x,y,w,h,base,r){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle=base;g.fillRect(x,y,w,h);
+ for(let k=0;k<7;k++){const cx=x+r()*w,cy=y+r()*h,R=3+r()*9,q=g.createRadialGradient(cx,cy,0,cx,cy,R);const d=r()<.5;q.addColorStop(0,d?'rgba(120,96,60,.16)':'rgba(255,255,240,.18)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(cx-R,cy-R,R*2,R*2)}
+ g.fillStyle=vgrad(g,y+h*.6,y+h,[[0,'rgba(90,70,40,0)'],[1,'rgba(90,70,40,.3)']]);g.fillRect(x,y,w,h);
+ g.strokeStyle='rgba(90,70,40,.35)';g.lineWidth=.5;for(let k=0;k<2;k++){let cx=x+r()*w,cy=y+r()*h*.5;g.beginPath();g.moveTo(cx,cy);for(let j=0;j<3;j++){cx+=(r()-.5)*4;cy+=2+r()*2;g.lineTo(cx,cy)}g.stroke()}g.restore()}
+/* a timber beam with grain */
+function beam(g,x,y,w,h,r){g.fillStyle=w>h?vgrad(g,y,y+h,[[0,'#6a4a2c'],[1,'#3a2614']]):hgrad(g,x,x+w,[[0,'#6a4a2c'],[1,'#3a2614']]);g.fillRect(x,y,w,h);g.strokeStyle='rgba(20,10,4,.35)';g.lineWidth=.4;
+ for(let k=0;k<2;k++){g.beginPath();if(w>h){const yy=y+h*(.3+k*.4);g.moveTo(x,yy);g.lineTo(x+w,yy+(r()-.5))}else{const xx=x+w*(.3+k*.4);g.moveTo(xx,y);g.lineTo(xx+(r()-.5),y+h)}g.stroke()}}
+/* plank door with grain, iron straps and a ring */
+function plankDoor(g,x,y,w,h,r,glow){arch(g,x-1,y-1,w+2,h+1,'#1a120a');g.save();g.beginPath();g.moveTo(x,y+h);g.lineTo(x,y+w/2);g.arc(x+w/2,y+w/2,w/2,Math.PI,0);g.lineTo(x+w,y+h);g.closePath();g.clip();
+ for(let px=x;px<x+w;px+=3.2){const c=tnv('#6a4628',r,.25);g.fillStyle=hgrad(g,px,px+3.2,[[0,shadeHex(c,.15)],[1,shadeHex(c,-.2)]]);g.fillRect(px,y,3.2,h);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(px+3,y,.4,h)}
+ g.restore();g.strokeStyle='#2a2a2a';g.lineWidth=1.2;for(const f of [.35,.75]){g.beginPath();g.moveTo(x+.5,y+h*f);g.lineTo(x+w-.5,y+h*f);g.stroke()}circ(g,x+w*.75,y+h*.58,1,'#b89a4a');
+ if(glow){g.fillStyle='rgba(255,190,90,.6)';g.fillRect(x+w/2-.4,y+h*.25,.8,h*.75)}}
+/* a window with a warm glow, mullions and shutters */
+function window_(g,x,y,w,h,r,sh){if(sh){const sc=tnv('#6a4628',r,.2);rr(g,x-w*.32,y-.5,w*.3,h+1,.5,sc,OL,.5);rr(g,x+w+.6,y-.5,w*.3,h+1,.5,sc,OL,.5)}
+ rr(g,x,y,w,h,1,'#2a1e14',OL,.7);g.fillStyle=vgrad(g,y,y+h,[[0,'#ffe3a0'],[1,'#ffa94a']]);g.fillRect(x+1,y+1,w-2,h-2);g.fillStyle='#3a2614';g.fillRect(x+w/2-.5,y+1,1,h-2);g.fillRect(x+1,y+h/2-.5,w-2,1)}
+/* cobbles: rounded stones of many tones in rough rows */
+function cobbles(g,x,y,w,h,base,r,sz){sz=sz||5;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle=shadeHex(base,-.45);g.fillRect(x,y,w,h);
+ for(let yy=y;yy<y+h+sz;yy+=sz*.85){for(let xx=x-(Math.round(yy)%2)*sz*.5;xx<x+w+sz;xx+=sz*(.9+r()*.3)){const c=tnv(base,r,.3),cx=xx+(r()-.5)*1.2,cy=yy+(r()-.5)*1.2;ell(g,cx,cy,sz*.46,sz*.38,r()*.6,c);g.fillStyle='rgba(255,250,230,.22)';g.beginPath();g.ellipse(cx-sz*.12,cy-sz*.12,sz*.2,sz*.13,0,0,TAU);g.fill()}}
+ g.restore()}
+/* a barrel with staves and hoops */
+function barrel(g,x,y,w,h,r){g.fillStyle=hgrad(g,x,x+w,[[0,'#9a6e40'],[.4,'#7a5232'],[1,'#3e2a16']]);rr(g,x,y,w,h,w*.35);g.fill();g.strokeStyle=OL;g.lineWidth=.6;g.stroke();
+ g.strokeStyle='rgba(30,18,8,.5)';g.lineWidth=.4;for(let k=1;k<4;k++){g.beginPath();g.moveTo(x+w*k/4,y+1);g.lineTo(x+w*k/4,y+h-1);g.stroke()}g.fillStyle='#3a3a3a';g.fillRect(x,y+h*.22,w,1.1);g.fillRect(x,y+h*.72,w,1.1);ell(g,x+w/2,y+.8,w*.42,1.2,0,'#a8804e')}
+/* a stack of split firewood showing its end grain */
+function woodpile(g,x,y,cols,rows,r){for(let rw=0;rw<rows;rw++)for(let k=0;k<cols-rw;k++){const cx=x+k*4.6+rw*2.3,cy=y-rw*4.2;circ(g,cx,cy,2.4,tnv('#9a6e40',r,.2),OL,.45);circ(g,cx,cy,1.3,'#c8a070');circ(g,cx,cy,.45,'#7a5230')}}
+/* ---- the cabin: three looks, thatch, shingles or a sod roof, and its own yard clutter ---- */
+function paintCabinT(g,tc){const r=mkRnd(PV*131+17),v=PV;
+ ell(g,29,52,31,8,0,'rgba(120,92,54,.45)');ell(g,29,51,27,5.5,0,'rgba(0,0,0,.32)');
+ stoneWall(g,4,46,50,6,'#8a8478',r,4);
+ logWall(g,6,22,46,25,5,['#8a6040','#7a5434','#94704a'][v],r);
+ g.fillStyle='rgba(0,0,0,.22)';g.fillRect(36,22,16,25);
+ const roof=[2,26,29,6,56,26];
+ if(v===0)thatchRoof(g,roof,'#c4a258',r);else if(v===1)shingleRoof(g,roof,'#6a4a34',r,3.6,4.6);
+ else{shingleRoof(g,roof,'#5a4a30',r,3.4,5);g.save();clipPoly(g,roof);g.clip();for(let k=0;k<70;k++){const x=4+r()*50,y=8+r()*18;g.strokeStyle=r()<.5?'#5f9a3a':'#3e7228';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-.5)*2,y-2.5);g.stroke()}g.fillStyle='rgba(70,120,40,.35)';g.fill();g.restore();
+  for(const [x,y,c] of [[18,18,'#f7d36a'],[34,14,'#ffffff'],[42,21,'#f4a7c0']])circ(g,x,y,1.2,c)}/* a sod roof with wildflowers */
+ stoneWall(g,42,v===2?8:4,8,v===2?18:22,'#8a8478',r,3.4);
+ plankDoor(g,23,35,10,15,r,true);window_(g,11,31,8,7,r,v!==0);
+ if(v===0)woodpile(g,41,52,3,2,r);
+ else if(v===1){barrel(g,44,42,7,9,r);rr(g,38,47,5,4,1,'#7a6a5a',OL,.5);ell(g,40.5,47,2.5,.8,0,'#9ec8e8')}
+ else{rr(g,9,39,12,3,.5,'#6a4628',OL,.5);for(let k=0;k<5;k++)circ(g,10.5+k*2.4,38,1.3,['#e05a3a','#f7d36a','#f4a7c0','#ffffff','#b08ae0'][(k+PV)%5]);rr(g,37,47,14,2.4,.5,'#7a5232',OL,.5);g.fillStyle='#5a3d22';g.fillRect(38,49,1.4,3);g.fillRect(48,49,1.4,3)}
+ g.strokeStyle='#4f7a2e';g.lineWidth=1.2;g.lineCap='round';for(const [x,y] of [[3,53],[8,55],[50,54],[56,52],[22,56],[40,56]]){g.beginPath();g.moveTo(x,y);g.lineTo(x-1.5,y-4);g.moveTo(x,y);g.lineTo(x+.5,y-5);g.moveTo(x,y);g.lineTo(x+2,y-3.5);g.stroke()}g.lineCap='butt';
+ for(let i=0;i<7;i++){const a=i/7*TAU;circ(g,-4+Math.cos(a)*6,74+Math.sin(a)*3,1.8,tnv('#8a8478',r,.3),OL,.4)}ell(g,-4,74,4.5,2.2,0,'#2a1c12');
+ return{flags:[],braz:[[-4,72]],smoke:[46,v===2?6:2]}}
+/* ---- the farm: furrowed soil, and wheat, cabbages or young sprouts by variant ---- */
+function paintFarmT(g,tc){const r=mkRnd(PV*211+5),v=PV;
+ g.fillStyle='rgba(0,0,0,.22)';g.fillRect(6,8,60,58);
+ g.fillStyle=vgrad(g,20,61,[[0,'#7a6234'],[1,'#5e4a24']]);g.fillRect(3,20,58,41);
+ for(let i=0;i<180;i++){const x=4+r()*56,y=21+r()*39;g.fillStyle=r()<.5?'rgba(40,28,10,.35)':'rgba(170,140,90,.3)';g.fillRect(x,y,1.2,1)}/* clods */
+ for(let i=0;i<6;i++){const yy=23+i*6.4;g.fillStyle='rgba(40,28,10,.5)';g.fillRect(4,yy+3.4,56,1.6);g.fillStyle='rgba(180,150,90,.35)';g.fillRect(4,yy+5,56,.8);
+  if(v===0){for(let xx=5;xx<60;xx+=3.6){const hg=4+r()*3,c=r()<.5?'#e6c664':'#c49c3c';g.strokeStyle=c;g.lineWidth=1;g.beginPath();g.moveTo(xx,yy+3.5);g.quadraticCurveTo(xx-.5,yy+1,xx-1+r(),yy+3.5-hg);g.stroke();ell(g,xx-1+r(),yy+3-hg,.9,1.6,.3,shadeHex(c,.1))}}
+  else if(v===1){for(let xx=7;xx<59;xx+=6.2){const cx=xx+r(),cy=yy+2.2,c=tnv('#6aa048',r,.25);circ(g,cx,cy,2.7,shadeHex(c,-.3));circ(g,cx-.4,cy-.5,2.1,c);circ(g,cx-.7,cy-.9,1,shadeHex(c,.35))}}
+  else{for(let xx=6;xx<59;xx+=3.4){const c=tnv('#7ab84a',r,.25);g.strokeStyle=c;g.lineWidth=1;for(const d of [-1.2,0,1.2]){g.beginPath();g.moveTo(xx,yy+3.4);g.lineTo(xx+d,yy+.6);g.stroke()}}}}
+ for(let xx=2;xx<=62;xx+=7.4){g.fillStyle=hgrad(g,xx-1.2,xx+1.4,[[0,'#6a4a2c'],[1,'#3a2614']]);g.fillRect(xx-1.2,18,2.6,5);g.fillRect(xx-1.2,58.5,2.6,5)}
+ g.strokeStyle='#7a5632';g.lineWidth=1.3;g.strokeRect(2.5,19.5,59,42.5);g.strokeStyle='rgba(255,230,180,.25)';g.lineWidth=.5;g.strokeRect(2.5,19,59,42.5);
+ g.fillStyle='rgba(0,0,0,.3)';g.fillRect(9,6,30,21);
+ plaster(g,6,12,26,13,'#e2d2ac',r);for(const bx of [6,13,24,30.4])beam(g,bx,12,1.6,13,r);beam(g,6,12,26,1.6,r);beam(g,6,18,26,1.2,r);
+ g.strokeStyle='#5a3f26';g.lineWidth=1;g.beginPath();g.moveTo(7,24);g.lineTo(13,18);g.moveTo(31,24);g.lineTo(25,18);g.stroke();
+ plankDoor(g,16.5,16,6,9,r,false);window_(g,8,14,4,3.4,r,false);window_(g,25.5,14,4,3.4,r,false);
+ stoneWall(g,24,-7,5,10,'#8a8478',r,2.6);
+ shingleRoof(g,[3,13,9,-3,29,-3,35,13],tnv(tc.c,r,.15),r,3,4);
+ g.fillStyle='#57524a';g.fillRect(23.5,-9,6,2.5);
+ hayBale(g,50,12);hayBale(g,44,7);if(v===2){barrel(g,54,2,6,8,r)}
+ return{flags:[]}}
+/* ---- the well: a ring of fieldstone, a shingled hood, moss and a bucket ---- */
+function paintWellT(g,tc){const r=mkRnd(PV*97+3),v=PV;
+ grounded(g,10,30,46,28);
+ ell(g,32,46,18,9,0,'#6e6a60',OL,1);
+ g.save();g.beginPath();g.moveTo(14,35);g.lineTo(14,46);g.ellipse(32,46,18,8,0,Math.PI,0,true);g.lineTo(50,35);g.closePath();g.clip();stoneWall(g,13,33,38,22,'#a49e90',r,4.6);
+ g.fillStyle=hgrad(g,14,50,[[0,'rgba(255,240,210,.15)'],[.6,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.35)']]);g.fillRect(13,33,38,22);g.restore();
+ ell(g,32,35,17,6,0,'#8a8478',OL,1);for(let i=0;i<14;i++){const a=i/14*TAU;ell(g,32+Math.cos(a)*15,35+Math.sin(a)*5,3,1.6,a,tnv('#a49e90',r,.3))}
+ ell(g,32,35,12.5,3.8,0,'#13202c');g.fillStyle='rgba(150,200,230,.4)';g.beginPath();g.ellipse(30,34.6,6,1.2,0,0,TAU);g.fill();
+ if(v!==1)for(let k=0;k<4;k++){g.fillStyle='rgba(80,130,50,.6)';g.beginPath();g.ellipse(17+r()*30,44+r()*6,2.4,1.2,0,0,TAU);g.fill()}/* moss */
+ for(const x of [15,46]){g.fillStyle=hgrad(g,x,x+3,[[0,'#7a5634'],[1,'#3a2614']]);g.fillRect(x,10,3,26);g.strokeStyle=OL;g.lineWidth=.6;g.strokeRect(x,10,3,26)}
+ shingleRoof(g,[10,14,32,0,54,14,50,16,32,5,14,16],['#7a4a30','#5a5a6a','#6a5a3a'][v],r,2.8,3.6);
+ g.strokeStyle='#4a3420';g.lineWidth=2;g.beginPath();g.moveTo(17,20);g.lineTo(48,20);g.stroke();g.strokeStyle='#8a7a5a';g.lineWidth=.8;g.beginPath();g.moveTo(32,20);g.lineTo(32,29);g.stroke();
+ barrel(g,28,27,8,7,r);g.fillStyle='#9ec8e8';g.fillRect(29,27.6,6,1.2);rr(g,48,18,6,3,1,'#5a3d22',OL,.5);
+ const fl=[['#f4a7c0','#f7d36a','#ffffff'],['#b08ae0','#ffffff','#f7d36a'],['#e05a3a','#f7d36a','#f4a7c0']][v];for(let k=0;k<7;k++){const x=11+r()*44,y=50+r()*7;g.strokeStyle='#4f7a2e';g.lineWidth=.7;g.beginPath();g.moveTo(x,y+2);g.lineTo(x,y);g.stroke();circ(g,x,y,1.5,fl[k%3])}
+ return{flags:[]}}
+/* ---- the Tax House: grey fieldstone, a slate roof, barred windows, the crown's coin ---- */
+function paintTaxhouseT(g,tc){const r=mkRnd(PV*53+11);
+ grounded(g,8,30,86,64);
+ stoneWall(g,10,30,76,58,'#9a9282',r,7.5);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(62,30,24,58);
+ stoneWall(g,68,-4,9,28,'#7a7266',r,3.6);
+ shingleRoof(g,[4,32,48,2,92,32],'#3e4654',r,4.4,6);
+ g.fillStyle='rgba(0,0,0,.25)';g.fillRect(10,30,76,4);
+ plankDoor(g,38,62,18,26,r,false);
+ for(const x of [16,66]){rr(g,x,42,12,12,1,'#1e1e24',OL,.6);g.fillStyle='rgba(255,190,100,.35)';g.fillRect(x+1,43,10,10);g.strokeStyle='#8a8a8a';g.lineWidth=1.1;for(const k of [3,6,9]){g.beginPath();g.moveTo(x+k,42);g.lineTo(x+k,54);g.stroke()}rr(g,x-1,54,14,2,.5,'#b0a898',OL,.4)}
+ g.strokeStyle='#4a3420';g.lineWidth=2;g.beginPath();g.moveTo(30,40);g.lineTo(30,50);g.moveTo(24,40);g.lineTo(36,40);g.stroke();
+ const q=g.createRadialGradient(28,54,1,30,56,7);q.addColorStop(0,'#fff0b0');q.addColorStop(.5,'#e0b24e');q.addColorStop(1,'#9a6e1a');circ(g,30,56,7,q,OL,1);g.fillStyle='#6a4a08';g.font='bold 9px serif';g.fillText('$',27,59.5);
+ rr(g,58,82,14,9,1,'#6a4a2a',OL,.7);beam(g,58,82,14,9,r);g.strokeStyle=OL;g.strokeRect(58,82,14,9);g.fillStyle='#c9a24a';g.fillRect(58,85,14,2);
+ for(const [x,y] of [[16,86],[24,88]]){ell(g,x,y,5,4,0,'#c8b48a',OL,.7);g.strokeStyle='rgba(90,70,40,.5)';g.lineWidth=.5;g.beginPath();g.moveTo(x-3,y-1);g.lineTo(x+3,y+1);g.stroke();circ(g,x,y-4,1.6,'#e0b24e')}
+ return{flags:[[48,0]],smoke:[72,-6]}}
+/* ---- the Tavern: stone footing, plastered walls between dark beams, a shingled roof in one of three colours ---- */
+function paintTavernT(g,tc){const r=mkRnd(PV*71+29),v=PV;
+ grounded(g,8,14,88,82);
+ cobbles(g,4,70,88,22,'#8a7a5e',r,5);
+ stoneWall(g,8,60,80,10,'#7d766a',r,5);
+ plaster(g,9,34,78,27,['#e6d8b6','#e0d2b0','#eadcc0'][v],r);
+ beam(g,9,34,78,2.4,r);beam(g,9,58,78,2.4,r);for(const px of [9,27,47,67,85])beam(g,px,34,2.4,26,r);
+ for(const [a,b] of [[11,29],[69,87]]){g.strokeStyle='#4a3220';g.lineWidth=1.8;g.beginPath();g.moveTo(a,58);g.lineTo(b-2,36);g.stroke()}
+ stoneWall(g,68,6,10,22,'#8a8478',r,3.6);
+ shingleRoof(g,[4,36,48,8,92,36],[shadeHex(tc.c,-.25),'#8a4a2a','#5a6a3a'][v],r,4.2,5.6);
+ for(const x of [14,72])window_(g,x,40,10,9,r,true);
+ plankDoor(g,40,44,14,18,r,true);
+ g.fillStyle='#4a3020';g.fillRect(24,52,14,2);g.fillRect(24,52,2,10);
+ if(v===1){circ(g,32.5,59,5,'#c9a24a',OL,.6);g.fillStyle='#5a3a1a';g.font='bold 7px serif';g.fillText('⚜',29.5,61.5)}
+ else{rr(g,27,55,11,8,1,'#c9a24a',OL,.6);g.fillStyle='#5a3a1a';g.beginPath();g.ellipse(32.5,59,2.6,3,0,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.7)';g.fillRect(31,56.4,3,1)}
+ for(const x of [10,70]){beam(g,x,78,18,3,r);g.fillStyle='#4a3020';g.fillRect(x+2,81,2,5);g.fillRect(x+14,81,2,5)}
+ for(const x of [32,62])barrel(g,x-4,74,9,11,r);
+ if(v===2){for(let k=0;k<6;k++){const x=12+k*3;g.strokeStyle='#4f7a2e';g.lineWidth=.6;g.beginPath();g.moveTo(x,50);g.lineTo(x+.5,48);g.stroke();circ(g,x+.5,48,1.1,['#e05a3a','#f7d36a','#ffffff'][k%3])}rr(g,12,49.5,18,1.6,.4,'#6a4628')}/* window boxes */
+ return{flags:[],smoke:[73,2]}}
+/* ---- the Marketplace: cobbled square, fabric awnings with folds and scalloped edges, heaped produce, a stone well ---- */
+function paintMarketT(g,tc){const r=mkRnd(PV*41+7);
+ cobbles(g,4,8,88,86,'#a29c8c',r,6);
+ g.fillStyle='rgba(0,0,0,.12)';g.fillRect(4,8,88,86);g.strokeStyle='rgba(60,50,40,.6)';g.lineWidth=1;g.strokeRect(4,8,88,86);
+ const cloths=[[tc.c,'#f1ead8'],['#b8442e','#f1ead8'],['#3e7a4a','#efe2c0'],['#c98a2a','#f6ecd6']];
+ const prods=[['#e05a3a','#c8402a'],['#f7d36a','#e0a83a'],['#7fb069','#4e8a3a'],['#b08ae0','#7a5ab0'],['#e8a060','#c87a3a']];
+ const stall=(x,y,w,k)=>{const cl=cloths[(k+PV)%4];
+  for(const px of [x+1,x+w-3]){g.fillStyle=hgrad(g,px,px+2,[[0,'#7a5634'],[1,'#3a2614']]);g.fillRect(px,y,2,16)}
+  beam(g,x,y+9,w,8,r);g.strokeStyle=OL;g.lineWidth=.7;g.strokeRect(x,y+9,w,8);
+  for(let i=0;i<3;i++){const p=prods[(k*2+i+PV)%5],cx=x+5+i*(w-10)/2,cy=y+10.5;for(let j=0;j<5;j++){const ox=(j%3-1)*1.9,oy=j<3?0:-1.6;circ(g,cx+ox+(j>2?.9:0),cy+oy,1.5,j%2?p[1]:p[0]);}g.fillStyle='rgba(255,255,255,.45)';g.fillRect(cx-1.5,cy-2.4,1,1)}
+  for(let i=0;i<w+4;i+=4){g.fillStyle=vgrad(g,y-4,y+4,[[0,shadeHex(cl[(i/4)%2],.15)],[1,shadeHex(cl[(i/4)%2],-.22)]]);g.fillRect(x-2+i,y-4,4,8)}
+  for(let i=0;i<w+4;i+=4){g.fillStyle='rgba(0,0,0,.14)';g.fillRect(x-2+i+3,y-4,1,8)}/* folds */
+  for(let i=0;i<w+4;i+=4){g.fillStyle=cl[(i/4)%2];g.beginPath();g.arc(x+i,y+4,2,0,Math.PI);g.fill()}/* scalloped edge */
+  g.strokeStyle=OL;g.lineWidth=.8;g.strokeRect(x-2,y-4,w+4,8)};
+ stall(8,14,28,0);stall(60,14,28,1);stall(8,58,28,2);stall(60,58,28,3);
+ g.save();g.beginPath();g.arc(48,48,9,0,TAU);g.clip();stoneWall(g,38,38,20,20,'#8a8478',r,4);g.restore();circ(g,48,48,9,'rgba(0,0,0,0)',OL,1);circ(g,48,48,5.5,'#13202c');g.fillStyle='rgba(150,200,230,.4)';g.beginPath();g.ellipse(47,47,3,1,0,0,TAU);g.fill();
+ for(const x of [39,55]){g.fillStyle=hgrad(g,x,x+2,[[0,'#7a5634'],[1,'#3a2614']]);g.fillRect(x,36,2,12)}beam(g,38,35,20,2.4,r);
+ for(const [x,y] of [[40,78],[52,80]]){beam(g,x,y,9,8,r);g.strokeStyle=OL;g.lineWidth=.6;g.strokeRect(x,y,9,8);g.strokeStyle='#4a3020';g.beginPath();g.moveTo(x,y);g.lineTo(x+9,y+8);g.stroke()}
+ for(const [x,y] of [[40,16],[52,18]]){ell(g,x+4,y+4,4.5,3.6,0,'#c9b48a',OL,.7);g.strokeStyle='rgba(90,70,40,.5)';g.lineWidth=.5;g.beginPath();g.moveTo(x+1,y+3);g.lineTo(x+7,y+5);g.stroke()}
+ barrel(g,26,40,7,9,r);barrel(g,64,44,7,9,r);
+ return{flags:[[48,4]]}}
+function paintCabin(g,tc,H){if(!H)return paintCabinT(g,tc);
  /* seated on the ground (Shane, Nov 23): a trampled dirt yard and a soft shadow tucked under the base, not a hard offset that makes it float */
  ell(g,29,52,31,8,0,'rgba(120,92,54,.45)');ell(g,29,51,27,5.5,0,'rgba(0,0,0,.32)');
  if(H){poly(g,[8,48,32,6,56,48],'#7a5a3a',OL,1.2);poly(g,[16,48,32,18,48,48],'#5e4430');g.strokeStyle='#3a2a1c';g.lineWidth=1.4;for(const x of [20,26,38,44]){g.beginPath();g.moveTo(32,8);g.lineTo(x,47);g.stroke()}
@@ -3460,7 +3625,7 @@ function finishSprite(c,w,h,S){const g=c.getContext('2d');g.save();g.setTransfor
  g.globalAlpha=.55;g.fillStyle=g.createPattern(grainTex(),'repeat');g.fillRect(0,0,c.width,c.height);g.globalAlpha=1;
  g.restore()}
 function bSprite(b){
- const hl=b.type==='keep'&&b.team===0?hallLv(0):3;const key=b.type+'|'+FAC[b.team]+'|'+TEAM[b.team].c+'|h'+hl+'|'+(b.citadel?1:0)+(b.bastion?1:0)+(b.castle?1:0)+(b.gilded?'G':'')+(b.festival?'f':'')+(b.type==='statue'?'|'+((getRuler()||{}).title||'King'):'')+(b.type==='road'?'|'+(tech[0].citadel?1:0):'');
+ const hl=b.type==='keep'&&b.team===0?hallLv(0):3;PV=['cabin','farm','well','tavern','taxhouse','market'].includes(b.type)?(b.id||0)%3:0;const key=b.type+'|'+FAC[b.team]+'|'+TEAM[b.team].c+'|h'+hl+'|v'+PV+'|'+(b.citadel?1:0)+(b.bastion?1:0)+(b.castle?1:0)+(b.gilded?'G':'')+(b.festival?'f':'')+(b.type==='statue'?'|'+((getRuler()||{}).title||'King'):'')+(b.type==='road'?'|'+(tech[0].citadel?1:0):'');
  let c=lruGet(spriteCache,key);if(c)return c;
  const w=b.w*T,h=b.h*T,S=2;c=document.createElement('canvas');c.width=(w+SP*2)*S;c.height=(h+SP*2)*S;
  const g=c.getContext('2d');g.setTransform(S,0,0,S,SP*S,SP*S);g.lineJoin='round';
@@ -6307,7 +6472,7 @@ function paintSchool(g,tc,H){
  for(const x of [16,64]){rr(g,x,36,14,14,1,'#e8d9a0',OL,.7);g.strokeStyle='#efe8da';g.lineWidth=1.6;g.strokeRect(x,36,14,14);g.lineWidth=1;g.beginPath();g.moveTo(x+7,36);g.lineTo(x+7,50);g.moveTo(x,43);g.lineTo(x+14,43);g.stroke()}
  g.fillStyle='#efe8da';g.fillRect(36,60,24,3);
  return{flags:[],smoke:[]}}
-function paintTaxhouse(g,tc,H){
+function paintTaxhouse(g,tc,H){if(!H)return paintTaxhouseT(g,tc);
  grounded(g,8,30,86,64);
  bricks(g,10,30,76,58,H?'#7a6a50':'#9a9282',6,10);g.strokeStyle=OL;g.lineWidth=1.1;g.strokeRect(10,30,76,58);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(62,30,24,58);
  rr(g,68,-4,9,28,1,'#6a5a4a',OL,.7);/* the chimney, drawn first so the roof covers its foot: it used to float above the roof (Shane, Nov 30) */
