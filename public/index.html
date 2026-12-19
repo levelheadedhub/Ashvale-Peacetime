@@ -715,7 +715,7 @@ function roadBridge(g,tx,ty){const D=(x,y)=>inMap(x,y)?deco[idx(x,y)]:0,R=(x,y)=
   const mx=(x1+x2)/2,my=(y1+y2)/2,ox=tx*T+16,oy=ty*T+16,px=mx+(ox-mx)*.35,py=my+(oy-my)*.35;
   for(const [dx,dy,c] of [[-3,1,'#a29c8e'],[3,-2,'#7c776c']]){g.fillStyle=c;g.beginPath();g.ellipse(px+dx,py+dy,3,2.2,.6,0,TAU);g.fill()}}}
 // each land's ground colour: green Lowlands, light-brown Ashen Reach (the Peaks draw their own snow)
-function groundCol(h){return LAND==='thorn'?`hsl(${116+h*8},${25+h*3}%,${16+h*1.4}%)`:LAND==='reach'?`hsl(${29+h*4},${31+h*4}%,${50+h*2.5}%)`:`hsl(${86+h*16},33%,${26+h*5}%)`}
+function groundCol(h){return LAND==='thorn'?`hsl(${116+h*8},${25+h*3}%,${16+h*1.4}%)`:LAND==='reach'?`hsl(${29+h*4},${31+h*4}%,${50+h*2.5}%)`:`hsl(${90+h*6},33%,${27+h*1.6}%)`}/* tiles barely differ: the soft patches across the land carry the variation (Dec 19) */
 function drawGround(g,tx,ty){
  const x=tx*T,y=ty*T,t=terrain[idx(tx,ty)],h=hash(tx,ty);
  {const d0=deco?deco[idx(tx,ty)]:0;
@@ -740,7 +740,11 @@ function drawGround(g,tx,ty){
   for(let k=0;k<4;k++){g.fillStyle=['#5a4a26','#6a3e20','#3f4a22','#4e3a1c'][k];g.beginPath();g.ellipse(x+3+hash(tx*11+k,ty*5)*26,y+3+hash(tx*3,ty*13+k)*26,1.8,1,hash(k,tx+ty)*3,0,TAU);g.fill()}
   if(h<.3){g.strokeStyle='rgba(30,22,14,.7)';g.lineWidth=1.6;g.lineCap='round';g.beginPath();g.moveTo(x+4+h*20,y+10);g.quadraticCurveTo(x+14,y+16+h*10,x+28,y+14+h*8);g.stroke();g.lineCap='butt'}
   else if(h>.82){const fx0=x+8+hash(ty,tx)*14,fy0=y+22;g.strokeStyle='#2f5a2c';g.lineWidth=1.1;for(let k=-2;k<=2;k++){g.beginPath();g.moveTo(fx0,fy0);g.quadraticCurveTo(fx0+k*3,fy0-6,fx0+k*5,fy0-8+Math.abs(k));g.stroke()}}}
- else for(let k=0;k<6;k++){const a=hash(tx*11+k,ty*5),b=hash(tx*3,ty*13+k);g.fillStyle=k%2?'rgba(170,200,110,.18)':'rgba(20,40,10,.18)';g.fillRect(x+a*(T-3),y+b*(T-3),2.5,2.5)}
+ else{/* the Lowlands: tufts of grass, each blade dark at the root and sunlit at the tip (Shane, Dec 19) */
+  for(let k=0;k<3;k++){g.fillStyle=k%2?'rgba(190,215,120,.10)':'rgba(10,30,6,.12)';g.beginPath();g.ellipse(x+4+hash(tx*5+k,ty*9)*24,y+4+hash(tx*9,ty*5+k)*24,4+hash(tx+k,ty)*5,2+hash(ty,tx+k)*2.5,hash(tx,ty+k)*3,0,TAU);g.fill()}
+  g.lineCap='round';const nT=hash(tx*17,ty*23)<.35?3:hash(tx*17,ty*23)<.75?1:0;for(let k=0;k<nT;k++){const bx=x+3+hash(tx*11+k,ty*5)*26,by=y+6+hash(tx*3,ty*13+k)*24;
+   for(let j=-2;j<=2;j++){const lean=j*1.3+(hash(k,tx+ty)-.5)*2,hh=3.5+hash(tx+j,ty+k)*3;g.strokeStyle='rgba(28,52,16,.55)';g.lineWidth=1.1;g.beginPath();g.moveTo(bx+j*.9,by);g.lineTo(bx+j*.9+lean,by-hh);g.stroke();
+    g.strokeStyle='rgba(196,222,120,.55)';g.lineWidth=.7;g.beginPath();g.moveTo(bx+j*.9+lean*.6,by-hh*.6);g.lineTo(bx+j*.9+lean,by-hh);g.stroke()}}g.lineCap='butt'}
  const dc=deco?deco[idx(tx,ty)]:0;
  if(dc!==10&&dc!==2&&deco)roadBridge(g,tx,ty);
  if(dc===10){const cx=x+16,cy=y+16;g.lineCap='round';
@@ -791,20 +795,45 @@ function snowFir(g,px,py,s){s*=1+Math.max(0,TREE_M)*.22-Math.max(0,-TREE_M)*.15;
  const tiers=[['#173229',1],['#1d3c31',.8],['#25483a',.6],['#2c5243',.4]];
  tiers.forEach(([c,k],i)=>{c=treeCol(c);const by=py-2-i*s*.22,hw=s*.36*k,tp=by-s*.42;g.fillStyle=c;g.beginPath();g.moveTo(px-hw,by);g.lineTo(px+hw,by);g.lineTo(px,tp);g.closePath();g.fill();
   g.fillStyle='#f2f6fa';g.beginPath();g.moveTo(px-hw*.92,by-1);g.lineTo(px-hw*.35,by-3.2);g.lineTo(px+hw*.1,by-1.6);g.lineTo(px+hw*.6,by-3);g.lineTo(px+hw*.92,by-1);g.lineTo(px+hw*.6,by-.2);g.lineTo(px-hw*.6,by-.2);g.closePath();g.fill();
-  g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.moveTo(px-hw*.28,tp+s*.16);g.lineTo(px,tp);g.lineTo(px+hw*.22,tp+s*.14);g.closePath();g.fill()})}
+  g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.moveTo(px-hw*.28,tp+s*.16);g.lineTo(px,tp);g.lineTo(px+hw*.22,tp+s*.14);g.closePath();g.fill();
+  g.fillStyle='rgba(10,20,40,.2)';g.beginPath();g.moveTo(px+.5,tp);g.lineTo(px+hw,by);g.lineTo(px+hw*.15,by);g.closePath();g.fill()})}
 /* a tree's colour in the realm's mood: browner and drier in despair, a livelier green in delight */
 function treeCol(c){const M=TREE_M;if(!M)return c;const n=parseInt(c.slice(1),16);let r=n>>16,gg=(n>>8)&255,b=n&255;
  if(M<0){const k=-M*.85;r+=(118-r)*k;gg+=(92-gg)*k;b+=(58-b)*k}else{const k=M*.6;r+=(80-r)*k*.4;gg+=(175-gg)*k;b+=(70-b)*k*.4}return'rgb('+(r|0)+','+(gg|0)+','+(b|0)+')'}
+function shadeHex(c,k){const m=c.match(/\d+/g);let r,gg,b;if(c[0]==='#'){const n=parseInt(c.slice(1),16);r=n>>16;gg=(n>>8)&255;b=n&255}else{[r,gg,b]=m.map(Number)}
+ const f=v=>Math.max(0,Math.min(255,Math.round(k>0?v+(255-v)*k:v*(1+k))));return`rgb(${f(r)},${f(gg)},${f(b)})`}
+/* the Lowland pine in the richer style: ragged branch tiers lit from the upper left, shaded on the right, needles catching the light (Shane, Dec 19) */
 function pine(g,px,py,s){if(TREE_M<=-1){deadTree(g,px,py,s*.9,hash(px|0,py|0));return}/* at the very bottom the forest dies */s*=1+Math.max(0,TREE_M)*.35-Math.max(0,-TREE_M)*.2;
- g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(px+4,py+2,s*.55,s*.22,0,0,TAU);g.fill();
- g.fillStyle='#4a3420';g.fillRect(px-1.5,py-4-(TREE_M<-.4?3:0),3,6+(TREE_M<-.4?3:0));
- const tiers=[['#1f4a26',1],['#2a5f30',.78],['#3a7a3c',.55]].slice(0,TREE_M<=-.75?2:3);
- tiers.forEach(([c,k],i)=>{c=treeCol(c);k*=TREE_M<-.4?.8:1;g.fillStyle=c;g.beginPath();const by=py-3-i*s*.28,hw=s*.5*k;g.moveTo(px-hw,by);g.lineTo(px+hw,by);g.lineTo(px,by-s*.55);g.closePath();g.fill()});
+ g.fillStyle='rgba(0,0,0,.16)';g.beginPath();g.ellipse(px+6,py+3,s*.7,s*.28,0,0,TAU);g.fill();g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(px+4,py+2,s*.48,s*.2,0,0,TAU);g.fill();
+ const th=TREE_M<-.4?3:0,tg_=g.createLinearGradient(px-2,0,px+2,0);tg_.addColorStop(0,'#6a4a2c');tg_.addColorStop(1,'#33220f');g.fillStyle=tg_;g.fillRect(px-1.8,py-5-th,3.6,7+th);
+ const tiers=[['#1f4a26',1],['#2a5f30',.78],['#3a7a3c',.55]].slice(0,TREE_M<=-.75?2:3),sd=hash(px|0,py|0)*99|0;
+ tiers.forEach(([c,k],i)=>{c=treeCol(c);k*=TREE_M<-.4?.8:1;const by=py-3-i*s*.28,hw=s*.5*k,tp=by-s*.55;
+  /* a ragged lower edge: the tips of the boughs */
+  const pts=[[px,tp]],n=6;for(let j=0;j<=n;j++){const t=j/n,xx=px+hw-2*hw*t,dip=j%2?2.6:0;pts.push([xx,by+dip-(j===0||j===n?1:0)])}
+  const path=()=>{g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let j=1;j<pts.length;j++)g.lineTo(pts[j][0],pts[j][1]);g.closePath()};
+  path();const q=g.createLinearGradient(px-hw,tp,px+hw,by);q.addColorStop(0,shadeHex(c,.22));q.addColorStop(.5,c);q.addColorStop(1,shadeHex(c,-.35));g.fillStyle=q;g.fill();
+  g.save();path();g.clip();
+  g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.moveTo(px+1,tp);g.lineTo(px+hw+2,by+3);g.lineTo(px+hw*.2,by+3);g.closePath();g.fill();/* the shaded side */
+  g.fillStyle='rgba(0,0,0,.25)';g.fillRect(px-hw,by-1.6,hw*2,5);/* shadow under each tier */
+  g.strokeStyle=shadeHex(c,.4);g.lineWidth=.8;for(let j=0;j<4;j++){const yy=tp+(by-tp)*(.35+j*.16),xx=px-hw*(.15+hash(sd+j,i)*.45)*(yy-tp)/(by-tp);g.beginPath();g.moveTo(xx,yy);g.lineTo(xx-2,yy+2.4);g.stroke()}/* needles catching the light */
+  g.restore();
+  g.strokeStyle='rgba(10,22,8,.5)';g.lineWidth=.8;path();g.stroke()});
+}
+/* a broad Lowland oak: a round crown of leaf clusters, sunlit on top, deep shade beneath */
+function oak(g,px,py,s){if(TREE_M<=-1){deadTree(g,px,py,s*.9,hash(px|0,py|0));return}s*=1+Math.max(0,TREE_M)*.3-Math.max(0,-TREE_M)*.18;const sd=hash(px|0,(py|0)+7)*99|0;
+ g.fillStyle='rgba(0,0,0,.16)';g.beginPath();g.ellipse(px+6,py+3,s*.75,s*.3,0,0,TAU);g.fill();g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(px+4,py+2,s*.5,s*.2,0,0,TAU);g.fill();
+ const tg_=g.createLinearGradient(px-3,0,px+3,0);tg_.addColorStop(0,'#7a5634');tg_.addColorStop(1,'#3a2614');g.fillStyle=tg_;g.beginPath();g.moveTo(px-3,py+1);g.lineTo(px-1.6,py-s*.4);g.lineTo(px+1.6,py-s*.4);g.lineTo(px+3,py+1);g.closePath();g.fill();
+ const cy=py-s*.62,base=treeCol('#2e6a2a'),blobs=[[-.3,.12,.3],[.3,.14,.3],[0,.2,.3],[-.16,-.1,.32],[.18,-.08,.3],[0,-.28,.26]];
+ for(const [ox,oy,r] of blobs){const bx=px+ox*s,by=cy+oy*s,R=r*s;g.fillStyle=shadeHex(base,-.45);g.beginPath();g.arc(bx+1,by+1.5,R,0,TAU);g.fill()}
+ for(const [ox,oy,r] of blobs){const bx=px+ox*s,by=cy+oy*s,R=r*s,q=g.createRadialGradient(bx-R*.4,by-R*.5,R*.1,bx,by,R*1.05);q.addColorStop(0,shadeHex(base,.28));q.addColorStop(.6,base);q.addColorStop(1,shadeHex(base,-.35));g.fillStyle=q;g.beginPath();g.arc(bx,by,R,0,TAU);g.fill()}
+ for(let j=0;j<9;j++){const a=hash(sd+j,3)*TAU,r=hash(sd,j+5)*s*.42,lx=px+Math.cos(a)*r,ly=cy-s*.05+Math.sin(a)*r*.8;g.fillStyle=ly<cy?shadeHex(base,.42):shadeHex(base,-.2);g.beginPath();g.ellipse(lx,ly,1.8,1.2,a,0,TAU);g.fill()}/* leaf glints */
 }
 function boulder(g,cx,cy,r,h){g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(cx+3,cy+r*.5,r*1.05,r*.45,0,0,TAU);g.fill();
  const gr=g.createRadialGradient(cx-r*.35,cy-r*.45,r*.1,cx,cy,r*1.1);gr.addColorStop(0,'#aea89c');gr.addColorStop(.6,'#7a746a');gr.addColorStop(1,'#545049');
  g.fillStyle=gr;g.beginPath();for(let i=0;i<8;i++){const a=i/8*TAU,rr=r*(.85+hash(i,h*99|0)*.25);i?g.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.8):g.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.8)}g.closePath();g.fill();
- g.strokeStyle='rgba(20,14,8,.6)';g.lineWidth=1;g.stroke();g.strokeStyle='rgba(0,0,0,.3)';g.beginPath();g.moveTo(cx-r*.2,cy-r*.3);g.lineTo(cx+r*.1,cy+r*.1);g.stroke()}
+ g.strokeStyle='rgba(20,14,8,.6)';g.lineWidth=1;g.stroke();g.strokeStyle='rgba(0,0,0,.3)';g.beginPath();g.moveTo(cx-r*.2,cy-r*.3);g.lineTo(cx+r*.1,cy+r*.1);g.stroke();
+ g.strokeStyle='rgba(255,250,235,.35)';g.lineWidth=1.2;g.beginPath();g.arc(cx,cy,r*.82,Math.PI*1.05,Math.PI*1.55);g.stroke();
+ if(LAND==='low'||LAND==='thorn'){g.fillStyle=LAND==='thorn'?'rgba(60,110,70,.55)':'rgba(90,130,50,.55)';for(let k=0;k<3;k++){g.beginPath();g.ellipse(cx-r*.3+hash(k,h*77|0)*r*.6,cy+r*.25,r*.22,r*.1,0,0,TAU);g.fill()}}/* moss at the foot */}
 // a Thornwood tree: a gnarled near-black trunk and a dense crown of deep teal, with thorny twigs sticking out
 function thornTree(g,px,py,s,h){s*=1+Math.max(0,TREE_M)*.22-Math.max(0,-TREE_M)*.15;g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(px+4,py+2,s*.55,s*.22,0,0,TAU);g.fill();
  g.strokeStyle='#0d1412';g.lineWidth=3.4;g.lineCap='round';g.beginPath();g.moveTo(px,py+1);g.quadraticCurveTo(px+(h-.5)*6,py-s*.25,px+(h-.5)*3,py-s*.5);g.stroke();
@@ -832,6 +861,9 @@ function bramble(g,tx,ty){const x=tx*T,y=ty*T,cx=x+16,cy=y+16,Th=(a,b)=>inMap(a,
   for(let q=0;q<2;q++){const [lx,ly]=Q(v,.3+q*.4+rn(i+q*9)*.1);g.fillStyle=q?'#6a7230':'#7c843a';g.beginPath();g.ellipse(lx+(q?2:-2),ly-1,2.4,1.2,rn(i*3+q)*3,0,TAU);g.fill()}}
  if(rn(90)<.7)for(let k=0;k<2+((rn(91)*2)|0);k++){const v=vines[(rn(92+k)*vines.length)|0],[bx,by]=Q(v,.4+rn(95+k)*.4);g.fillStyle='#a8202a';g.beginPath();g.arc(bx+1.5,by-1.5,1.4,0,TAU);g.fill();g.fillStyle='rgba(255,200,200,.55)';g.fillRect(bx+1,by-2.3,.7,.7)}
  g.lineCap='butt'}
+/* the shade under a stand of trees, soft-edged so a forest is not a patchwork of dark squares (Dec 19) */
+function forestShade(g,x,y,col,a){const q=g.createRadialGradient(x+16,y+18,4,x+16,y+18,24);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(.6,`rgba(${col},${a*.7})`);q.addColorStop(1,`rgba(${col},0)`);g.fillStyle=q;g.fillRect(x-8,y-8,T+16,T+16)}
+function forestFloor(g,tx,ty){if(terrain[idx(tx,ty)]!==1)return;const x=tx*T,y=ty*T;const[c,a]=LAND==='thorn'?['2,12,10',.55]:LAND==='peaks'?['60,80,100',.18]:LAND==='reach'?['20,16,14',.4]:['18,38,16',.5];forestShade(g,x,y,c,a)}
 function drawTrees(g,tx,ty){
  if(terrain[idx(tx,ty)]===3){const x=tx*T,y=ty*T,h=hash(tx,ty),h2=hash(ty+5,tx);boulder(g,x+11+h*6,y+14+h2*5,9+h*4,h);boulder(g,x+22+h2*4,y+23+h*3,7+h2*4,h2);
   if(LAND==='peaks')for(const [cx,cy,r] of [[x+11+h*6,y+14+h2*5,9+h*4],[x+22+h2*4,y+23+h*3,7+h2*4]]){g.fillStyle='#f3f7fb';g.beginPath();g.ellipse(cx-r*.1,cy-r*.45,r*.8,r*.42,0,Math.PI,TAU);g.fill();g.beginPath();g.ellipse(cx-r*.1,cy-r*.45,r*.8,r*.18,0,0,Math.PI);g.fill()}// snow on the stones
@@ -839,11 +871,11 @@ function drawTrees(g,tx,ty){
  if(terrain[idx(tx,ty)]===7){bramble(g,tx,ty);return}
  if(terrain[idx(tx,ty)]!==1)return;
  const x=tx*T,y=ty*T,h=hash(tx,ty),h2=hash(ty,tx+3);
- if(LAND==='thorn'){g.fillStyle='rgba(2,12,10,.55)';g.fillRect(x,y,T,T);thornTree(g,x+9+h*6,y+17+h2*4,19+h*5,h);thornTree(g,x+21+h2*6,y+28+h*3,21+h2*5,h2);return}// Thornwood: gnarled near-black trunks under deep teal crowns
- if(LAND==='peaks'){g.fillStyle='rgba(60,80,100,.18)';g.fillRect(x,y,T,T);snowFir(g,x+9+h*6,y+17+h2*4,22+h*6);snowFir(g,x+21+h2*6,y+28+h*3,24+h2*6);return}// tall, narrow firs heavy with snow
- if(LAND==='reach'){g.fillStyle='rgba(20,16,14,.4)';g.fillRect(x,y,T,T);deadTree(g,x+9+h*6,y+17+h2*4,17+h*5,h);deadTree(g,x+21+h2*6,y+28+h*3,19+h2*5,h2);return}// burned forest: bare, black, crooked
- g.fillStyle='rgba(18,38,16,.55)';g.fillRect(x,y,T,T);
- pine(g,x+8+h*6,y+16+h2*4,19+h*5);pine(g,x+20+h2*6,y+27+h*3,21+h2*5);
+ if(LAND==='thorn'){thornTree(g,x+9+h*6,y+17+h2*4,19+h*5,h);thornTree(g,x+21+h2*6,y+28+h*3,21+h2*5,h2);return}// Thornwood: gnarled near-black trunks under deep teal crowns
+ if(LAND==='peaks'){snowFir(g,x+9+h*6,y+17+h2*4,22+h*6);snowFir(g,x+21+h2*6,y+28+h*3,24+h2*6);return}// tall, narrow firs heavy with snow
+ if(LAND==='reach'){deadTree(g,x+9+h*6,y+17+h2*4,17+h*5,h);deadTree(g,x+21+h2*6,y+28+h*3,19+h2*5,h2);return}// burned forest: bare, black, crooked
+
+ pine(g,x+8+h*6,y+16+h2*4,19+h*5);if(hash(tx*7+3,ty*5+1)<.42)oak(g,x+20+h2*6,y+27+h*3,19+h2*5);else pine(g,x+20+h2*6,y+27+h*3,21+h2*5);/* oaks mixed in among the pines */
 }
 // a tree the dragons burned: a charred trunk, snapped at the top, a few crooked limbs (the ember tips are drawn after the ash grading, in landHot)
 function deadTreeLimbs(x,y,s,h){const top=y-s,L=[];for(let k=0;k<4;k++){const by=y-s*(.4+k*.15),side=(k+(h>.5?1:0))%2?1:-1,len=s*(.28+hash(k*7,h*99|0)*.22);L.push([x+side*.5,by,x+side*len,by-len*(.5+hash(k,h*50|0)*.6)])}return{top,L}}
@@ -867,6 +899,8 @@ function drawWater(g,tx,ty,layer){
  if(layer===1&&tt===4){g.strokeStyle='rgba(235,248,255,.35)';g.lineWidth=1.1;
   for(let k=0;k<2;k++){const a=hash(tx*7+k,ty*3),b=hash(tx*2,ty*5+k);g.beginPath();g.moveTo(cx-11+a*14,cy-6+b*12);g.quadraticCurveTo(cx-6+a*14,cy-9+b*12,cx-1+a*14,cy-6+b*12);g.stroke()}
   for(let k=0;k<3;k++){g.fillStyle='rgba(120,110,90,.45)';g.beginPath();g.arc(cx-10+hash(tx+k,ty*9)*20,cy-10+hash(tx*9,ty+k)*20,1.4,0,TAU);g.fill()}}
+ if(layer===1&&tt!==6){/* a pale, sunlit rim where the water laps the shore */g.save();g.beginPath();g.rect(tx*T,ty*T,T,T);g.clip();g.strokeStyle='rgba(235,248,255,.45)';g.lineWidth=1.6;
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=tx+dx,ny=ty+dy;if(!inMap(nx,ny)||wet(terrain[idx(nx,ny)]))continue;g.beginPath();if(dx){const ex=cx+dx*(T/2-3);g.moveTo(ex,cy-12);g.quadraticCurveTo(ex-dx*2,cy,ex,cy+12)}else{const ey=cy+dy*(T/2-3);g.moveTo(cx-12,ey);g.quadraticCurveTo(cx,ey-dy*2,cx+12,ey)}g.stroke()}g.restore()}
  if(layer===2){const h=hash(tx,ty);g.fillStyle=`rgba(${h>.5?'90,150,180':'15,40,60'},.14)`;g.beginPath();g.arc(cx+(h-.5)*10,cy+(hash(ty,tx)-.5)*10,T*.45,0,TAU);g.fill();
   g.strokeStyle='rgba(190,225,240,.16)';g.lineWidth=1.3;
   for(let k=0;k<2;k++){const a=hash(tx*3+k,ty*7),b=hash(tx*5,ty*3+k);g.beginPath();g.moveTo(cx-12+a*14,cy-8+b*16);g.quadraticCurveTo(cx-7+a*14,cy-11+b*16,cx-2+a*14,cy-8+b*16);g.stroke()}}
@@ -888,11 +922,17 @@ function drawBridge(g,tx,ty){const i=idx(tx,ty),dc=deco[i];if(terrain[i]!==2||(d
  g.fillStyle='#4e331c';g.fillRect(a,-T*.38,b-a,3);g.fillRect(a,T*.38-3,b-a,3);/* the rails */
  for(const px of [a+1,b-4])if(px===a+1?bank(-1,0):bank(1,0)){g.fillStyle='#3e2814';g.fillRect(px,-T*.42,3.4,5);g.fillRect(px,T*.42-5,3.4,5)}
  g.restore()}
+/* soft patches of light and shade drifting across the whole land, two sizes, so the ground never reads as tiles (Shane, Dec 19) */
+function landMottle(g){const w=MW,h=MH,c=document.createElement('canvas');c.width=w;c.height=h;const cg=c.getContext('2d'),im=cg.createImageData(w,h);
+ const big=(x,y)=>{const X=x/6,Y=y/6,ix=Math.floor(X),iy=Math.floor(Y),fx=X-ix,fy=Y-iy,sm=t=>t*t*(3-2*t),a=hash(ix*31+7,iy*17+3),b=hash(ix*31+38,iy*17+3),c2=hash(ix*31+7,iy*17+20),d=hash(ix*31+38,iy*17+20),u=sm(fx),v=sm(fy);return a*(1-u)*(1-v)+b*u*(1-v)+c2*(1-u)*v+d*u*v};
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=big(x,y)*.8+big(x*2.7+40,y*2.7+40)*.2,o=(y*w+x)*4,k=Math.round(128+(v-.5)*150);im.data[o]=im.data[o+1]=im.data[o+2]=k;im.data[o+3]=255}
+ cg.putImageData(im,0,0);g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalCompositeOperation='soft-light';g.globalAlpha=LAND==='peaks'?.35:.7;g.drawImage(c,0,0,MW*T,MH*T);g.restore()}
 function renderTerrain(){
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)drawGround(tg,x,y);
- landGrade(tg,0,0,MW*T,MH*T);
+ landGrade(tg,0,0,MW*T,MH*T);landMottle(tg);
  for(const L of [0,1,2])for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)drawWater(tg,x,y,L);
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)drawBridge(tg,x,y);
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)forestFloor(tg,x,y);/* every forest's shade first, so no tree is darkened by its neighbour's */
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)drawTrees(tg,x,y);hazT.clear();for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){landHot(tg,x,y);hazUpd(idx(x,y))}
 }
 /* the land's look: the Ashen Reach is the same map drawn in ash (greyed and darkened), with the hot things (lava, ember-veined rock) drawn on top */
@@ -3404,6 +3444,21 @@ function paintHall(g,tc,lv){
 function lruGet(m,k){const c=m.get(k);if(c){m.delete(k);m.set(k,c)}return c}
 function lruPut(m,k,c,cap){m.set(k,c);if(m.size>cap){let n=m.size-cap+Math.ceil(cap*.1);for(const [k2,c2] of m){if(n--<=0)break;m.delete(k2);try{c2.width=c2.height=0}catch(e){}}}}
 const spriteCache=new Map(),SP=52;// room above a building for tall towers and spires
+/* Peacetime's richer look (Shane, Dec 19): every building sprite gets the same finish once painted, light from the upper left,
+   a fine grain so walls and roofs read as material, and darker footings where they meet the ground */
+let grainC=null;function grainTex(){if(grainC)return grainC;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),im=g.createImageData(128,128);
+ let h=12345;const r=()=>{h=(h*1103515245+12345)&0x7fffffff;return h/0x7fffffff};
+ for(let i=0;i<128*128;i++){const v=r(),o=i*4,k=v<.5?0:255;im.data[o]=im.data[o+1]=im.data[o+2]=k;im.data[o+3]=Math.abs(v-.5)*2*38}
+ g.putImageData(im,0,0);return grainC=c}
+function finishSprite(c,w,h,S){const g=c.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);const x0=SP*S,y0=SP*S,W=w*S,H=h*S;
+ g.globalCompositeOperation='source-atop';
+ /* light from the upper left, shade to the lower right */
+ let q=g.createLinearGradient(x0-W*.1,0,x0+W*1.1,c.height);q.addColorStop(0,'rgba(255,240,205,.20)');q.addColorStop(.45,'rgba(255,240,205,0)');q.addColorStop(.6,'rgba(20,12,30,0)');q.addColorStop(1,'rgba(20,12,30,.26)');g.fillStyle=q;g.fillRect(0,0,c.width,c.height);
+ /* warm bounce near the top, cool shade at the foot */
+ q=g.createLinearGradient(0,y0+H*.55,0,y0+H);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'rgba(10,8,20,.30)');g.fillStyle=q;g.fillRect(0,y0+H*.55,c.width,c.height);
+ /* material grain */
+ g.globalAlpha=.55;g.fillStyle=g.createPattern(grainTex(),'repeat');g.fillRect(0,0,c.width,c.height);g.globalAlpha=1;
+ g.restore()}
 function bSprite(b){
  const hl=b.type==='keep'&&b.team===0?hallLv(0):3;const key=b.type+'|'+FAC[b.team]+'|'+TEAM[b.team].c+'|h'+hl+'|'+(b.citadel?1:0)+(b.bastion?1:0)+(b.castle?1:0)+(b.gilded?'G':'')+(b.festival?'f':'')+(b.type==='statue'?'|'+((getRuler()||{}).title||'King'):'')+(b.type==='road'?'|'+(tech[0].citadel?1:0):'');
  let c=lruGet(spriteCache,key);if(c)return c;
@@ -3414,6 +3469,7 @@ function bSprite(b){
  const out=hl<3?paintHall(g,tc,hl):b.type==='ruin'?paintRuin(g,tc,H):b.type==='taxhouse'?paintTaxhouse(g,tc,H):b.type==='school'?paintSchool(g,tc,H):b.type==='dungeon'?paintDungeon(g,tc,H):b.type==='hunt'?paintHunt(g,tc,H):b.type==='toll'?paintToll(g,tc,H):b.type==='sages'?paintSages(g,tc,H):b.type==='well'?paintWell(g,tc,H):b.type==='granary'?paintGranary(g,tc,H):b.type==='mill'?paintMill(g,tc,H):b.type==='guild'?paintGuild(g,tc,H):b.type==='alms'?paintAlms(g,tc,H):b.type==='tilt'?paintTilt(g,tc,H):H?(b.type==='keep'?hPaintKeep(g,tc,b.citadel,b.castle):b.type==='farm'?hPaintFarm(g,tc):b.type==='barracks'?hPaintBarracks(g,tc):b.type==='stable'?hPaintStable(g,tc):b.type==='tower'?hPaintTower(g,tc,b.bastion):b.type==='roost'?hPaintRoost(g,tc):b.type==='workshop'?hPaintWorkshop(g,tc):b.type==='chapel'?hPaintChapel(g,tc):b.type==='cabin'?paintCabin(g,tc,1):b.type==='plot'?paintPlot(g):b.type==='paddock'?paintPaddock(g):b.type==='tavern'?paintTavern(g,tc,1):b.type==='lodge'?paintLodge(g,tc,1):b.type==='garden'?paintGarden(g,tc,1):b.type==='road'?paintRoadIcon(g):b.type==='market'?(b.festival?paintFestival(g,tc,1):paintMarket(g,tc,1)):b.type==='statue'?paintStatue(g,tc,1):hPaintForge(g,tc)):b.type==='keep'?paintKeep(g,tc,b.citadel,b.castle):b.type==='farm'?paintFarm(g,tc):b.type==='barracks'?paintBarracks(g,tc):b.type==='stable'?paintStable(g,tc):b.type==='tower'?paintTower(g,tc,b.bastion):b.type==='roost'?paintRoost(g,tc):b.type==='workshop'?paintWorkshop(g,tc):b.type==='chapel'?paintChapel(g,tc):b.type==='cabin'?paintCabin(g,tc,0):b.type==='plot'?paintPlot(g):b.type==='paddock'?paintPaddock(g):b.type==='tavern'?paintTavern(g,tc,0):b.type==='lodge'?paintLodge(g,tc,0):b.type==='garden'?paintGarden(g,tc,0):b.type==='road'?paintRoadIcon(g):b.type==='market'?(b.festival?paintFestival(g,tc,0):paintMarket(g,tc,0)):b.type==='statue'?paintStatue(g,tc,0):paintForge(g,tc);
  if(b.type==='keep'&&b.castle){paintCastleCrown(g,b.w*T,b.h*T,tc,H);if(!H)out.flags=[[48,-38]]}
  if(b.type==='keep'&&b.gilded)paintGilded(g,b.w*T,b.h*T);
+ if(!(hl===1))finishSprite(c,w,h,S);/* the Longhouse is already drawn in the full style */
  c.flags=out.flags||[];c.braz=out.braz;c.hearth=out.hearth;c.smoke=out.smoke;
  lruPut(spriteCache,key,c,110);return c;
 }
