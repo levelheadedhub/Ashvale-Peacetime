@@ -235,6 +235,52 @@ function genMap(){
  return{keep:fx([kx,ky],3),mine:fx([kx+6,ky+4],2),exps:exps.map(e=>[...fx(e,2),e[2]])};
 }
 
+/* ---------- Ashvale's one land (Shane, Dec 20) ----------
+   Every game rolls a new map of the same land, as big as the largest war map, patched with biomes the way Minecraft does it.
+   Each biome has its own reason to go there: 0 meadow (open ground, the start), 1 forest (thick timber, the wolves' home),
+   2 hills (quarries, and the only stone with gold veins), 3 wetland (ponds and bog, but farms there feed two more),
+   4 highland (snow: slow going, but its stone is worth a third more). BIO is null on war maps and old saves. */
+let BIO=null;const BIOME_NM=['Meadow','Forest','Hills','Wetland','Highland'];
+const bioAt=(x,y)=>BIO&&inMap(x,y)?BIO[idx(x,y)]:0;
+function genPeace(){
+ SYM4=false;FREE=true;const W=MW;BIO=new Uint8Array(N);
+ const ne=makeNoise(26),ne2=makeNoise(9),nm=makeNoise(22),nm2=makeNoise(8),n1=makeNoise(7),n2=makeNoise(3),n3=makeNoise(5),n4=makeNoise(10),n5=makeNoise(4),nj=makeNoise(2);
+ const E=new Float32Array(N),M=new Float32Array(N);
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y),j=(nj(x,y)-.5)*.06;E[i]=ne(x,y)*.8+ne2(x,y)*.2+j;M[i]=nm(x,y)*.8+nm2(x,y)*.2-j}
+ // biome by share of the land, so every map has all five: the highest ground is highland, then hills; of the rest, the wettest is wetland, then forest
+ const q=(a,f)=>{const s=Float32Array.from(a).sort();return s[Math.min(s.length-1,Math.floor(s.length*f))]};
+ const eHi=q(E,.88),eHill=q(E,.72);
+ const low=[];for(let i=0;i<N;i++)if(E[i]<eHill)low.push(M[i]);low.sort((a,b)=>a-b);const mWet=low[Math.floor(low.length*.80)],mFor=low[Math.floor(low.length*.46)];
+ for(let i=0;i<N;i++)BIO[i]=E[i]>=eHi?4:E[i]>=eHill?2:M[i]>=mWet?3:M[i]>=mFor?1:0;
+ deco.fill(0);
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y),b=BIO[i],v=n1(x,y)*.72+n2(x,y)*.28,r=n3(x,y),p=n4(x,y);let t=0;
+  if(b===0){if(v>.70)t=1;else if(r>.82)t=3;if(p>.86)t=2}
+  else if(b===1){if(v>.40)t=1;else if(r>.86)t=3;if(p>.9)t=2}
+  else if(b===2){if(r>.52)t=3;else if(v>.68)t=1}
+  else if(b===3){if(p>.56)t=2;else if(p>.49)t=4;else if(v>.72)t=1}
+  else{if(r>.56)t=3;else if(v>.62)t=1}
+  terrain[i]=t;if(t===0&&b!==4){if(n5(x,y)>(b===0?.66:.76)&&hash(x,y)<.55)deco[i]=1;else if(hash(x+7,y+3)<.03)deco[i]=4}}
+ // one winding river right across the land, with fords
+ const c0=(W-1)/2,ra=rng()*Math.PI,nx=Math.cos(ra),ny=Math.sin(ra),roff=(rng()-.5)*W*.3,rw=1.6+rng()*.9,wa=.8+rng()*1.4,wf=.08+rng()*.1;
+ const sd=(x,y)=>(x-c0)*nx+(y-c0)*ny-roff,al=(x,y)=>-(x-c0)*ny+(y-c0)*nx,wig=t=>Math.sin(t*wf+seedPhase)*wa*1.6+Math.sin(t*.05+1)*2;
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(Math.abs(sd(x,y)+wig(al(x,y)))<rw){const i=idx(x,y);terrain[i]=2;deco[i]=0}
+ const clearC=(cx,cy,r)=>{for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if(inMap(x,y)&&Math.hypot(x+.5-cx,y+.5-cy)<r){const j=idx(x,y);terrain[j]=0;if(deco[j]===4)deco[j]=0}};
+ const fordC=(cx,cy,r)=>{for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if(inMap(x,y)&&Math.hypot(x+.5-cx,y+.5-cy)<r){const j=idx(x,y);if(terrain[j]===2){terrain[j]=4;deco[j]=0}}};
+ for(let k=0;k<5;k++){const t=(k-2)*W*.22+(rng()-.5)*8,o=roff-wig(t);fordC(c0+nx*o-ny*t,c0+ny*o+nx*t,3.4)}
+ // the start: open meadow, well in from the edge, away from the high ground, with wood and stone within reach
+ let best=null,bs=-1e9;
+ for(let tr=0;tr<900;tr++){const x=12+((rng()*(W-27))|0),y=12+((rng()*(W-27))|0);let mead=0,hi=0,wet=0;
+  for(let dy=-7;dy<=7;dy+=2)for(let dx=-7;dx<=7;dx+=2){const b=BIO[idx(x+dx,y+dy)];if(b===0)mead++;else if(b===4)hi++;else if(b===3)wet++}
+const sc=mead*2-hi*4-wet*2+(Math.abs(sd(x+1.5,y+1.5))<7?-60:0)+rng()*3;if(sc>bs){bs=sc;best=[x,y]}}
+ const [kx,ky]=best,kc=[kx+1.5,ky+1.5];
+ const forest=(cx,cy,r)=>{for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if(inMap(x,y)&&terrain[idx(x,y)]!==2&&Math.hypot(x+.5-cx,y+.5-cy)<r*(.8+hash(x,y)*.4)){terrain[idx(x,y)]=1;deco[idx(x,y)]=0}};
+ for(let i=0;i<3;i++){const an=rng()*TAU,dd=9.5+rng()*2.5;forest(kc[0]+Math.cos(an)*dd,kc[1]+Math.sin(an)*dd,2.6+rng()*1.6)}
+ {const an=rng()*TAU,dd=10.5+rng()*2,rx=kc[0]+Math.cos(an)*dd,ry=kc[1]+Math.sin(an)*dd;for(let y=Math.floor(ry-2);y<=ry+2;y++)for(let x=Math.floor(rx-2);x<=rx+2;x++)if(inMap(x,y)&&terrain[idx(x,y)]!==2&&Math.hypot(x+.5-rx,y+.5-ry)<1.9*(.8+hash(x,y)*.4)){terrain[idx(x,y)]=3;deco[idx(x,y)]=0}}
+ clearC(kc[0]+2,kc[1]+1.5,7.5);for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++)if(Math.hypot(x,y)<8.5&&inMap(kx+x,ky+y))BIO[idx(kx+x,ky+y)]=0;/* the clearing is meadow */
+ openPaths(Math.floor(kc[0]),Math.floor(kc[1]));
+ for(let i=0;i<N;i++)treeWood[i]=terrain[i]===1?(BIO[i]===1?80:50):terrain[i]===3?(BIO[i]===2||BIO[i]===4?90:60):0;/* the deep forest's trees and the hills' rock hold more */
+ return{peace:true,keep:[kx,ky]};
+}
 /* Four-corner map for 3-4 kingdoms: one corner quarter is generated, then copied by quarter turns,
    so every kingdom gets the same land. A cross-shaped river splits the quarters, with a ford on each
    arm and a big open crossing in the middle (where the Elder Dragon sleeps). Base = bottom-left. */
@@ -481,7 +527,7 @@ const lack=(t,c)=>R[t].g<c.g?'Not enough gold':R[t].w<c.w?'Not enough timber':'N
 function spend(t,c){R[t].g-=c.g;R[t].w-=c.w;R[t].s=(R[t].s||0)-(c.s||0)}
 function refund(t,c){R[t].g+=c.g;R[t].w+=c.w;R[t].s=(R[t].s||0)+(c.s||0)}
 const popCap=()=>(cfg&&cfg.popCap)||80;/* one limit on every difficulty, sized for most phones (Shane, Nov 27) */
-function supply(team){let cap=0,used=0;for(const e of ents){if(e.dead||e.team!==team||e.lost)continue;if(e.cat==='u'){if(!e.settler||(team===0&&!e.settler.consort&&HK.fresh&&HK.fresh()))used++}/* Peacetime: every family eats from the farms, so food is what limits who comes (Shane, Dec 20) *//* soldiers who went home are farmers now: they eat their own bread, not the army's */else if(e.cat==='b'){if(e.complete&&bSup(e.type))cap+=bSup(e.type);if(e.queue.length&&U[e.queue[0]]&&e.qt>0)used++}}return{cap:Math.min(cap,popCap()),used}}
+function supply(team){let cap=0,used=0;for(const e of ents){if(e.dead||e.team!==team||e.lost)continue;if(e.cat==='u'){if(!e.settler||(team===0&&!e.settler.consort&&HK.fresh&&HK.fresh()))used++}/* Peacetime: every family eats from the farms, so food is what limits who comes (Shane, Dec 20) *//* soldiers who went home are farmers now: they eat their own bread, not the army's */else if(e.cat==='b'){if(e.complete&&bSup(e.type))cap+=bSup(e.type)+(e.type==='farm'&&BIO&&BIO[idx(e.tx,e.ty)]===3?2:0);/* wetland soil feeds two more */if(e.queue.length&&U[e.queue[0]]&&e.qt>0)used++}}return{cap:Math.min(cap,popCap()),used}}
 // how fast the computer opponent works (gathering, building, training) compared with the player
 const gm=t=>t!==0&&t!==2&&!PVP?(cfg.mult<1?cfg.mult+(1-cfg.mult)*Math.min(1,Math.max(0,gameTime-600)/1500):cfg.mult):1;/* Recruit starts gentle, then catches up to full pace between 10 and 35 minutes */
 // building and training speed: the same, plus the Medal of Honor doubling for the player
@@ -534,7 +580,7 @@ function goTo(u,t){
 }
 function stepPath(u,dt,sp){
  if(!u.path||u.pi>=u.path.length)return true;
- let step=sp*dt*(BOON&&!PVP&&u.team===0&&u.type==='worker'?2:1);{const ti=idx(clamp(tileOf(u.x),0,MW-1),clamp(tileOf(u.y),0,MH-1));if(terrain[ti]===4&&!(U[u.type]&&U[u.type].fly))step*=.6;else if(deco&&(deco[ti]===10||deco[ti]===2)&&!(U[u.type]&&U[u.type].fly))step*=u.type==='worker'?(deco[ti]===10?1.6:1.3):deco[ti]===10?1.3:1.15;/* laborers and settlers: +30% on dirt, +60% on cobbles (Shane, Nov 24); troops +15% / +30% */else if(LAND==='peaks'&&deco[ti]!==23&&terrain[ti]!==6&&u.cat==='u'&&u.type!=='worker'&&!(U[u.type]&&U[u.type].fly))step*=RAIN.on&&RAIN.snow?.65:.85}/* deep snow: troops wade (roads are cleared); a snowstorm makes it worse */
+ let step=sp*dt*(BOON&&!PVP&&u.team===0&&u.type==='worker'?2:1);{const ti=idx(clamp(tileOf(u.x),0,MW-1),clamp(tileOf(u.y),0,MH-1));if(terrain[ti]===4&&!(U[u.type]&&U[u.type].fly))step*=.6;else if(deco&&(deco[ti]===10||deco[ti]===2)&&!(U[u.type]&&U[u.type].fly))step*=u.type==='worker'?(deco[ti]===10?1.6:1.3):deco[ti]===10?1.3:1.15;/* laborers and settlers: +30% on dirt, +60% on cobbles (Shane, Nov 24); troops +15% / +30% */else if(LAND==='peaks'&&deco[ti]!==23&&terrain[ti]!==6&&u.cat==='u'&&u.type!=='worker'&&!(U[u.type]&&U[u.type].fly))step*=RAIN.on&&RAIN.snow?.65:.85;else if(BIO&&BIO[ti]===4&&deco[ti]!==23&&!(U[u.type]&&U[u.type].fly))step*=.75}/* Ashvale's highland: everyone wades the snow off the roads (Dec 20) *//* deep snow: troops wade (roads are cleared); a snowstorm makes it worse */
  while(step>0&&u.pi<u.path.length){
   const p=u.path[u.pi],dx=p[0]-u.x,dy=p[1]-u.y,d=Math.hypot(dx,dy);
   if(d<=step){u.x=p[0];u.y=p[1];u.pi++;step-=d}
@@ -696,7 +742,7 @@ let RAIN={on:false,next:420,end:0,storm:false,bt:0},FIRES=[],RUINS=[];/* RUINS: 
    The Highguard Lowlands is today's map and has no twists. The campaign is always fought in the Lowlands. */
 let LAND='low';
 const LANDS={
- low:{name:'Highguard Lowlands',boost:null,cons:[],storm:'Rain, thunderstorms and the odd tornado'},
+ low:{name:'Ashvale',boost:null,cons:[],storm:'Rain, thunderstorms and the odd tornado'},
  reach:{name:'The Ashen Reach',goldMul:1.3,farm:3,ash:true,lava:true,noTorn:true,
   boost:'Rich ore: every load of gold is worth 30% more',
   cons:['Poor soil: each farm feeds only 3 people','Unstable ground: lava splits the earth'],
@@ -994,7 +1040,7 @@ function monTick(dt){monT-=dt;if(monT>0)return;monT=18+Math.random()*12;if(night
   if(inLight(px,py,T))continue;
   if(ents.some(e=>!e.dead&&e.cat==='u'&&e.team>=0&&Math.hypot(e.x-px,e.y-py)<5*T))continue;
   spawn(px,py);return}
- for(let tries=0;tries<200;tries++){const x=(rng()*MW)|0,y=(rng()*MH)|0;if(!walk(x,y)||terrain[idx(x,y)]!==0)continue;const px=(x+.5)*T,py=(y+.5)*T;
+ for(let tries=0;tries<200;tries++){const x=(rng()*MW)|0,y=(rng()*MH)|0;if(!walk(x,y)||terrain[idx(x,y)]!==0)continue;if(BIO&&tries<400&&BIO[idx(x,y)]!==1)continue;/* Ashvale: the beasts live in the forest */const px=(x+.5)*T,py=(y+.5)*T;
   if(inLight(px,py,3*T))continue;
   if(type!=='walker'){let near=false;const want=type==='spider'?1:3;for(let dy=-2;dy<=2&&!near;dy++)for(let dx=-2;dx<=2;dx++)if(inMap(x+dx,y+dy)&&terrain[idx(x+dx,y+dy)]===want){near=true;break}if(!near)continue}
   if(ents.some(e=>!e.dead&&e.cat==='u'&&e.team>=0&&Math.hypot(e.x-px,e.y-py)<8*T))continue;
@@ -1209,7 +1255,7 @@ function doGather(u,o,d,dt){
    u.fa=Math.atan2(((i/MW|0)+.5)*T-u.y,(i%MW+.5)*T-u.x);u.chop=(u.chop||0)+dt;o.tm-=dt;
    u.pk=(u.pk||0)+dt;if(u.pk>=.9){u.pk=0;HK.sfxAt(o.res==='s'?'pick':'chop',(i%MW+.5)*T,((i/MW|0)+.5)*T,u.team)}
    if(o.tm<=0){if(o.res==='t'){clearThicket(i);u.carry={r:'w',n:Math.round(5*wm(u.team)*(LP().woodMul||1))}}else{treeWood[i]=Math.max(0,treeWood[i]-10);if(treeWood[i]<=0)fellTree(i);
-    u.carry={r:o.res,n:Math.round(10*gm(u.team)*wm(u.team)*(o.res==='s'&&LP().stoneMul||o.res==='w'&&LP().woodMul||1))}}u.chop=0;u.order={k:'return',next:{k:'gather',res:o.res,tile:i}};u.path=null}
+    u.carry={r:o.res,b:BIO?BIO[i]:-1,n:Math.round(10*gm(u.team)*wm(u.team)*(o.res==='s'&&LP().stoneMul||o.res==='w'&&LP().woodMul||1)*(o.res==='s'&&BIO&&BIO[i]===4?1.3:1))}/* highland stone is worth a third more */}u.chop=0;u.order={k:'return',next:{k:'gather',res:o.res,tile:i}};u.path=null}
    return}
   if(adjTile(u,i)||(o.res==='t'&&tileOf(u.x)===i%MW&&tileOf(u.y)===((i/MW)|0))){o.ph='work';o.tm=o.res==='s'?4.2:o.res==='t'?1.8:3.4;u.path=null;return}
   if(!u.path)goTo(u,{tile:i});
@@ -1222,7 +1268,7 @@ function doReturn(u,o,d,dt){
  let k=byId.get(o.k2);
  if(!k||k.dead||!k.complete){k=nearestKeep(u);if(!k){u.order={k:'idle'};note(u.team,'Build a '+bName('keep',u.team)+' to deliver goods');return}o.k2=k.id;u.path=null}
  if(adjRect(u,k)){
-  R[u.team][u.carry.r]=(R[u.team][u.carry.r]||0)+u.carry.n;if(u.carry.r==='s'&&u.team===0&&HK.fresh&&HK.fresh()&&Math.random()<.18){const g=6+((Math.random()*7)|0);R[0].g+=g;HK.fx({k:'gold',x:u.x,y:u.y-12,n:g,team:0,t:0,d:1.6});if(HK.vein)HK.vein(g)}/* Peacetime: a little vein of gold in the quarry stone, now and then (Shane, Dec 20) */
+  R[u.team][u.carry.r]=(R[u.team][u.carry.r]||0)+u.carry.n;if(u.carry.r==='s'&&u.team===0&&HK.fresh&&HK.fresh()&&Math.random()<(u.carry.b===2?.3:u.carry.b===4?.15:u.carry.b>=0?.08:.18)){/* the hills hold the veins (Dec 20) */const g=6+((Math.random()*7)|0);R[0].g+=g;HK.fx({k:'gold',x:u.x,y:u.y-12,n:g,team:0,t:0,d:1.6});if(HK.vein)HK.vein(g)}/* Peacetime: a little vein of gold in the quarry stone, now and then (Shane, Dec 20) */
   if(u.team===0)stats[u.carry.r==='g'?'gold':u.carry.r==='s'?'stone':'wood']=(stats[u.carry.r==='g'?'gold':u.carry.r==='s'?'stone':'wood']||0)+u.carry.n;
   u.carry=null;u.order=o.next?{...o.next,ph:null}:{k:'idle'};u.path=null;return;
  }
@@ -1945,16 +1991,17 @@ function spawnWyrm(){
 
 // fresh battle. side: player 0's faction. opts.pvp: two people, no computer opponent.
 function newState(d,side,opts){
- opts=opts||{};RUINS=[];CLASSIC=!!opts.classic;LAND=!CLASSIC&&LANDS[opts.land]?opts.land:'low';FISS=[];HOT=null;fissT=150+Math.random()*60;BANE={};critT=1;bearT=0;monT=5;WOLF={den:null,wiped:-999,pup:0,rx:0,ry:0,rt:0,howl:0,chk:2};TORN=null;tornT=720;RAIN={on:false,next:240+Math.random()*420,end:0,storm:false,bt:0};FIRES=[];WW={at:240+Math.random()*600,done:false};PVP=!!opts.pvp;QUAD=PVP&&!!opts.quad;COOP=PVP&&(!!opts.coop||QUAD);AIOFF=PVP&&(!COOP||QUAD);BOON=!PVP&&!!opts.boon;DN=true;
+ opts=opts||{};RUINS=[];CLASSIC=!!opts.classic;LAND=!CLASSIC&&!opts.peace&&LANDS[opts.land]?opts.land:'low';FISS=[];HOT=null;fissT=150+Math.random()*60;BANE={};critT=1;bearT=0;monT=5;WOLF={den:null,wiped:-999,pup:0,rx:0,ry:0,rt:0,howl:0,chk:2};TORN=null;tornT=720;RAIN={on:false,next:240+Math.random()*420,end:0,storm:false,bt:0};FIRES=[];WW={at:240+Math.random()*600,done:false};PVP=!!opts.pvp;QUAD=PVP&&!!opts.quad;COOP=PVP&&(!!opts.coop||QUAD);AIOFF=PVP&&(!COOP||QUAD);BOON=!PVP&&!!opts.boon;DN=true;
  diff=d;cfg=PVP&&!COOP?{...DIFFS.normal,label:'Multiplayer'}:{...DIFFS[d]||DIFFS.normal,label:COOP?'Allies':(DIFFS[d]||DIFFS.normal).label};
  seedBase=(Math.random()*1e9)|0;seed=seedBase;seedPhase=rng()*TAU;
  setFactions(side,PVP?opts.side2:null);setKingdoms(PVP&&!COOP?null:opts.bots,!!opts.ffa);if(COOP)setAllies();
- const nK=KINGS.length;setMapSize(opts.mw||(CLASSIC?(nK>3?[104,108][(Math.random()*2)|0]:nK>2?[94,96,98][(Math.random()*3)|0]:[68,72,76][(Math.random()*3)|0]):nK>3?[112,116][(Math.random()*2)|0]:nK>2?[104,106,108][(Math.random()*3)|0]:[80,82,84,86][(Math.random()*4)|0]));
+ const nK=KINGS.length;setMapSize(opts.peace?116:opts.mw||(CLASSIC?(nK>3?[104,108][(Math.random()*2)|0]:nK>2?[94,96,98][(Math.random()*3)|0]:[68,72,76][(Math.random()*3)|0]):nK>3?[112,116][(Math.random()*2)|0]:nK>2?[104,106,108][(Math.random()*3)|0]:[80,82,84,86][(Math.random()*4)|0]));
  terrain=new Uint8Array(N);treeWood=new Uint8Array(N);occ=new Int32Array(N);vis=new Uint8Array(N);explored=new Uint8Array(N);deco=new Uint8Array(N);
  ents=[];byId=new Map();nextId=1;R=[0,1,2,3,4].map(()=>({g:600,w:300,s:0}));tech=[0,1,2,3,4].map(newTech);heroCD=[0,0,0,0,0];projs=[];gameTime=0;
  stats={kills:0,lost:0,gold:0,wood:0,stone:0,razed:0};stats1=PVP?{kills:0,lost:0,gold:0,wood:0,stone:0,razed:0}:null;STQ=QUAD?{0:stats,1:stats1,3:{kills:0,lost:0,gold:0,wood:0,stone:0,razed:0},4:{kills:0,lost:0,gold:0,wood:0,stone:0,razed:0}}:null;
  AIS={};for(const t of KINGS)if(t!==0)AIS[t]={think:2+t*.3,nextWave:cfg.firstWave+(t>1?40:0),waveSize:cfg.wave0,nextScout:cfg.scout0,scoutGap:cfg.sGap};ai=AIS[1];
- let m=null;if(!CLASSIC)for(let a=0;a<8&&!m;a++)m=genFree(nK);if(!m)m=nK>2?genMap4():genMap();
+ let m=null;BIO=null;if(opts.peace)m=genPeace();if(!m&&!CLASSIC)for(let a=0;a<8&&!m;a++)m=genFree(nK);if(!m)m=nK>2?genMap4():genMap();
+ if(m.peace){const k=mkBuilding('keep',0,m.keep[0],m.keep[1],true);for(let i=0;i<4;i++){const u=mkUnit('worker',0,k.x,k.y);placeOutRect(u,k,null,null)}freezeWater();makeNests();makeThickets();WEAR=new Map();return}/* Ashvale: one ruler on the whole land */
  // corners for 4-corner maps: you bottom-left (0), main enemy opposite (2), others beside you (1, then 3)
  const corner={};{const qs=[0,1,2,3];if(CLASSIC){qs[1]=2;qs[2]=1}else for(let i=3;i>0;i--){const j=(rng()*(i+1))|0;[qs[i],qs[j]]=[qs[j],qs[i]]}KINGS.forEach((t,i)=>corner[t]=qs[i])}// quarters dealt at random
  if(COOP){const want=(corner[0]+1)%4,o=KINGS.find(t=>corner[t]===want);if(o!==undefined&&o!==1){corner[o]=corner[1];corner[1]=want}}// allies start side by side
@@ -1984,7 +2031,7 @@ function newState(d,side,opts){
  freezeWater();makeNests();makeThickets();WEAR=new Map();
 }
 // everything needed to carry on later (the phone adds its own camera, squads and map knowledge)
-function simState(){return{v:1,quad:QUAD,stq:STQ?{3:STQ[3],4:STQ[4]}:null,ruins:RUINS,land:LAND,regrow:REGROW,thornT,pk:PK,wear:[...WEAR],fiss:FISS,fissT,torn:TORN,tornT,rain:RAIN,fires:FIRES,fac:FAC[0],fac2:FAC[1],pvp:PVP,coop:COOP,mw:MW,kings:KINGS,ally:ALLY,facs:FAC,sym4:SYM4,boon:BOON,dn:DN,ww:WW,ais:AIS,deco:Array.from(deco),diff,seedBase,seedPhase,terrain:Array.from(terrain),tree:Array.from(treeWood),
+function simState(){return{v:1,quad:QUAD,stq:STQ?{3:STQ[3],4:STQ[4]}:null,ruins:RUINS,land:LAND,bio:BIO?Array.from(BIO):null,regrow:REGROW,thornT,pk:PK,wear:[...WEAR],fiss:FISS,fissT,torn:TORN,tornT,rain:RAIN,fires:FIRES,fac:FAC[0],fac2:FAC[1],pvp:PVP,coop:COOP,mw:MW,kings:KINGS,ally:ALLY,facs:FAC,sym4:SYM4,boon:BOON,dn:DN,ww:WW,ais:AIS,deco:Array.from(deco),diff,seedBase,seedPhase,terrain:Array.from(terrain),tree:Array.from(treeWood),
    R,tech,heroCD,gameTime,stats,stats1,ai,nextId,
    ents:ents.filter(e=>!e.dead).map(e=>{const c={...e};c.path=null;c.pi=0;return c})}}
 function loadState(d){
@@ -1992,7 +2039,7 @@ function loadState(d){
  PVP=!!d.pvp;QUAD=PVP&&!!d.quad;COOP=PVP&&(!!d.coop||QUAD);AIOFF=PVP&&(!COOP||QUAD);BOON=!PVP&&!!d.boon;DN=true;diff=d.diff;cfg=PVP&&!COOP?{...DIFFS.normal,label:'Multiplayer'}:{...DIFFS[diff]||DIFFS.normal,label:COOP?'Allies':(DIFFS[diff]||DIFFS.normal).label};seedBase=d.seedBase;seedPhase=d.seedPhase;
  setFactions(d.fac||'hg',PVP?d.fac2:null);KINGS=[0,1];ALLY=[0,1,-1,-1,-1];SYM4=!!d.sym4;
  if(d.kings&&d.kings.length>2){const bots=d.kings.filter(t=>t>2).map(t=>({side:d.facs[t],ally:d.ally[t]===0}));const ffa=d.kings.some(t=>t>2&&d.ally[t]>1);setKingdoms(bots,ffa);if(d.ally)ALLY=d.ally.slice();if(COOP)setAllies()}
- setMapSize(d.mw||56);deco=d.deco?Uint8Array.from(d.deco):new Uint8Array(N);
+ setMapSize(d.mw||56);deco=d.deco?Uint8Array.from(d.deco):new Uint8Array(N);BIO=d.bio&&d.bio.length===N?Uint8Array.from(d.bio):null;
  terrain=Uint8Array.from(d.terrain);treeWood=Uint8Array.from(d.tree);explored=d.explored?Uint8Array.from(d.explored):new Uint8Array(N);
  occ=new Int32Array(N);vis=new Uint8Array(N);ents=[];byId=new Map();
  for(const e of d.ents){ents.push(e);byId.set(e.id,e);if(e.cat==='b'||e.cat==='m')setOcc(e,e.id)}BANE={};critT=6;WW=d.ww||{at:(d.gameTime||0)+300,done:false};
