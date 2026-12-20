@@ -641,6 +641,7 @@ body.pbars #tipCard.lean,#tipCard.lean{background:none!important;margin-top:0!im
 /* Ashvale: Peacetime: the menu is a carved stone slab lit by the dawn of a Golden Age, with a gilded rim (Shane, Dec 19) */
 .card{background:radial-gradient(ellipse 110% 55% at 50% -6%,#ffd77acc 0%,#f2b84a55 38%,#00000000 70%),radial-gradient(ellipse 120% 85% at 50% 48%,#00000000 40%,#00000088 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160' viewBox='0 0 240 160'%3E%3Cg fill='none' stroke='%23231e18' stroke-width='3'%3E%3Cpath d='M0 1.5H240M0 41.5H240M0 81.5H240M0 121.5H240'/%3E%3Cpath d='M70 0V40M170 0V40M30 40V80M120 40V80M210 40V80M80 80V120M180 80V120M40 120V160M140 120V160M225 120V160'/%3E%3C/g%3E%3Cg fill='none' stroke='%23ffe9b0' stroke-opacity='.10' stroke-width='1'%3E%3Cpath d='M0 4H240M0 44H240M0 84H240M0 124H240'/%3E%3C/g%3E%3Cg fill='%23000' fill-opacity='.10'%3E%3Crect x='72' y='3' width='97' height='37'/%3E%3Crect x='122' y='43' width='87' height='37'/%3E%3Crect x='0' y='83' width='79' height='37'/%3E%3Crect x='142' y='123' width='82' height='37'/%3E%3C/g%3E%3Cg fill='%23fff' fill-opacity='.05'%3E%3Crect x='0' y='3' width='69' height='37'/%3E%3Crect x='212' y='43' width='28' height='37'/%3E%3Crect x='182' y='83' width='58' height='37'/%3E%3Crect x='42' y='123' width='97' height='37'/%3E%3C/g%3E%3C/svg%3E") 0 0/240px 160px,linear-gradient(#6e665a,#58514a 45%,#4a443e)!important;border:2px solid #e0b24e!important;box-shadow:0 0 0 1px #3a2a0c,0 0 0 5px #6a5426,0 0 0 6px #e8c46a88,0 0 40px #ffcf6a55,0 24px 60px #000b!important}
 .card::before{content:'';position:absolute;inset:7px;border:1px solid #f3d27a66;border-radius:8px;pointer-events:none}
+.cxtabs.p4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.cxtabs.p4 button{padding:8px 4px;font-size:16px;white-space:nowrap;min-width:0}
 </style>
 
 </head>
@@ -3687,7 +3688,7 @@ function dirtHalo(g,w,h,seed){const r=mkRnd(seed),cx=w/2,cy=h*.62,rx=w/2+5,ry=h*
  /* grass creeping back in at the edge */
  g.lineCap='round';for(let k=0;k<Math.round((w+h)/7);k++){const a=r()*TAU,px=cx+Math.cos(a)*rx*(.95+r()*.12),py=cy+Math.sin(a)*ry*(.95+r()*.12);for(const d of [-1,0,1]){g.strokeStyle=d?'rgba(60,96,34,.7)':'rgba(110,150,60,.75)';g.lineWidth=.8;g.beginPath();g.moveTo(px+d*.8,py);g.lineTo(px+d*1.4,py-2.2-r()*1.6);g.stroke()}}g.lineCap='butt'}
 function bSprite(b){
- const hl=b.type==='keep'&&b.team===0?(hallLv(0)<3?hallLv(0):PEACE&&PEACE.fresh&&!tech[0].citadel?3:9):9;/* 0 Camp, 1 Hut, 2 Longhouse, 3 Peacetime's own Keep, 9 the old Keep art (a Citadel and above, or a save from before) */PV=['cabin','farm','well','tavern','taxhouse','market'].includes(b.type)?(b.id||0)%3:0;const key=b.type+'|'+FAC[b.team]+'|'+TEAM[b.team].c+'|h'+hl+'|v'+PV+'|'+(b.citadel?1:0)+(b.bastion?1:0)+(b.castle?1:0)+(b.gilded?'G':'')+(b.festival?'f':'')+(b.type==='statue'?'|'+((getRuler()||{}).title||'King'):'')+(b.type==='road'?'|'+(tech[0].citadel?1:0):'');
+ const hl=b.cxHall!=null?b.cxHall:b.type==='keep'&&b.team===0?(hallLv(0)<3?hallLv(0):PEACE&&PEACE.fresh&&!tech[0].citadel?3:9):9;/* 0 Camp, 1 Hut, 2 Longhouse, 3 Peacetime's own Keep, 9 the old Keep art (a Citadel and above, or a save from before) */PV=['cabin','farm','well','tavern','taxhouse','market'].includes(b.type)?(b.id||0)%3:0;const key=b.type+'|'+FAC[b.team]+'|'+TEAM[b.team].c+'|h'+hl+'|v'+PV+'|'+(b.citadel?1:0)+(b.bastion?1:0)+(b.castle?1:0)+(b.gilded?'G':'')+(b.festival?'f':'')+(b.type==='statue'?'|'+((getRuler()||{}).title||'King'):'')+(b.type==='road'?'|'+(tech[0].citadel?1:0):'');
  let c=lruGet(spriteCache,key);if(c)return c;
  const w=b.w*T,h=b.h*T,S=2;c=document.createElement('canvas');c.width=(w+SP*2)*S;c.height=(h+SP*2)*S;
  const g=c.getContext('2d');g.setTransform(S,0,0,S,SP*S,SP*S);g.lineJoin='round';
@@ -7823,7 +7824,35 @@ const cxTiles=px=>px?(px/T).toFixed(1).replace(/\.0$/,'')+' tiles':'melee';
 const cxSpeed=v=>v>=75?'fast':v>=50?'normal':v>=35?'slow':'very slow';
 function cxWhere(t){const at=Object.keys(B).filter(b=>(B[b].trains||[]).includes(t)).map(b=>B[b].name);if(t==='giant')at.push('Keep');return at.join(', ')}
 function cxStat(k,v){return`<div><dt>${k}</dt><dd>${v}</dd></div>`}
-function codexHTML(){
+/* ---------- the Codex of Ashvale: Peacetime (Shane, Dec 20): thy home, the buildings each stage opens, the people's favour, and who lives in thy realm ---------- */
+const PCX_STAGE=[['Camp','The wagon unhitched and the first fire lit. Thou and four travellers, and only what you could carry.'],['Hut','A first roof: woven wattle daubed with clay under a steep straw roof.'],['Longhouse','A long timber hall where thy people eat and sleep together.'],['Keep','A stone tower on its mound behind a wooden palisade. From here, the Citadel, the Castle and at last the Gilded Palace.']];
+const PCX_TRAIN=['Nobody yet: the travellers are all thou hast','Laborers','Laborers and guards','Laborers and guards'];
+const pcxOpens=lv=>Object.keys(HALL_REQ).filter(t=>HALL_REQ[t]===lv&&B[t]).map(t=>B[t].name);
+function pcxB(t){const b=B[t];if(!b)return'';const f=BFAV[t]||0,run=UPKEEP[t]!=null,kind=f>0?'<i style="color:#7fd17f;border-color:#3f7a3f">♥ pleases the people</i>':f<0?'<i style="color:#ff9a8a;border-color:#8a3a2a">● fills the treasury, angers the people</i>':'';
+ return`<article class="cx"><header class="cxu"><h4><span class="nh">${b.name}</span></h4><span class="pics"><canvas data-cxb="${t}"></canvas></span></header><p class="tags">${kind}${run?'<i>costs the crown to run</i>':''}</p>
+ <dl>${cxStat('Cost',cxCost(b.cost))}${cxStat('Build time',b.time+'s')}${f?cxStat('Favour',(f>0?'+':'')+f):''}${b.supply?cxStat('Food',`+${b.supply}`):''}</dl><p class="note">${PCX_DESC[t]||(typeof bDesc==='function'?bDesc(t,0):b.desc)||''}</p></article>`}
+const PCX_DESC={farm:'Grows food. Each farm feeds five more of thy people.',tower:'A wooden watchtower. Its archers shoot at beasts and raiders that come near, and it sees far at night.'};
+function peaceCodexHTML(){
+ if(!['home','buildings','favour','people'].includes(cxTab))cxTab='home';
+ const tabs=[['home','Home'],['buildings','Buildings'],['favour','Favour'],['people','People']].map(([k,l])=>`<button data-cx="${k}" class="${cxTab===k?'on':''}">${l}</button>`).join('');let body='';
+ if(cxTab==='home'){body=PCX_STAGE.map(([nm,tx],i)=>{const up=i?RS[HALL_UP[i-1]]:null,opens=i<3?pcxOpens(i):[];
+   return`<article class="cx"><header class="cxu"><h4><span class="nh">${nm}</span></h4><span class="pics"><canvas data-cxh="${i}"></canvas></span></header>
+   <dl>${up?cxStat('Raise for',cxCost(up.cost)):cxStat('Stage','first')}${up?cxStat('Time',up.time+'s'):''}${cxStat('Health',HALL_HP[i])}</dl>
+   <p class="note">${tx}</p><p class="where">Trains: <b>${PCX_TRAIN[i]}</b>${opens.length?`<br>Opens: <b>${opens.join(', ')}</b>`:i===3?'<br>Opens: <b>everything else</b>':''}<br>Thy companion: <b>${CAPT_NM[i]}</b></p></article>`}).join('')+
+  `<p class="cxfoot">Tap thy home to raise it. Everything thy people gather is carried back there, whatever stage it has reached.</p>`}
+ else if(cxTab==='buildings'){body=[0,1,2,3].map(lv=>{const ts=lv<3?Object.keys(HALL_REQ).filter(t=>HALL_REQ[t]===lv):['statue','tilt','garden','chapel','sages','dungeon','hunt'];
+   return`<h4 class="sec" style="margin:8px 0 2px">With the ${PCX_STAGE[lv][0]}</h4>`+ts.filter(t=>B[t]).map(pcxB).join('')}).join('')}
+ else if(cxTab==='favour'){body=`<article class="cx"><header><h4>The people's favour</h4></header><p class="note">The bar along the top of the screen shows how thy people feel about thee. It moves the moment thou act, then holds, so thou can see what each choice did.</p>
+   <dl style="grid-template-columns:repeat(3,minmax(0,1fr))">${FAV_BANDS.map(([v,n])=>cxStat(`<span style="color:${FAV_COL[n]}">${n}</span>`,v+'+')).join('')}</dl></article>
+  <article class="cx"><header><h4 style="color:#7fd17f">♥ Raises it</h4></header><p class="note">Buildings edged green with a heart: Taverns, the Marketplace, Wells, the Granary, the Schoolhouse, the Garden, the Statue, the Arena, flower beds. Every new building lifts it, the first of its kind the most. Roads that join homes to thy Keep. Gifts at the Keep: a feast, bread for the poor. Easing a tax.</p></article>
+  <article class="cx"><header><h4 style="color:#ff9a8a">● Lowers it</h4></header><p class="note">Buildings edged red with a coin: the Tax House, Toll Gates, the Dungeon, the Royal Hunting Grounds. They fill the treasury, but the people resent them. Raising a tax. Hard answers to their pleas.</p></article>
+  <article class="cx"><header><h4>Why it matters</h4></header><p class="note">A <b>Golden Age</b> only dawns while the people are <b>Loyal</b> or better. Let them fall to <b>Uprising</b> and a mob rises against thee: when it takes thy Keep, the peace is lost and thou art remembered as <b>The Tyrant</b>.<br><br>The land shows their mood too. A happy realm grows greener and brighter, with deer and birdsong. An unhappy one fades grey, the gentle creatures leave, and the wolves and bears creep closer.</p></article>`}
+ else{const W=U.worker,Gd=U.guard;body=`<article class="cx"><header class="cxu"><h4><span class="nh">Laborers</span></h4><span class="pics"><canvas data-cxu="worker|0"></canvas></span></header><dl>${cxStat('Cost',cxCost(W.cost))}${cxStat('Trained at','Hut and up')}</dl><p class="note">Cut timber, quarry stone, mine gold and carry it home; build and mend. Tap one, then tap where to work. The four who came with thee are the first.</p></article>
+  <article class="cx"><header class="cxu"><h4><span class="nh">Settlers</span></h4></header><p class="note">Families who make their home in thy realm. They build cabins, farm the land and pay the field tax once thou have a Tax House. Keep them fed and content and more will come.</p></article>
+  <article class="cx"><header class="cxu"><h4><span class="nh">Guards</span></h4><span class="pics"><canvas data-cxu="guard|0"></canvas></span></header><dl>${cxStat('Cost',cxCost(Gd.cost))}${cxStat('Trained at','Longhouse and up')}</dl><p class="note">Patrol thy town, see off beasts and answer trouble. Useful, but they draw wages and the people resent too many; sending one home lifts favour.</p></article>
+  <article class="cx"><header><h4>Thy companion</h4></header><p class="note">He came down the road with thee. At the camp he is thy <b>Trusted Friend</b>, ragged from the journey; at the Hut a working man; at the Longhouse thy <b>Right Hand</b>; and once the Keep stands, thy armoured <b>Captain</b>. He keeps idle hands at work, runs thy guards and teaches thee as thou go. Tap his button to give him a job.</p></article>`}
+ return`<h3 class="sec">Codex</h3><div class="ttl cxtabs p4">${tabs}</div><div class="cxlist">${body}</div>`}
+function codexHTML(){return peaceCodexHTML();
  const tabs=[['troops','Troops'],['upgrades','Upgrades'],['buildings','Buildings']].map(([k,l])=>`<button data-cx="${k}" class="${cxTab===k?'on':''}">${l}</button>`).join('');
  let body='';
  if(cxTab==='troops'){
@@ -7840,7 +7869,13 @@ function codexHTML(){
    <dl>${cxStat('HP',b.hp)}${cxStat('Armor',b.armor)}${cxStat('Cost',cxCost(b.cost))}${cxStat('Build time',b.time+'s')}${b.dmg?cxStat('Damage',(b.archers?b.archers+' × ':'')+b.dmg)+cxStat('Range',cxTiles(b.range)):''}${b.supply?cxStat('Food',`+${b.supply}`):''}${b.trains?cxStat('Trains',b.trains.map(u=>U[u].pl).join(', ')):''}</dl><p class="note">${b.desc}</p></article>`}).join('');
  }
  return`<h3 class="sec">War Codex</h3><div class="ttl cxtabs">${tabs}</div><div class="cxlist">${body}</div>`}
-function cxPaint(){const cs=ov.querySelectorAll('canvas[data-cxu]');if(!cs.length)return;
+function cxPaintB(){const cs=ov.querySelectorAll('canvas[data-cxb],canvas[data-cxh]');if(!cs.length)return;const keepFac=FAC.slice(),keepTeam=[TEAM[0],TEAM[1]];setFactions('hg','hd');const DP=Math.min(3,window.devicePixelRatio||1);
+ try{for(const c of cs){const t=c.dataset.cxb||'keep',hl=c.dataset.cxh!=null?+c.dataset.cxh:null,d=B[t];if(!d)continue;const S=c.clientWidth||56;c.width=S*DP;c.height=S*DP;const g=c.getContext('2d');
+  let sp;try{PV=0;sp=bSprite({type:t,team:0,w:d.w,h:d.h,tx:0,ty:0,x:0,y:0,id:0,complete:true,hp:d.hp,maxHp:d.hp,queue:[],cxHall:hl})}catch(e){continue}if(!sp)continue;
+  const K=2,pad=6,x0=(SP-pad)*K,y0=(SP-(d.h>2?34:22))*K,w0=(d.w*T+pad*2)*K,h0=(d.h*T+(d.h>2?34:22)+pad)*K,k=Math.min(c.width/w0,c.height/h0);
+  g.drawImage(sp,x0,y0,w0,h0,(c.width-w0*k)/2,(c.height-h0*k)/2,w0*k,h0*k)}}
+ finally{FAC=keepFac;TEAM[0]=keepTeam[0];TEAM[1]=keepTeam[1]}}
+function cxPaint(){try{cxPaintB()}catch(e){}const cs=ov.querySelectorAll('canvas[data-cxu]');if(!cs.length)return;
  const keepFac=FAC.slice(),keepTeam=[TEAM[0],TEAM[1]];setFactions('hg','hd');const DP=Math.min(3,window.devicePixelRatio||1);
  try{for(const c of cs){const [t,tm]=c.dataset.cxu.split('|'),team=+tm,d=U[t],S=c.clientWidth||56;c.width=S*DP;c.height=S*DP;const g=c.getContext('2d');g.setTransform(DP,0,0,DP,0,0);g.lineJoin='round';
   const big=d.fly||t==='wyrm',k=t==='giant'?(S*.36)/(d.r*vsOf(t)*.78):Math.min(2.4,(S*.36)/(d.r*vsOf(t)*(big?2.1:t==='wagon'?1.85:t==='ram'||t==='catapult'?1.55:1.25)));/* siege seen at an angle fits whole; the giants fill their frame (Shane, Nov 27) */
