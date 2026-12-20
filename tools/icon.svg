@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+ <radialGradient id="bg" cx="50%" cy="62%" r="75%"><stop offset="0" stop-color="#3a64a8"/><stop offset=".55" stop-color="#1f3f73"/><stop offset="1" stop-color="#0c1a33"/></radialGradient>
+ <radialGradient id="sun" cx="50%" cy="66%" r="50%"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset=".35" stop-color="#f2c75a" stop-opacity=".45"/><stop offset="1" stop-color="#f2c75a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="sheet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf0d4"/><stop offset=".6" stop-color="#ecd5a4"/><stop offset="1" stop-color="#cfae74"/></linearGradient>
+ <linearGradient id="roll" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d8"/><stop offset=".4" stop-color="#e6c992"/><stop offset="1" stop-color="#9a7842"/></linearGradient>
+ <linearGradient id="vane" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#f6ecd6"/><stop offset="1" stop-color="#e0c88e"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#e8bb52"/><stop offset="1" stop-color="#a8761c"/></linearGradient>
+ <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="10" dy="18" stdDeviation="16" flood-color="#000" flood-opacity=".5"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<!-- the dawn of the Golden Age -->
+<circle cx="512" cy="680" r="520" fill="url(#sun)"/>
+<g stroke="#ffcf4a" stroke-width="26" stroke-linecap="round" opacity=".6">
+ <path d="M512 680 L512 70 M512 680 L250 110 M512 680 L774 110 M512 680 L70 330 M512 680 L954 330 M512 680 L20 640 M512 680 L1004 640"/>
+</g>
+<!-- the scroll -->
+<g filter="url(#sh)" transform="rotate(-8 512 560)">
+ <path d="M270 400 Q512 380 754 400 Q768 590 748 780 Q512 800 278 780 Q256 590 270 400 Z" fill="url(#sheet)" stroke="#5a3a16" stroke-width="10"/>
+ <g stroke="#4a2c10" stroke-width="11" stroke-linecap="round" fill="none" opacity=".55">
+  <path d="M340 480 H660"/><path d="M330 540 H680"/><path d="M330 600 H690"/><path d="M330 660 H560"/>
+ </g>
+ <circle cx="640" cy="720" r="44" fill="#a8261a" stroke="#5a0e08" stroke-width="8"/><circle cx="640" cy="720" r="24" fill="none" stroke="#e8705a" stroke-width="6" opacity=".8"/>
+ <rect x="236" y="356" width="552" height="64" rx="32" fill="url(#roll)" stroke="#5a3a16" stroke-width="10"/>
+ <rect x="246" y="760" width="532" height="64" rx="32" fill="url(#roll)" stroke="#5a3a16" stroke-width="10"/>
+</g>
+<!-- the quill, nib on the page -->
+<g filter="url(#sh)">
+ <path d="M600 690 C650 600 650 470 640 380 C628 270 700 160 800 96 C808 200 776 300 740 380 C712 470 680 560 600 690 Z" fill="url(#vane)" stroke="#6a5530" stroke-width="9"/>
+ <g stroke="#c8b080" stroke-width="5" fill="none" opacity=".9"><path d="M640 560 L700 470 M650 470 L720 380 M660 380 L740 290 M690 290 L770 200"/></g>
+ <path d="M560 760 L800 96" stroke="#7a6030" stroke-width="9" stroke-linecap="round"/>
+ <path d="M560 760 L600 650" stroke="url(#gold)" stroke-width="18" stroke-linecap="round"/>
+ <path d="M560 760 l-6 -28 l20 12 z" fill="#2a1a08"/>
+</g>
+<!-- a gilded rim -->
+<rect x="40" y="40" width="944" height="944" rx="215" fill="none" stroke="#e8bb52" stroke-width="14" opacity=".7"/>
+</svg>
