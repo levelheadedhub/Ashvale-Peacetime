@@ -54,7 +54,7 @@ const B={
  farm:{name:'Farm',w:2,h:2,hp:320,armor:2,cost:{g:80,w:30},time:18,sight:4,supply:5,desc:'Feeds 5 more troops.'},
  barracks:{name:'Barracks',w:3,h:3,hp:760,armor:4,cost:{g:160,w:65},time:32,sight:5,trains:['spear','archer'],desc:'Trains infantry and archers. Better gear comes from the Forge.'},
  stable:{name:'Stable',w:3,h:3,hp:640,armor:4,cost:{g:150,w:95},time:32,sight:5,trains:['knight'],req:'barracks',desc:'Trains cavalry.'},
- tower:{name:'Watchtower',w:2,h:2,hp:420,armor:5,cost:{g:140,w:100},time:28,sight:8,range:200,dmg:9,cd:1.4,archers:3,desc:'Three archers on the top shoot at enemy troops in range.'},
+ tower:{name:'Watchtower',w:2,h:2,hp:420,armor:5,cost:{g:140,w:100},time:28,sight:8,range:200,dmg:9,cd:1.4,archers:3,desc:'A timber lookout with a lantern under its roof. The watchman’s bow keeps wolves, bears and night creatures away from the homes nearby.'},
  forge:{name:'Forge',w:2,h:2,hp:520,armor:4,cost:{g:120,w:80},time:26,sight:4,req:'barracks',desc:'Researches weapons and armor for all troops.'},
  workshop:{name:'Siege Workshop',w:3,h:3,hp:820,armor:4,cost:{g:300,w:200,s:100},time:40,sight:5,trains:['catapult','ram','wagon'],req:'barracks',desc:'Builds catapults, battering rams and archer wagons.'},
  roost:{name:'Dragon Roost',w:3,h:3,hp:1100,armor:6,cost:{g:600,w:400},time:50,sight:7,trains:['dragon'],req:'barracks',desc:'Dragons come from the frozen far north. For each one, a rider flies north to steal an egg from the high nests and brings it home to hatch here.'},
