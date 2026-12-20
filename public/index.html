@@ -643,6 +643,19 @@ body.pbars #tipCard.lean,#tipCard.lean{background:none!important;margin-top:0!im
 .card::before{content:'';position:absolute;inset:7px;border:1px solid #f3d27a66;border-radius:8px;pointer-events:none}
 .cxtabs.p4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.cxtabs.p4 button{padding:8px 4px;font-size:16px;white-space:nowrap;min-width:0}
 .cxstep{text-align:center;margin:2px 0;color:var(--gold);font-family:var(--display);font-size:17px}.cx.cxhall{border-color:#c9a24a;box-shadow:0 0 0 1px #c9a24a55,0 2px 6px #0006}.cxbranch{display:grid;gap:8px;margin-left:14px;padding-left:10px;border-left:2px solid #c9a24a66}
+/* the menu candle burns (Shane, Dec 20): the flame sways and flickers from its wick, its halo trembles, and its light breathes across the stone */
+.crest .cnd-flame{transform-box:fill-box;transform-origin:50% 100%;animation:cndSway 2.3s ease-in-out infinite,cndFlick .19s steps(2,jump-none) infinite alternate}
+.crest .cnd-core{transform-box:fill-box;transform-origin:50% 100%;animation:cndCore 1.1s ease-in-out infinite alternate}
+.crest .cnd-glow{transform-box:fill-box;transform-origin:50% 50%;animation:cndGlow 1.7s ease-in-out infinite}
+.crest .cnd-spill{transform-box:fill-box;transform-origin:50% 50%;animation:cndSpill 3.1s ease-in-out infinite}
+@keyframes cndSway{0%{transform:rotate(-3deg) scale(1,1)}22%{transform:rotate(4deg) scale(.96,1.08)}45%{transform:rotate(-1deg) scale(1.03,.95)}68%{transform:rotate(5deg) scale(.95,1.1)}100%{transform:rotate(-3deg) scale(1,1)}}
+@keyframes cndFlick{0%{opacity:1}100%{opacity:.86}}
+@keyframes cndCore{0%{transform:scale(.9,.92)}100%{transform:scale(1.06,1.12)}}
+@keyframes cndGlow{0%,100%{opacity:.85;transform:scale(1)}30%{opacity:1;transform:scale(1.07)}55%{opacity:.75;transform:scale(.96)}80%{opacity:.95;transform:scale(1.04)}}
+@keyframes cndSpill{0%,100%{opacity:.6;transform:scale(1) translate(0,0)}25%{opacity:1;transform:scale(1.06) translate(3px,-2px)}50%{opacity:.5;transform:scale(.95) translate(-2px,1px)}75%{opacity:.95;transform:scale(1.04) translate(2px,2px)}}
+@media (prefers-reduced-motion:reduce){.crest .cnd-flame,.crest .cnd-core,.crest .cnd-glow,.crest .cnd-spill{animation:none}}
+/* the lead line on the setup screen stands out from the stone */
+.tag.lead{color:#fff4d8;font-size:18.5px;font-weight:600;line-height:1.4;text-shadow:0 1px 0 #000,0 0 8px #000c,0 0 16px #0009;background:radial-gradient(ellipse at 50% 50%,#1a120acc 0%,#1a120a88 55%,#1a120a00 100%);padding:8px 14px;border-radius:12px}
 </style>
 
 </head>
@@ -7505,7 +7518,7 @@ const CREST=`<svg class="crest" viewBox="-6 0 412 292" style="overflow:visible" 
 <linearGradient id="pt-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".5" stop-color="#d4a23c"/><stop offset="1" stop-color="#7d5716"/></linearGradient>
 <linearGradient id="pt-flame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffc24a"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>
 <linearGradient id="pt-vane" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fffaf0"/><stop offset=".7" stop-color="#f1e6cf"/><stop offset="1" stop-color="#d9c49a"/></linearGradient>
-<radialGradient id="pt-candle"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset=".4" stop-color="#ffaa3a" stop-opacity=".25"/><stop offset="1" stop-color="#ff8a1a" stop-opacity="0"/></radialGradient>
+<radialGradient id="pt-spill"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".62"/><stop offset=".4" stop-color="#ffc060" stop-opacity=".24"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient><radialGradient id="pt-candle"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset=".4" stop-color="#ffaa3a" stop-opacity=".25"/><stop offset="1" stop-color="#ff8a1a" stop-opacity="0"/></radialGradient>
 <radialGradient id="pt-sun"><stop offset="0" stop-color="#ffe28a" stop-opacity=".5"/><stop offset=".6" stop-color="#e8bb52" stop-opacity=".12"/><stop offset="1" stop-color="#e8bb52" stop-opacity="0"/></radialGradient>
 <path id="cr-arc" d="M34 248 Q200 196 366 248"/>
 <filter id="cr-wear"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.55"/><feComposite in="SourceGraphic" operator="in"/></filter>
@@ -7531,7 +7544,7 @@ const CREST=`<svg class="crest" viewBox="-6 0 412 292" style="overflow:visible" 
 <rect x="112" y="172" width="156" height="18" rx="9" fill="url(#pt-roll)" stroke="#5a3a16" stroke-width="2.5"/>
 <ellipse cx="113" cy="181" rx="5" ry="9" fill="#b08a52" stroke="#5a3a16" stroke-width="2"/><ellipse cx="267" cy="181" rx="5" ry="9" fill="#b08a52" stroke="#5a3a16" stroke-width="2"/>
 </g>
-<g transform="translate(0,-18)"><circle cx="308" cy="92" r="70" fill="url(#pt-candle)"/>
+<g transform="translate(0,-18)"><circle class="cnd-spill" cx="308" cy="92" r="230" fill="url(#pt-spill)"/><circle class="cnd-glow" cx="308" cy="92" r="70" fill="url(#pt-candle)"/>
 <g filter="drop-shadow(0 6px 6px rgba(0,0,0,.5))">
 <path d="M296 116 L320 116 L320 186 L296 186 Z" fill="url(#pt-wax)" stroke="#6a5530" stroke-width="2"/>
 <ellipse cx="308" cy="116" rx="12" ry="3.5" fill="#fffaf0" stroke="#6a5530" stroke-width="1.5"/>
@@ -7539,8 +7552,8 @@ const CREST=`<svg class="crest" viewBox="-6 0 412 292" style="overflow:visible" 
 <ellipse cx="308" cy="190" rx="30" ry="8" fill="url(#pt-brass)" stroke="#4a3208" stroke-width="2"/>
 <path d="M336 188 q14 -2 14 -12 q0 -9 -9 -9" fill="none" stroke="#b8862a" stroke-width="4" stroke-linecap="round"/>
 <path d="M308 116 L308 106" stroke="#2a1a0a" stroke-width="2"/>
-<path d="M308 70 C317 86 318 98 308 108 C298 98 299 86 308 70 Z" fill="url(#pt-flame)"/>
-<path d="M308 88 C311 95 311 100 308 104 C305 100 305 95 308 88 Z" fill="#fffef4"/>
+<g class="cnd-flame"><path d="M308 70 C317 86 318 98 308 108 C298 98 299 86 308 70 Z" fill="url(#pt-flame)"/>
+<path class="cnd-core" d="M308 88 C311 95 311 100 308 104 C305 100 305 95 308 88 Z" fill="#fffef4"/></g>
 </g></g>
 <g filter="drop-shadow(0 5px 5px rgba(0,0,0,.5))">
 <path d="M168.8 111.6 C176 92 166 62 158.9 52.3 C150 38 132 24 124.7 21 Q108 10 94 4 Q99 20 104 34.8 C107 55 110 72 116.3 82.2 C128 98 150 108 168.8 111.6 Z" fill="url(#pt-vane)" stroke="#6a5530" stroke-width="2"/>
@@ -8209,7 +8222,7 @@ const back=to=>`<button class="backlink" id="back" data-to="${to}"><svg viewBox=
   body=`<h3 class="sec">Muster your war</h3>${botPanel(LK)}${landPanel()}${dialPanel()}<div class="towrap"><button class="btn tow" data-d="${diffPick}" id="d-${diffPick}"><svg class="twx" viewBox="0 0 40 40"><path d="M7 7l17 17M7 7h5l14 14M7 7v5l14 14" fill="#fff4c8" stroke="#3a2208" stroke-width="1.6" stroke-linejoin="round"/><path d="M33 7L16 24M33 7h-5L14 21M33 7v5L19 26" fill="#fff4c8" stroke="#3a2208" stroke-width="1.6" stroke-linejoin="round"/><path d="M22 27l6 6M18 27l-6 6M25 24l4-1M15 24l-4-1" stroke="#3a2208" stroke-width="3" stroke-linecap="round"/></svg><span class="twt"><b>TO WAR</b><span>${DIFFS[diffPick].label} · ${landPick==='rand'?'random land':(LAND_UI.find(x=>x[0]===landPick)||[0,''])[1]}</span></span><svg class="twx" viewBox="0 0 40 40"><path d="M7 7l17 17M7 7h5l14 14M7 7v5l14 14" fill="#fff4c8" stroke="#3a2208" stroke-width="1.6" stroke-linejoin="round"/><path d="M33 7L16 24M33 7h-5L14 21M33 7v5L19 26" fill="#fff4c8" stroke="#3a2208" stroke-width="1.6" stroke-linejoin="round"/><path d="M22 27l6 6M18 27l-6 6M25 24l4-1M15 24l-4-1" stroke="#3a2208" stroke-width="3" stroke-linecap="round"/></svg><i class="shine"></i></button></div>${back('home')}`;
   /* Peacetime's setup: the land, and how demanding the people are (Shane, Dec 19) */
   {const PD={easy:['Easygoing','Quick to forgive. A gentle first reign.'],normal:['Fair-minded','They notice what thou dost, good and bad.'],hard:['Demanding','They riot over a heavy tax and remember every slight.']};
-   body=`<h3 class="sec">A new land</h3><p class="tag" style="text-align:center;margin:0 0 10px">Thou and a few travellers, a wagon, and only what you can carry. Where will you settle?</p>${landPanel()}<div class="bots"><h4>The people</h4><div class="foes">${['easy','normal','hard'].map(k=>`<button data-pdk="${k}" class="fcard foe-${k}${k===diffPick?' on':''}"><span class="faura"></span><span class="fart">${FOE_ART[k]}</span><b>${PD[k][0]}</b></button>`).join('')}</div><p class="dsum"><b>${PD[diffPick][0]}</b><br><span>${PD[diffPick][1]}</span></p></div><div class="diffs"><button class="btn primary" id="psGo"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3c-6 1-11 5-13 12l-2 6"/><path d="M20 3c0 6-4 11-11 12"/><path d="M9 11h5"/></svg></i><b>Set out</b><span>${PD[diffPick][0]} people · ${landPick==='rand'?'a random land':(LAND_UI.find(x=>x[0]===landPick)||['',''])[1]}</span></button></div>${back('home')}`}
+   body=`<h3 class="sec">A new land</h3><p class="tag lead" style="text-align:center;margin:0 0 10px">Thou and a few travellers, a wagon, and only what you can carry. Where will you settle?</p>${landPanel()}<div class="bots"><h4>The people</h4><div class="foes">${['easy','normal','hard'].map(k=>`<button data-pdk="${k}" class="fcard foe-${k}${k===diffPick?' on':''}"><span class="faura"></span><span class="fart">${FOE_ART[k]}</span><b>${PD[k][0]}</b></button>`).join('')}</div><p class="dsum"><b>${PD[diffPick][0]}</b><br><span>${PD[diffPick][1]}</span></p></div><div class="diffs"><button class="btn primary" id="psGo"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3c-6 1-11 5-13 12l-2 6"/><path d="M20 3c0 6-4 11-11 12"/><path d="M9 11h5"/></svg></i><b>Set out</b><span>${PD[diffPick][0]} people · ${landPick==='rand'?'a random land':(LAND_UI.find(x=>x[0]===landPick)||['',''])[1]}</span></button></div>${back('home')}`}
  }
  // every screen that has a way back gets the same big Back button at the top (bottom ones stay for long screens)
  let topTo=step==='guide'?'home':null;if(!topTo&&step!=='home'){const m=body.match(/id="back" data-to="([^"]*)"/)||body.match(/data-back="([^"]*)"/);if(m)topTo=m[1]}
