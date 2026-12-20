@@ -6490,28 +6490,33 @@ function crownWorksTick(dt){if(!freshOn()||PEACE.reign)return;const P=PEACE;P.ts
    Nobody works on their own until thou hast set them to it. */
 const w2s=(x,y)=>({x:(x-cam.x)*cam.z,y:(y-cam.y)*cam.z});
 function introOn(){return!!(PEACE&&PEACE.intro&&!PEACE.intro.done)}
+function alongPts(I,d){const P=I.pts;for(let n=1;n<P.length;n++){const L=I.cum[n]-I.cum[n-1];if(d<=I.cum[n]||n===P.length-1){const f=L?Math.max(0,Math.min(1,(d-I.cum[n-1])/L)):1;return{x:P[n-1][0]+(P[n][0]-P[n-1][0])*f,y:P[n-1][1]+(P[n][1]-P[n-1][1])*f,fa:Math.atan2(P[n][1]-P[n-1][1],P[n][0]-P[n-1][0])}}}return{x:P[P.length-1][0],y:P[P.length-1][1],fa:0}}
 function introStart(){const P=PEACE;if(!P||!P.fresh)return;const k=myB('keep')[0];if(!k)return;
  const tx=k.tx*T+3,ty=k.ty*T+46,kx=tileOf(k.x),ky=tileOf(k.y);/* where the wagon comes to rest: its place in the camp */
- let best=null;for(const [dx,dy] of [[-1,0],[1,0],[0,1],[0,-1],[-1,1],[1,1]]){const sx=clamp(kx+dx*13,2,MW-3),sy=clamp(ky+dy*13,2,MH-3);const pt=nearestWalk(sx,sy);if(pt){best=pt;break}}
- const sx=best?(best[0]+.5)*T:tx-T*12,sy=best?(best[1]+.5)*T:ty;
- P.intro={ph:'roll',t:0,sx,sy,tx,ty,x:sx,y:sy,fa:Math.atan2(ty-sy,tx-sx)};k.introHide=1;
- const folk=[...crew(),capt()].filter(Boolean);folk.forEach((u,i)=>{const a=P.intro.fa+Math.PI+(i-2)*.5;u.x=sx+Math.cos(a)*T*(1.4+i*.3);u.y=sy+Math.sin(a)*T*(1.4+i*.3);u.order={k:'idle'};u.path=null});
- centerOn(sx,sy)}
+ /* it comes in along open ground the travellers can walk: the shortest real road from 10-16 tiles out, never over water or through the trees (Shane, Dec 20) */
+ let best=null;for(let n=0;n<24;n++){const a=n/24*TAU,r=12+(n%3)*2;const c=nearestWalk(clamp(Math.round(kx+Math.cos(a)*r),2,MW-3),clamp(Math.round(ky+Math.sin(a)*r),2,MH-3));if(!c)continue;
+  const f={type:'worker',team:0,x:(c[0]+.5)*T,y:(c[1]+.5)*T};goTo(f,{x:tx-T,y:ty+T*.5});if(f.partial||!f.path||f.path.length<8)continue;const L=f.path.length;const sc=Math.abs(L-14)+(deco&&deco[idx(c[0],c[1])]===2?-4:0);if(!best||sc<best.sc)best={sc,sx:f.x,sy:f.y,path:f.path}}
+ const pts=best?[[best.sx,best.sy],...best.path,[tx,ty]]:[[tx-T*10,ty],[tx,ty]];const cum=[0];for(let n=1;n<pts.length;n++)cum.push(cum[n-1]+Math.hypot(pts[n][0]-pts[n-1][0],pts[n][1]-pts[n-1][1]));
+ P.intro={ph:'roll',t:0,pts,cum,L:cum[cum.length-1],tx,ty,x:pts[0][0],y:pts[0][1],fa:0,d:0};k.introHide=1;
+ const folk=[...crew(),capt()].filter(Boolean);folk.forEach((u,i)=>{u.x=pts[0][0]-(i+1)*6;u.y=pts[0][1]+(i%2?6:-6);u.order={k:'idle'};u.path=null});
+ centerOn(pts[0][0],pts[0][1])}
 function introTick(dt){const I=PEACE&&PEACE.intro;if(!I||I.done)return;I.t+=dt;const k=myB('keep')[0];if(!k){I.done=1;return}
  const folk=[...crew(),capt()].filter(Boolean);
- if(I.ph==='roll'){const D=7,f=Math.min(1,I.t/D),e=f<.85?f/.85*.92:.92+(f-.85)/.15*.08;I.x=I.sx+(I.tx-I.sx)*e;I.y=I.sy+(I.ty-I.sy)*e;I.bob=Math.sin(I.t*9)*1.2;
+ if(I.ph==='roll'){if(!I.pts){I.done=1;delete k.introHide;return}const sp=Math.max(40,I.L/8.5);I.d=Math.min(I.L,I.d+sp*dt);const p=alongPts(I,I.d);I.x=p.x;I.y=p.y;if(I.L-I.d>2)I.fa=p.fa;I.bob=Math.sin(I.t*9)*1.2;
   centerOn(I.x+T*1.5,I.y);/* the camera rides along with the wagon */
-  folk.forEach((u,i)=>{const a=I.fa+Math.PI+(i-2)*.55,d=T*(1.3+(i%3)*.5);const dest={x:I.x+Math.cos(a)*d,y:I.y+Math.sin(a)*d};if(!u.order||u.order.k!=='move'||Math.hypot(u.order.dest.x-dest.x,u.order.dest.y-dest.y)>T*1.5){u.order={k:'move',dest};u.path=null}});
-  if(f>=1){I.ph='unpack';I.t=0;I.x=I.tx;I.y=I.ty;sfx('cmd');folk.forEach((u,i)=>{u.order={k:'move',dest:{x:I.tx+T*(1.2+i*.45),y:I.ty+T*(.6+(i%2)*.7)}};u.path=null})}return}
+  folk.forEach((u,i)=>{const q=alongPts(I,Math.max(0,I.d-T*(1.6+i*.8)));const dest={x:q.x+(i%2?5:-5),y:q.y};if(!u.order||u.order.k!=='move'||Math.hypot(u.order.dest.x-dest.x,u.order.dest.y-dest.y)>T*.8){u.order={k:'move',dest};u.path=null}});
+  if(I.d>=I.L){I.ph='unpack';I.t=0;I.x=I.tx;I.y=I.ty;sfx('cmd');folk.forEach((u,i)=>{u.order={k:'move',dest:{x:I.tx+T*(1.2+i*.45),y:I.ty+T*(.6+(i%2)*.7)}};u.path=null})}return}
  if(I.ph==='unpack'){if(Math.random()<dt*3)fx.push({k:'puff',x:I.tx+T*(.6+Math.random()*2),y:I.ty+T*(.2+Math.random()),t:0,d:.6});
   if(I.t>=3.5){I.ph='camp';I.t=0;delete k.introHide;fx.push({k:'ring',x:k.x,y:k.y,t:0,d:.8,c:'#ffd76a'});sfx('built',0);
    const bx=k.x,by=(k.ty+B.keep.h)*T+T*1.6;crew().forEach((u,i)=>{u.order={k:'move',dest:{x:bx+(i-1.5)*T*.9,y:by}};u.path=null});const c=capt();if(c){c.order={k:'move',dest:{x:bx,y:by+T*1.3}};c.path=null}centerOn(bx,k.y-T*3)}return}/* the camp sits below thy friend's card */
  if(I.ph==='camp'&&I.t>=3.2){I.done=1;PEACE.t0=gameTime;PEACE.arriveAt=gameTime+60;crew().forEach(u=>u.fa=Math.PI/2)}}
 function drawIntro(g){const I=PEACE&&PEACE.intro;if(!I||I.done||I.ph!=='roll'&&I.ph!=='unpack')return;
- g.save();g.translate(I.x-29,I.y-46+(I.bob||0));const flip=Math.cos(I.fa)<0;if(flip){g.translate(58,0);g.scale(-1,1)}
- if(I.ph==='roll'){/* the horse in the traces */g.save();g.translate(64,38);ell(g,8,22,14,4,0,'rgba(0,0,0,.25)');const st=Math.sin(I.t*10)*3;g.strokeStyle='#3a2614';g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(0,10);g.lineTo(-2+st,22);g.moveTo(4,10);g.lineTo(5-st,22);g.moveTo(12,10);g.lineTo(11+st,22);g.moveTo(16,10);g.lineTo(18-st,22);g.stroke();
-  ell(g,8,6,11,6,0,'#7a4e2c',OL,1);g.beginPath();g.moveTo(16,4);g.quadraticCurveTo(20,-6,24,-8);g.lineTo(28,-4);g.quadraticCurveTo(24,0,20,8);g.closePath();g.fillStyle='#7a4e2c';g.fill();g.strokeStyle=OL;g.lineWidth=1;g.stroke();g.strokeStyle='#2a1a0a';g.lineWidth=2;g.beginPath();g.moveTo(17,-2);g.lineTo(21,-9);g.stroke();g.strokeStyle='#5a3a1e';g.lineWidth=1.4;g.beginPath();g.moveTo(-8,8);g.lineTo(-24,18);g.stroke();g.restore()}
- paintWagon(g);g.restore()}
+ const flip=Math.cos(I.fa)<-.2,horse=()=>{/* the horse walks ahead of the wagon, whichever way the road turns */const hx=I.x+Math.cos(I.fa)*44,hy=I.y+Math.sin(I.fa)*30;g.save();g.translate(hx,hy+(I.bob||0));if(flip)g.scale(-1,1);g.translate(-8,-16);ell(g,8,22,14,4,0,'rgba(0,0,0,.25)');const st=Math.sin(I.t*10)*3;g.strokeStyle='#3a2614';g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(0,10);g.lineTo(-2+st,22);g.moveTo(4,10);g.lineTo(5-st,22);g.moveTo(12,10);g.lineTo(11+st,22);g.moveTo(16,10);g.lineTo(18-st,22);g.stroke();
+  ell(g,8,6,11,6,0,'#7a4e2c',OL,1);g.beginPath();g.moveTo(16,4);g.quadraticCurveTo(20,-6,24,-8);g.lineTo(28,-4);g.quadraticCurveTo(24,0,20,8);g.closePath();g.fillStyle='#7a4e2c';g.fill();g.strokeStyle=OL;g.lineWidth=1;g.stroke();g.strokeStyle='#2a1a0a';g.lineWidth=2;g.beginPath();g.moveTo(17,-2);g.lineTo(21,-9);g.stroke();g.restore();
+  g.strokeStyle='#5a3a1e';g.lineWidth=1.4;g.beginPath();g.moveTo(I.x+Math.cos(I.fa)*18,I.y+Math.sin(I.fa)*12);g.lineTo(hx-Math.cos(I.fa)*6,hy-Math.sin(I.fa)*4);g.stroke()};
+ const behind=I.ph==='roll'&&Math.sin(I.fa)<-.3;/* heading up the screen: the horse is behind the wagon */if(behind)horse();
+ g.save();g.translate(I.x-29,I.y-46+(I.bob||0));if(flip){g.translate(58,0);g.scale(-1,1)}paintWagon(g);g.restore();
+ if(I.ph==='roll'&&!behind)horse()}
 /* the war widow: a woman of her own cabin, with a field she can't work alone (Shane, Nov 30) */
 function widowSpawn(){if(PEACE.widow)return null;const k=myB('keep')[0];if(!k)return null;const u=mkUnit('worker',0,k.x,(k.ty+B.keep.h)*T+T);settle(u);const S=u.settler;
  const sp=settleSpot(u,1)||settleSpot(u,2);if(!sp){u.dead=true;u.hp=0;return null}const c=mkBuilding('cabin',0,sp[0],sp[1],true);Object.assign(S,{fem:1,widow:1,fallow:1,kids:3,had:1,plot:1,side:1,home:c.id,wife:1});
