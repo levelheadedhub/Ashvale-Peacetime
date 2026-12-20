@@ -2418,22 +2418,27 @@ function flag(g,x,y,c){
 }
 
 /* ---- textures ---- */
+/* the shared masonry, timber and roofing, textured (Shane, Dec 19): every block, plank and shingle its own shade,
+   lit edges on the upper left, shadowed on the lower right, chips, knots and nail heads; every building that uses them gets the look */
 function bricks(g,x,y,w,h,base,bh,bw){
- bh=bh||5;bw=bw||9;
+ bh=bh||5;bw=bw||9;const mortar=shadeHex(base,-.42);
  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
- g.fillStyle=base;g.fillRect(x,y,w,h);
+ g.fillStyle=mortar;g.fillRect(x,y,w,h);
  for(let r=0,yy=y;yy<y+h;r++,yy+=bh){const off=(r%2)*bw/2;
-  for(let xx=x-off;xx<x+w;xx+=bw){const v=(sr1()-.5)*.2;g.fillStyle=v>0?`rgba(255,255,255,${v})`:`rgba(0,0,0,${-v})`;g.fillRect(xx+.5,yy+.5,bw-1,bh-1)}}
- g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=.6;g.beginPath();
- for(let r=0,yy=y;yy<y+h;r++,yy+=bh){g.moveTo(x,yy);g.lineTo(x+w,yy);const off=(r%2)*bw/2;for(let xx=x-off;xx<x+w;xx+=bw){g.moveTo(xx,yy);g.lineTo(xx,yy+bh)}}
- g.stroke();
- const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'rgba(255,255,255,.08)');gr.addColorStop(1,'rgba(0,0,0,.22)');g.fillStyle=gr;g.fillRect(x,y,w,h);
+  for(let xx=x-off;xx<x+w;xx+=bw){const bwi=bw*(.86+sr1()*.22),c=shadeHex(base,(sr1()-.5)*.3);g.fillStyle=c;rr(g,xx+.45,yy+.45,Math.min(bwi,bw)-.9,bh-.9,Math.min(1.1,bh*.22));g.fill();
+   if(bh>=3.5){g.strokeStyle='rgba(255,250,235,.24)';g.lineWidth=.5;g.beginPath();g.moveTo(xx+.8,yy+bh-1);g.lineTo(xx+.8,yy+.8);g.lineTo(xx+bw-1.4,yy+.8);g.stroke();
+    g.strokeStyle='rgba(0,0,0,.26)';g.beginPath();g.moveTo(xx+bw-.9,yy+1.2);g.lineTo(xx+bw-.9,yy+bh-.8);g.lineTo(xx+1.2,yy+bh-.8);g.stroke()}
+   const k=sr1();if(k<.07){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.arc(xx+bw*(.2+sr1()*.6),yy+bh*.5,.7,0,TAU);g.fill()}/* a chip */
+   else if(k<.11){g.fillStyle='rgba(255,255,255,.14)';g.fillRect(xx+1,yy+1,bw*.4,bh*.35)}}}
+ const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'rgba(255,255,255,.06)');gr.addColorStop(1,'rgba(0,0,0,.24)');g.fillStyle=gr;g.fillRect(x,y,w,h);
  g.restore();
 }
 function planks(g,x,y,w,h,col,pw){
- pw=pw||5;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle=col;g.fillRect(x,y,w,h);
- for(let xx=x;xx<x+w;xx+=pw){const v=(sr1()-.5)*.22;g.fillStyle=v>0?`rgba(255,255,255,${v})`:`rgba(0,0,0,${-v})`;g.fillRect(xx,y,pw,h);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(xx,y,.7,h);
-  g.fillStyle='rgba(0,0,0,.25)';g.fillRect(xx+pw*.5,y+h*(.2+sr1()*.6),.8,.8)}
+ pw=pw||5;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle=shadeHex(col,-.4);g.fillRect(x,y,w,h);
+ for(let xx=x;xx<x+w;xx+=pw){const c=shadeHex(col,(sr1()-.5)*.28),q=g.createLinearGradient(xx,0,xx+pw,0);q.addColorStop(0,shadeHex(c,.12));q.addColorStop(1,shadeHex(c,-.16));g.fillStyle=q;g.fillRect(xx+.35,y,pw-.7,h);
+  g.strokeStyle='rgba(40,22,8,.32)';g.lineWidth=.45;for(let k=0;k<2;k++){const gx=xx+pw*(.3+k*.35);g.beginPath();g.moveTo(gx,y);g.quadraticCurveTo(gx+(sr1()-.5)*1.4,y+h*.5,gx+(sr1()-.5),y+h);g.stroke()}
+  if(sr1()<.35){g.fillStyle='rgba(50,28,10,.5)';g.beginPath();g.ellipse(xx+pw*.5,y+h*(.2+sr1()*.6),.7,1.1,0,0,TAU);g.fill()}/* a knot */
+  g.fillStyle='rgba(30,30,30,.55)';g.fillRect(xx+pw*.5-.3,y+1,.6,.6);g.fillRect(xx+pw*.5-.3,y+h-1.6,.6,.6)}/* nail heads */
  const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'rgba(255,255,255,.06)');gr.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=gr;g.fillRect(x,y,w,h);
  g.restore();
 }
@@ -2441,10 +2446,13 @@ function shingles(g,pts,col,rowH){
  rowH=rowH||4.5;
  const path=()=>{g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.closePath()};
  let minY=1e9,maxY=-1e9,minX=1e9,maxX=-1e9;for(let i=0;i<pts.length;i+=2){minX=Math.min(minX,pts[i]);maxX=Math.max(maxX,pts[i]);minY=Math.min(minY,pts[i+1]);maxY=Math.max(maxY,pts[i+1])}
- g.save();path();g.clip();
- const gr=g.createLinearGradient(minX,minY,maxX,maxY);gr.addColorStop(0,shade(col,.24));gr.addColorStop(.5,col);gr.addColorStop(1,shade(col,-.32));g.fillStyle=gr;g.fillRect(minX-1,minY-1,maxX-minX+2,maxY-minY+2);
- g.strokeStyle=shade(col,-.48);g.lineWidth=.7;
- for(let r=0,yy=minY+rowH;yy<maxY+rowH;r++,yy+=rowH){g.beginPath();const off=(r%2)*3;for(let xx=minX-6+off;xx<maxX+6;xx+=6){g.moveTo(xx,yy);g.arc(xx+3,yy,3,Math.PI,0,true)}g.stroke()}
+ g.save();path();g.clip();g.fillStyle=shade(col,-.45);g.fillRect(minX-1,minY-1,maxX-minX+2,maxY-minY+2);
+ /* scalloped tiles laid in rows from the top down, each overlapping the row above, each its own shade */
+ for(let r=0,yy=minY;yy<maxY+rowH;r++,yy+=rowH){const off=(r%2)*3;for(let xx=minX-6+off;xx<maxX+6;xx+=6){const c=shadeHex(col,(sr1()-.5)*.3);
+   const q=g.createLinearGradient(0,yy-1,0,yy+rowH+1.5);q.addColorStop(0,shadeHex(c,.16));q.addColorStop(1,shadeHex(c,-.24));g.fillStyle=q;
+   g.beginPath();g.moveTo(xx,yy-1);g.lineTo(xx,yy+rowH-1.5);g.arc(xx+3,yy+rowH-1.5,3,Math.PI,0,true);g.lineTo(xx+6,yy-1);g.closePath();g.fill();
+   g.strokeStyle=shade(col,-.5);g.lineWidth=.55;g.beginPath();g.arc(xx+3,yy+rowH-1.5,3,Math.PI,0,true);g.stroke()}}
+ const gr=g.createLinearGradient(minX,minY,maxX,maxY);gr.addColorStop(0,'rgba(255,245,220,.16)');gr.addColorStop(.5,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=gr;g.fillRect(minX-1,minY-1,maxX-minX+2,maxY-minY+2);
  const sh=g.createLinearGradient(0,maxY-6,0,maxY);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=sh;g.fillRect(minX,maxY-6,maxX-minX,6);
  g.restore();path();g.strokeStyle=OL;g.lineWidth=1;g.stroke();
 }
@@ -2802,18 +2810,16 @@ function paintWell(g,tc,H){if(!H)return paintWellT(g,tc);
 function paintGranary(g,tc,H){
  grounded(g,10,26,48,34);
  bricks(g,14,24,36,32,H?'#8a7558':'#b0a890',5,8);g.strokeStyle=OL;g.lineWidth=1;g.strokeRect(14,24,36,32);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(36,24,14,32);
- poly(g,[8,26,32,-4,56,26],H?'#8a6a40':'#c9a24a',OL,1.2);for(let i=1;i<6;i++){g.strokeStyle='rgba(90,60,20,.45)';g.lineWidth=.9;g.beginPath();g.moveTo(32,-4);g.lineTo(8+i*8,26);g.stroke()}
- g.fillStyle='rgba(0,0,0,.16)';g.beginPath();g.moveTo(32,-4);g.lineTo(56,26);g.lineTo(38,26);g.closePath();g.fill();
- arch(g,26,38,12,18,'#3a2a1c');rr(g,22,14,6,6,1,'#3a2a1c',OL,.5);
+ {const r=mkRnd(41);thatchRoof(g,[8,26,32,-4,56,26],H?'#8a6a40':'#c9a24a',r);if(!H){plankDoor(g,26,38,12,18,r,false);rr(g,22,14,6,6,1,'#3a2a1c',OL,.5);beam(g,22,14,6,1.2,r)}else{arch(g,26,38,12,18,'#3a2a1c');rr(g,22,14,6,6,1,'#3a2a1c',OL,.5)}}
  for(const [x,y] of [[8,50],[50,52],[13,55]]){ell(g,x+4,y+3,5,4,0,'#d8c49a',OL,.7);g.strokeStyle='#8a6a40';g.lineWidth=.8;g.beginPath();g.moveTo(x+2,y);g.lineTo(x+6,y);g.stroke()}
  return{flags:[[32,-6]]}}
 // the Mill: a stone tower under a wooden cap; the sails are drawn turning (drawMillSails)
 function paintMill(g,tc,H){
  grounded(g,14,36,40,24);
- g.beginPath();g.moveTo(18,58);g.lineTo(22,14);g.lineTo(42,14);g.lineTo(46,58);g.closePath();g.fillStyle=H?'#8a7558':'#c8c0ae';g.fill();g.strokeStyle=OL;g.lineWidth=1.1;g.stroke();
+ {const r=mkRnd(57);g.save();g.beginPath();g.moveTo(18,58);g.lineTo(22,14);g.lineTo(42,14);g.lineTo(46,58);g.closePath();g.clip();stoneWall(g,16,12,32,48,H?'#8a7558':'#c8c0ae',r,5);g.restore();g.beginPath();g.moveTo(18,58);g.lineTo(22,14);g.lineTo(42,14);g.lineTo(46,58);g.closePath();g.strokeStyle=OL;g.lineWidth=1.1;g.stroke()}
  g.fillStyle='rgba(0,0,0,.16)';g.beginPath();g.moveTo(34,14);g.lineTo(42,14);g.lineTo(46,58);g.lineTo(36,58);g.closePath();g.fill();
  for(let y=20;y<56;y+=7){g.strokeStyle='rgba(0,0,0,.14)';g.lineWidth=.8;g.beginPath();g.moveTo(20,y);g.lineTo(45,y);g.stroke()}
- poly(g,[18,16,32,2,46,16],H?'#5e4430':'#7a4a30',OL,1);arch(g,28,44,9,14,'#3a2a1c');rr(g,29,26,6,7,1,'#ffd98a',OL,.5);
+ {const r=mkRnd(58);shingleRoof(g,[18,16,32,2,46,16],H?'#5e4430':'#7a4a30',r,3,4);plankDoor(g,28,44,9,14,r,false);window_(g,29,26,6,7,r,false)}
  for(const [x,y] of [[8,52],[52,54]]){ell(g,x+3,y+2,4.5,3.5,0,'#d8c49a',OL,.7)}
  return{flags:[]}}
 function drawMillSails(g,b){const x=b.tx*T+32,y=b.ty*T+16,a=performance.now()/1000*.9+b.id;
@@ -6482,10 +6488,10 @@ function huntPlace(p){const d=B.hunt;if(!huntSpot(p.tx,p.ty)){toast("The hunt ne
 /* the Schoolhouse: red clapboard, white trim, a bell in its little tower (Shane, Nov 30) */
 function paintSchool(g,tc,H){
  grounded(g,4,26,88,38);
- g.fillStyle=H?'#7a4a32':'#a8402e';g.fillRect(8,28,80,32);g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1;for(let y=32;y<60;y+=4){g.beginPath();g.moveTo(8,y);g.lineTo(88,y);g.stroke()}g.strokeStyle=OL;g.lineWidth=1.1;g.strokeRect(8,28,80,32);g.fillStyle='rgba(0,0,0,.16)';g.fillRect(66,28,22,32);
- poly(g,[2,30,48,8,94,30],'#4a4f5c',OL,1.2);g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.moveTo(48,8);g.lineTo(94,30);g.lineTo(66,30);g.closePath();g.fill();g.strokeStyle='#efe8da';g.lineWidth=1.4;g.beginPath();g.moveTo(4,30);g.lineTo(48,9);g.lineTo(92,30);g.stroke();
+ {const r=mkRnd(63),base=H?'#7a4a32':'#a8402e';for(let y=28;y<60;y+=4){let x=8;while(x<88){const L=14+r()*22,c=tnv(base,r,.2);g.fillStyle=vgrad(g,y,y+4,[[0,shadeHex(c,.14)],[.7,c],[1,shadeHex(c,-.3)]]);g.fillRect(x,y,Math.min(L,88-x),4);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x+Math.min(L,88-x)-.4,y,.4,4);x+=L}g.fillStyle='rgba(0,0,0,.3)';g.fillRect(8,y+3.6,80,.6)}}/* clapboards, each board its own length and shade */g.strokeStyle=OL;g.lineWidth=1.1;g.strokeRect(8,28,80,32);g.fillStyle='rgba(0,0,0,.16)';g.fillRect(66,28,22,32);
+ shingleRoof(g,[2,30,48,8,94,30],'#4a4f5c',mkRnd(64),3.6,5);g.strokeStyle='#efe8da';g.lineWidth=1.4;g.beginPath();g.moveTo(4,30);g.lineTo(48,9);g.lineTo(92,30);g.stroke();
  rr(g,41,-6,14,16,1,'#efe8da',OL,.8);g.fillStyle='#2a2420';g.fillRect(44,-3,8,8);g.fillStyle='#c9a24a';g.beginPath();g.moveTo(45,4);g.quadraticCurveTo(48,-3,51,4);g.closePath();g.fill();g.strokeStyle=OL;g.lineWidth=.6;g.stroke();poly(g,[39,-6,48,-15,57,-6],'#4a4f5c',OL,.9);
- rr(g,41,40,14,20,1,'#5a3a22',OL,.8);g.strokeStyle='#efe8da';g.lineWidth=1.6;g.strokeRect(40,39,16,21);circ(g,52,50,1,'#c9a24a');
+ plankDoor(g,41,40,14,20,mkRnd(65),false);g.strokeStyle='#efe8da';g.lineWidth=1.6;g.strokeRect(40,39,16,21);
  for(const x of [16,64]){rr(g,x,36,14,14,1,'#e8d9a0',OL,.7);g.strokeStyle='#efe8da';g.lineWidth=1.6;g.strokeRect(x,36,14,14);g.lineWidth=1;g.beginPath();g.moveTo(x+7,36);g.lineTo(x+7,50);g.moveTo(x,43);g.lineTo(x+14,43);g.stroke()}
  g.fillStyle='#efe8da';g.fillRect(36,60,24,3);
  return{flags:[],smoke:[]}}
@@ -6503,7 +6509,8 @@ function paintTaxhouse(g,tc,H){if(!H)return paintTaxhouseT(g,tc);
 function paintDungeon(g,tc,H){
  grounded(g,6,16,88,48);
  bricks(g,8,14,80,46,H?'#5a5048':'#6e6c68',7,12);g.strokeStyle=OL;g.lineWidth=1.2;g.strokeRect(8,14,80,46);g.fillStyle='rgba(0,0,0,.22)';g.fillRect(64,14,24,46);
- for(let x=8;x<88;x+=12)rr(g,x,6,8,9,0,H?'#5a5048':'#7a7874',OL,.8);// battlements
+ {const r=mkRnd(77);for(let k=0;k<6;k++){const x=10+r()*74,q=g.createLinearGradient(0,14,0,14+20+r()*20);q.addColorStop(0,'rgba(30,40,30,.35)');q.addColorStop(1,'rgba(30,40,30,0)');g.fillStyle=q;g.fillRect(x,14,2+r()*4,40)}for(let k=0;k<5;k++){g.fillStyle='rgba(70,110,50,.5)';g.beginPath();g.ellipse(10+r()*76,56+r()*3,3+r()*3,1.4,0,0,TAU);g.fill()}}/* damp streaks and moss */
+ for(let x=8;x<88;x+=12){bricks(g,x,6,8,9,H?'#5a5048':'#7a7874',4.5,8);g.strokeStyle=OL;g.lineWidth=.8;g.strokeRect(x,6,8,9)}// battlements
  rr(g,34,34,28,26,1,'#121010',OL,1);g.fillStyle='#2a2420';for(let i=0;i<4;i++)g.fillRect(36,38+i*5,24,2);// the stair down
  g.strokeStyle='#5a5a5a';g.lineWidth=1.6;for(let x=37;x<62;x+=5){g.beginPath();g.moveTo(x,34);g.lineTo(x,60);g.stroke()}g.beginPath();g.moveTo(34,44);g.lineTo(62,44);g.stroke();// the grate
  for(const x of [14,74]){rr(g,x,40,9,7,1,'#0e0c0c',OL,.5);g.strokeStyle='#7a7a7a';g.lineWidth=.9;for(const k of [3,6]){g.beginPath();g.moveTo(x+k,40);g.lineTo(x+k,47);g.stroke()}}
@@ -6527,8 +6534,7 @@ function paintHunt(g,tc,H){const W=256,Hh=256;
 function paintToll(g,tc,H){
  grounded(g,6,22,40,38);
  bricks(g,6,20,26,38,H?'#7a6a50':'#a09a8a',5,8);g.strokeStyle=OL;g.lineWidth=1;g.strokeRect(6,20,26,38);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(22,20,10,38);
- poly(g,[2,22,19,4,36,22],H?'#5a3a24':'#8a3a2a',OL,1.1);arch(g,12,40,12,18,'#2a1c12');rr(g,13,26,10,8,1,'#ffd98a',OL,.5);
- rr(g,34,40,4,18,1,'#4a3420',OL,.6);// the post the barrier hangs from
+ {const r=mkRnd(71);shingleRoof(g,[2,22,19,4,36,22],H?'#5a3a24':'#8a3a2a',r,3.2,4.4);plankDoor(g,12,40,12,18,r,false);window_(g,13,26,10,8,r,true);beam(g,34,40,4,18,r);g.strokeStyle=OL;g.lineWidth=.6;g.strokeRect(34,40,4,18)}// the post the barrier hangs from
  rr(g,40,52,12,8,1,'#6a4a2a',OL,.6);g.fillStyle='#c9a24a';g.fillRect(40,54,12,2);circ(g,46,50,2,'#e0b24e',OL,.4);
  return{flags:[[19,2]]}}
 function paintGilded(g,w,h){g.save();g.globalCompositeOperation='source-atop';const gr=g.createLinearGradient(0,-40,0,h*.55);gr.addColorStop(0,'rgba(255,210,90,.6)');gr.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=gr;g.fillRect(-52,-52,w+104,h*.55+52);g.restore();
