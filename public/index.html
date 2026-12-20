@@ -727,7 +727,7 @@ html body.pbars.hs0 #top{background:linear-gradient(#00000014,#00000040),url("da
 (()=>{
 'use strict';
 let pickSide='hg';try{pickSide=localStorage.getItem('ashvale-side')==='hd'?'hd':'hg'}catch(e){}
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s);window.__t=f=>eval(f);/*TESTHOOK*/
 const cv=$('#cv'),ctx=cv.getContext('2d'),mini=$('#mini'),mctx=mini.getContext('2d'),por=$('#por'),pctx=por.getContext('2d');
 let W=0,H=0,DPR=1,topH=50,panelH=140;
 
@@ -2036,6 +2036,10 @@ function issue0(w,hit){
    if(fighters.length){if(hit&&foeK(hit.team))for(const u of fighters){u.order={k:'attack',t:hit.id,byMe:1};u.path=null}else formationMove(fighters,w.x,w.y,2)}
    fx.push({k:'ring',x:hb.x,y:hb.y,t:0,d:.5,c:'#8fe07a'});return}}
  if(hit&&foeK(hit.team)){if(hit.cat==='u'&&(U[hit.type].fly||hit.raidCtl)&&!units.some(hitsAir))toast('Only archers, towers and dragons can hit flyers');for(const u of units){u.order={k:'attack',t:hit.id,byMe:1};u.path=null}fx.push({k:'ring',x:hit.x,y:hit.y,t:0,d:.5,c:'#ff6a55'});return}
+ if(hit&&hit.type==='cart'&&hit.team===0&&!units.includes(hit)){const gs=units.filter(u=>u.type==='guard');for(const u of gs){u.esc=hit.id;u.held=0;u.escT=0;u.order={k:'idle'};u.path=null}
+  const rest=units.filter(u=>u.type!=='guard');if(rest.length)formationMove(rest,hit.x,hit.y+T,false);fx.push({k:'ring',x:hit.x,y:hit.y,t:0,d:.5,c:'#8fe07a'});
+  if(gs.length)toast(gs.length>1?gs.length+' guards now go with the wagon and watch its laborers.':'The guard now goes with the wagon and watches its laborers.');return}
+ for(const u of units)if(u.type==='guard')u.esc=null;/* given any other order, a guard leaves the wagon */
  if(hit&&hit.type==='woodwose'){toast('The Woodwose, wild man of the woods. Some call him Bigfoot. Leave him be.');return}
  if(hit&&hit.cat==='c'){for(const u of units){u.order={k:'attack',t:hit.id,byMe:1};u.path=null}fx.push({k:'ring',x:hit.x,y:hit.y,t:0,d:.5,c:'#f2c94c'});return}
  if(hit&&hit.cat==='n'&&workers.length){if(!hit.egg){toast('That nest is empty');return}const w=workers.slice().sort((a,b)=>Math.hypot(a.x-hit.x,a.y-hit.y)-Math.hypot(b.x-hit.x,b.y-hit.y))[0];w.order={k:'egg',n:hit.id};w.path=null;for(const u of workers)if(u!==w){u.order={k:'idle'};u.path=null}if(fighters.length)formationMove(fighters,w.x,w.y,2);fx.push({k:'ring',x:hit.x,y:hit.y,t:0,d:.5,c:'#e8f0ff'});return}
@@ -2112,7 +2116,7 @@ function onTap0_(sx,sy,right){
  {const now=performance.now(),lm=lastMoveTap;// a second quick tap on the same spot: the troops just sent there run for it instead
   if(!hit&&lm&&now-lm.t<400&&Math.hypot(w.x-lm.x,w.y-lm.y)<T*1.5){lastMoveTap=null;const us=lm.units.filter(u=>!u.dead);if(us.length){formationMove(us,lm.x,lm.y,'run');sfx('cmd');if(runTold++<2)toast('Double tap: they run there and won\'t stop to fight')}return}}
  if(right){if(own.length)issue(w,hit);else if(sel.length===1&&sel[0].team===0&&sel[0].cat==='b')setRally(sel[0],w,hit);return}
- if(hit&&hit.team===0&&own.length<2&&!(own.length&&hit.cat==='b'&&hit.type==='keep'&&own.some(u=>u.carry))&&!(own.some(u=>u.type==='worker')&&hit.cat==='b'&&((hit.complete&&hit.hp<hit.maxHp)||!hit.complete))){
+ if(hit&&hit.team===0&&own.length<2&&!(hit.type==='cart'&&own.some(u=>u.type==='guard'))&&!(own.length&&hit.cat==='b'&&hit.type==='keep'&&own.some(u=>u.carry))&&!(own.some(u=>u.type==='worker')&&hit.cat==='b'&&((hit.complete&&hit.hp<hit.maxHp)||!hit.complete))){
   const now=performance.now();
   if((hit.cat==='u'||hit.type==='wall')&&lastTap.id===hit.id&&now-lastTap.t<380){
    const vw=W/cam.z,vh=H/cam.z;
@@ -2234,6 +2238,7 @@ function renderInfo(){
  if(e.cat==='m'&&e.type==='hoard'){itext.innerHTML=`<h3>Dragon's treasure</h3><b>${e.gold.toLocaleString()}</b> gold<br>Guarded by the Elder Dragon. Slay it to claim the treasure.`;return}
  if(e.cat==='m'){itext.innerHTML=`<h3>Gold mine</h3><b>${e.gold}</b> gold left<br>Select laborers, then tap the mine to dig.`;return}
  if(e.cat==='u'&&e.lost){itext.innerHTML='<h3>Survivor</h3>A frightened survivor from Brindle. Bring any of your units close to rescue them.';return}
+ if(e.cat==='u'&&e.type==='cart'&&e.team===0){itext.innerHTML=`<h3>Supply Wagon</h3>${hpBar(e)}<b>${Math.ceil(e.hp)}</b>/${e.maxHp}<br>${cartStatus(e)}`;return}
  if(e.cat==='u'){const d=U[e.type];
   itext.innerHTML=`<h3>${foeK(e.team)?'Enemy ':e.team!==0&&friend(e.team)?'Allied ':''}${e.settler?'Settler':e.capt?captName():uName(e.type,e.team)}</h3>${hpBar(e)}<b>${Math.ceil(e.hp)}</b>/${e.maxHp} · ${d.healer?'Heals 4 every 3s':'Atk '+atk(e)} · Armor ${d.armor+(e.type!=='worker'?armB(e.team):0)}${d.range?' · Range '+Math.round(d.range/T):''}<br>${e.type==='wyrm'?'Guards a treasure of <b>3,500 gold</b> and <b>1,500 timber</b><br>':e.type==='eagle'?'Soars over anything · scouts for thy ally<br>Can neither fight nor be harmed<br>':d.fly?'Flies · fire breath scorches an area<br>':''}${e.charged?'<span style="color:#9fd8ff">⚡ Storm-charged: struck by lightning, he walks and swings twice as fast</span><br>':''}${e.team===0?statusOf(e)+(e.type==='worker'&&ents.some(b=>!b.dead&&b.team===0&&b.cat==='b'&&b.complete&&b.hp<b.maxHp)?'<br><span style="color:#f3d27a">Tap a damaged building to repair it.</span>':''):e.type==='wyrm'?(e.soar?'Soaring over her land. Out of reach until she lands.':'Wild. Fights only those who attack her.'):e.team===2||e.wild?'Wild':(TEAM[e.team]||TEAM[1]).name}`;return}
  const d=B[e.type];
@@ -2298,7 +2303,8 @@ function cmdList(){
    return[...pg,last?{c:'page:0',b:'‹ Back',s:'basic',cls:'nav'}:{c:'page:'+(cmdPage+1),b:'More ›',s:cmdPage?'more':'advanced',cls:'nav'}];
   }
   if(units.every(u=>u.settler))return[];
-  if(PEACE){const ds=units.filter(canSettle),rt=units.filter(canRetire);if(rt.length===1&&units.length===1){const c=RETIRE_COST[rt[0].type];return[{c:'retire',b:'Retire',s:c.w?c.w+' timber':c.g+' gold',cls:'go'}]}const gs=units.filter(u=>u.type==='guard'),cap=units.length===1&&units[0].capt,cj=PEACE.cjob&&DUTIES.find(d=>d[0]===PEACE.cjob);return[...(cap&&dutiesOpen()?[{c:'duties',b:'Orders',s:cj?cj[1].toLowerCase():'jobs and guards',cls:'go'}]:[]),...(cap&&myB('keep')[0]?[{c:'ctrain',b:'Recruit',s:'a guard · '+U.guard.cost.g+'g',cost:U.guard.cost}]:[]),{c:'stop',b:'Stop',s:'hold'},...(gs.length?[{c:'patrol',b:gs.every(u=>u.patrol)?'Patrolling':'Patrol',s:gs.every(u=>u.patrol)?'walking the realm':'walk the realm',lock:gs.every(u=>u.patrol)?'Already on patrol':null},...(gs.some(u=>!u.capt)?[{c:'ghome',b:'Disband',s:gs.filter(u=>!u.capt).length>1?'send them home':'send him home',cls:'go'}]:[])]:[]),/* thy Captain isn't sent home from his own buttons */...(ds.length?[{c:'disband',b:'Disband',s:ds.length>1?ds.length+' · '+fmtN(ds.length*DISBAND_PAY)+'g':DISBAND_PAY+' gold',cls:'go'}]:[]),...(cap?[]:[{c:'retreat',b:'Go back',s:'to the Keep',cls:'go'}])]}
+  if(units.every(u=>u.type==='cart'))return[{c:'cartstop',b:'Stop',s:'park here',cls:''},{c:'carthome',b:'Bring it home',s:'with its load',cls:'go'}];/* the Supply Wagon's own buttons (Dec 20) */
+  if(PEACE){const ds=units.filter(canSettle),rt=units.filter(canRetire);if(rt.length===1&&units.length===1){const c=RETIRE_COST[rt[0].type];return[{c:'retire',b:'Retire',s:c.w?c.w+' timber':c.g+' gold',cls:'go'}]}const gs=units.filter(u=>u.type==='guard'),cap=units.length===1&&units[0].capt,cj=PEACE.cjob&&DUTIES.find(d=>d[0]===PEACE.cjob);return[...(cap&&dutiesOpen()?[{c:'duties',b:'Orders',s:cj?cj[1].toLowerCase():'jobs and guards',cls:'go'}]:[]),...(cap&&myB('keep')[0]?[{c:'ctrain',b:'Recruit',s:'a guard · '+U.guard.cost.g+'g',cost:U.guard.cost}]:[]),{c:'stop',b:'Stop',s:'hold'},...(gs.length?[{c:'patrol',b:gs.every(u=>u.patrol)?'Patrolling':'Patrol',s:gs.every(u=>u.patrol)?'walking the realm':'walk the realm',lock:gs.every(u=>u.patrol)?'Already on patrol':null},...(gs.some(u=>!u.capt)?[{c:'ghome',b:'Disband',s:gs.filter(u=>!u.capt).length>1?'send them home':'send him home',cls:'go'}]:[])]:[]),/* thy Captain isn't sent home from his own buttons */...(ds.length?[{c:'disband',b:'Disband',s:ds.length>1?ds.length+' · '+fmtN(ds.length*DISBAND_PAY)+'g':DISBAND_PAY+' gold',cls:'go'}]:[]),...(cap?[]:[{c:'retreat',b:'Go back',s:'to the Town Center',cls:'go'}])]}
   return[{c:'stop',b:'Stop',s:'hold'},{c:'retreat',b:'Retreat',s:'to keep',cls:'go'}];
  }
  const b=s[0];if(b.cat!=='b')return[];
@@ -2315,7 +2321,7 @@ function cmdList(){
  if(b.blight)out.unshift(b.replantT?{c:'replant',b:'Improving',s:'replanting · '+Math.max(1,Math.ceil(b.replantT-gameTime))+'s',lock:'The farmers are replanting. Not long now.'}:{c:'replant',b:'Improve',s:'replant · '+costStr(SB_FARM_COST),cost:SB_FARM_COST,cls:'go'});/* replanting takes time (Shane, Nov 26) */
  if(b.team===0&&reignOn()&&!PEACE.reign.over){const G=PEACE.reign;}
   if(b.team===0&&PEACE&&!MPG.on&&b.type==='taxhouse'&&b.complete&&!(PEACE.reign&&PEACE.reign.over))out.unshift(reignOn()?{c:'lever:keep',b:'Taxes',s:'set the rates',cls:'go'}:{c:'ftax',b:'Taxes',s:'field tax · '+TAX_LV[PEACE.ftax||1].toLowerCase(),cls:'go'});/* simple taxes from the start of peace: the field tax only; the full Decrees come with the Court (Shane, Nov 29) */
- if(b.team===0&&PEACE&&!MPG.on&&b.type==='keep'&&!(PEACE.reign&&PEACE.reign.over)){if(PEACE.shel)out.unshift({c:'shelter',b:'Safe to come out',s:'all clear',cls:'go'});else{let i=0;for(let j=0;j<out.length;j++)if(out[j].c.startsWith('train:'))i=j+1;out.splice(i,0,...(freshOn()?[{c:'hire',b:'Hire',s:freshHire().length?'a newcomer now':(PEACE.hireQ?PEACE.hireQ+' booked':'the next arrival'),cls:'go',lock:!freshHire().length&&(PEACE.hireQ||0)>=HIRE_MAX?HIRE_MAX+' already booked':null},{c:'wages',b:'Wages',s:WAGE_LV[wageLv()].toLowerCase()+' · −'+crew().length*WAGE_G[wageLv()]+'/min',cls:wageLv()<wageNeed()?'warn':''}]:[]),{c:'gifts',b:'Gifts',s:'for the people',cls:'go'},{c:'shelter',b:'Seek shelter',s:'everyone indoors'})}}/* Gifts for the people from the start of peace: feasts, alms, the festival, the tourney (Shane, Nov 30) *//* after the Laborer and Guard buttons (Shane, Nov 30) *//* the levers live where they belong (Shane, Nov 24); the market tax lives in the Keep's court, not on a Marketplace button (Shane, Nov 25) */
+ if(b.team===0&&PEACE&&!MPG.on&&b.type==='keep'&&!(PEACE.reign&&PEACE.reign.over)){if(PEACE.shel)out.unshift({c:'shelter',b:'Safe to come out',s:'all clear',cls:'go'});else{let i=0;for(let j=0;j<out.length;j++)if(out[j].c.startsWith('train:'))i=j+1;out.splice(i,0,...(freshOn()?[{c:'hire',b:'Hire',s:freshHire().length?'a newcomer now':(PEACE.hireQ?PEACE.hireQ+' booked':'the next arrival'),cls:'go',lock:!freshHire().length&&(PEACE.hireQ||0)>=HIRE_MAX?HIRE_MAX+' already booked':null},{c:'wages',b:'Wages',s:WAGE_LV[wageLv()].toLowerCase()+' · −'+crew().length*WAGE_G[wageLv()]+'/min',cls:wageLv()<wageNeed()?'warn':''},...(hallLv(0)>=2&&cartN()<2?[{c:'newcart',b:'Supply Wagon',s:WAGON_COST.w+' timber · '+WAGON_COST.g+' gold',cls:'go',lock:R[0].w<WAGON_COST.w||R[0].g<WAGON_COST.g?'Not enough':null}]:[])]:[]),{c:'gifts',b:'Gifts',s:'for the people',cls:'go'},{c:'shelter',b:'Seek shelter',s:'everyone indoors'})}}/* Gifts for the people from the start of peace: feasts, alms, the festival, the tourney (Shane, Nov 30) *//* after the Laborer and Guard buttons (Shane, Nov 30) *//* the levers live where they belong (Shane, Nov 24); the market tax lives in the Keep's court, not on a Marketplace button (Shane, Nov 25) */
  if(b.type==='sages'&&b.balloon===1)out.push({c:'launch',b:'Launch',s:'the balloon',cls:'go'});
  if(b.type==='sages'&&b.balloon===2)out.push({c:'noop',b:'Aloft',s:'watching the sky',dis:true});
  if(b.queue.length)out.push({c:'dequeue',b:'Cancel',s:'last order',cls:'warn'});
@@ -2400,7 +2406,7 @@ function cmdClick(e){
  else if(k==='gifts'){giftsPop()}
   else if(k==='ctrain'){captTrain()}
   else if(k==='ftax'){ftaxPop()}
-  else if(k==='hire'){hireOne()}
+  else if(k==='hire'){hireOne()}   else if(k==='cartstop'){for(const c of sel)if(c.type==='cart'&&c.wg){c.order={k:'idle'};c.path=null;c.wg.st='park';c.wg.px=c.x;c.wg.py=c.y}sfx('cmd')}   else if(k==='carthome'){for(const c of sel)if(c.type==='cart'&&c.wg){c.wg.px=null;wgHome(c,c.wg)}sfx('cmd');toast('The wagon heads home and will wait there.')}   else if(k==='newcart'){buyCart()}
   else if(k==='wages'){wagePop()}
   else if(k==='sellw'||k==='sells'){const r=k==='sellw'?'w':'s';if((R[0][r]||0)>=SELL_N){R[0][r]-=SELL_N;R[0].g+=SELL_G;mkt.coin+=SELL_G;sfx('cmd');const m=s[0];if(m)fx.push({k:'gold',x:m.x,y:m.y-20,n:SELL_G,team:0,t:0,d:1.6});cmdSig='';updateUI()}else toast('Not enough '+(r==='w'?'timber':'stone')+': '+SELL_N+' needed')}
  else if(k==='patrol'){const gs=ownUnits().filter(u=>u.type==='guard');for(const u of gs){u.held=0;u.patrol=1;u.pDest=null;u.order={k:'idle'};u.path=null}sfx('cmd');cmdSig='';updateUI();toast(gs.length>1?gs.length+' guards set out to walk the realm.':'The guard sets out to walk the realm.')}
@@ -3601,7 +3607,7 @@ function paintWagon(g){
 }
 function paintHall(g,tc,lv){
  if(lv===0){grounded(g,-24,40,144,62);ell(g,48,70,74,38,0,'rgba(140,110,70,.4)');/* trampled earth */
-  g.save();g.translate(-26,0);paintWagon(g);g.restore();/* the wagon stands off to one side of the clearing (Shane, Dec 20) */
+  if(!NOWAGON){g.save();g.translate(-26,0);paintWagon(g);g.restore()}/* the wagon stands off to one side of the clearing (Shane, Dec 20) */
   /* sacks, a crate and a barrel unloaded beside it */
   rr(g,98,40,12,10,1,'#8a6238',OL,.8);g.strokeStyle='rgba(0,0,0,.3)';g.beginPath();g.moveTo(98,45);g.lineTo(110,45);g.stroke();/* spread about the clearing, not stacked by the wagon (Shane, Dec 20) */
   ell(g,108,62,5,6,0,'#c8b48a',OL,.8);ell(g,116,66,4.5,5,0,'#bfa77a',OL,.8);
@@ -3766,7 +3772,7 @@ function dirtHalo(g,w,h,seed){const r=mkRnd(seed),cx=w/2,cy=h*.62,rx=w/2+5,ry=h*
  /* grass creeping back in at the edge */
  g.lineCap='round';for(let k=0;k<Math.round((w+h)/7);k++){const a=r()*TAU,px=cx+Math.cos(a)*rx*(.95+r()*.12),py=cy+Math.sin(a)*ry*(.95+r()*.12);for(const d of [-1,0,1]){g.strokeStyle=d?'rgba(60,96,34,.7)':'rgba(110,150,60,.75)';g.lineWidth=.8;g.beginPath();g.moveTo(px+d*.8,py);g.lineTo(px+d*1.4,py-2.2-r()*1.6);g.stroke()}}g.lineCap='butt'}
 function bSprite(b){
- const hl=b.cxHall!=null?b.cxHall:b.type==='keep'&&b.team===0?(hallLv(0)<3?hallLv(0):PEACE&&PEACE.fresh&&!tech[0].citadel?3:9):9;/* 0 Camp, 1 Hut, 2 Longhouse, 3 Peacetime's own Keep, 9 the old Keep art (a Citadel and above, or a save from before) */PV=['cabin','farm','well','tavern','taxhouse','market'].includes(b.type)?(b.id||0)%3:0;const key=b.type+'|'+FAC[b.team]+'|'+TEAM[b.team].c+'|h'+hl+'|v'+PV+'|'+(b.citadel?1:0)+(b.bastion?1:0)+(b.castle?1:0)+(b.gilded?'G':'')+(b.festival?'f':'')+(b.type==='statue'?'|'+((getRuler()||{}).title||'King'):'')+(b.type==='road'?'|'+(tech[0].citadel?1:0):'');
+ const hl=b.cxHall!=null?b.cxHall:b.type==='keep'&&b.team===0?(hallLv(0)<3?hallLv(0):PEACE&&PEACE.fresh&&!tech[0].citadel?3:9):9;/* 0 Camp, 1 Hut, 2 Longhouse, 3 Peacetime's own Keep, 9 the old Keep art (a Citadel and above, or a save from before) */PV=['cabin','farm','well','tavern','taxhouse','market'].includes(b.type)?(b.id||0)%3:0;const key=b.type+'|'+FAC[b.team]+'|'+TEAM[b.team].c+'|h'+hl+'|v'+PV+'|'+(b.citadel?1:0)+(b.bastion?1:0)+(b.castle?1:0)+(b.gilded?'G':'')+(b.festival?'f':'')+(b.type==='statue'?'|'+((getRuler()||{}).title||'King'):'')+(b.type==='road'?'|'+(tech[0].citadel?1:0):'')+(hl===0&&b.cxHall==null&&PEACE&&PEACE.cartOut?'|nw':'');NOWAGON=hl===0&&b.cxHall==null&&!!(PEACE&&PEACE.cartOut);
  let c=lruGet(spriteCache,key);if(c)return c;
  const w=b.w*T,h=b.h*T,S=2;c=document.createElement('canvas');c.width=(w+SP*2)*S;c.height=(h+SP*2)*S;
  const g=c.getContext('2d');g.setTransform(S,0,0,S,SP*S,SP*S);g.lineJoin='round';
@@ -4920,6 +4926,7 @@ function drawUnit(g,u){
  if(u.type==='catapult'){drawCatapult(g,u);return}
  if(u.type==='ram'){drawRam(g,u);return}
  if(u.type==='wagon'){drawWagon(g,u);return}
+ if(u.type==='cart'){drawCart(g,u);return}
  if(FIG_TYPES[u.type]){drawFigure(g,u);return}
  const d=U[u.type],tc=TEAM[u.team],r=d.r,bt=BASE[u.type]||u.type,el=!!d.elite;
  let x=u.x,y=u.y;const ca=Math.cos(u.fa),sa=Math.sin(u.fa);
@@ -5736,7 +5743,7 @@ function render(){
   else if(f.k==='bleed'){ctx.globalAlpha=1-k;ctx.fillStyle='#b01c1c';for(let q=0;q<3;q++){const ox=(q-1)*3.5,oy=k*10+q*1.5;ctx.beginPath();ctx.ellipse(f.x+ox,f.y+oy,1.2,1.8,0,0,TAU);ctx.fill()}ctx.globalAlpha=1}
   else if(f.k==='spark'){ctx.globalAlpha=1-k;ctx.strokeStyle='#ffe7a0';ctx.lineWidth=1.5;ctx.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2+.4,r=3+k*7;ctx.moveTo(f.x+Math.cos(a)*2,f.y+Math.sin(a)*2);ctx.lineTo(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r)}ctx.stroke()}
   else if(f.k==='puff'){ctx.globalAlpha=(1-k)*.6;circ(ctx,f.x,f.y-k*14,6+k*14,'#5a554e')}
-  else if(f.k==='gold'){ctx.globalAlpha=k<.7?1:(1-k)/.3;const yy=f.y-k*26,mine=f.team===0;ctx.font='bold 12px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(30,18,6,.85)';ctx.strokeText('+'+f.n+' gold',f.x,yy);ctx.fillStyle=mine?'#ffd65a':'#c9c2b4';ctx.fillText('+'+f.n+' gold',f.x,yy);ctx.textAlign='start'}
+  else if(f.k==='gold'){ctx.globalAlpha=k<.7?1:(1-k)/.3;const yy=f.y-k*26,mine=f.team===0;ctx.font='bold 12px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(30,18,6,.85)';const tx_=f.lbl||('+'+f.n+' gold');ctx.strokeText(tx_,f.x,yy);ctx.fillStyle=f.lbl?'#f1e2b8':mine?'#ffd65a':'#c9c2b4';ctx.fillText(tx_,f.x,yy);ctx.textAlign='start'}
   else if(f.k==='claw'){}// drawn after the dragons (see drawClaws)
   else if(f.k==='breath'){// the jet itself: a cone that shoots out of the jaws, widening and cooling toward the far end, edges licking
    const dx=f.tx-f.x,dy=f.ty-f.y,Ln=Math.hypot(dx,dy)||1,ux=dx/Ln,uy=dy/Ln,nx=-uy,ny=ux,e=Math.min(1,f.t/.14),fade=f.t>f.d-.22?Math.max(0,(f.d-f.t)/.22):1,tt=performance.now()/1000;
@@ -5897,7 +5904,16 @@ function gateNeed(){if(!PEACE||!PEACE.fresh)return null;const hi=hallLv(0);if(hi
 const GA_HOLD=CYCLE,STAGE_NM=['Campfire','Hut','Longhouse','Keep','Golden Age'];
 function hideFrac(){if(!freshOn()||taxmen()||!taxHouse()||hallLv(0)<2)return 0;const n=settlersOf().length;return n>=8?Math.min(.4,(n-7)*.05):0}
 HK.taxHide=()=>PEACE&&PEACE.hideF||0;HK.taxHid=n=>{if(PEACE)PEACE.hidG=(PEACE.hidG||0)+n};
-function freshRoadTick(){const P=PEACE;if(!freshOn())return;P.hideF=hideFrac();
+
+/* the Supply Wagon: the travellers' own wagon is the first; a second can be built once the Longhouse stands (Dec 20) */
+let NOWAGON=false;const WAGON_COST={w:150,g:60};
+const cartN=()=>ents.filter(e=>!e.dead&&e.team===0&&e.type==='cart').length;
+function spawnCart(k,first){const p=nearestWalk(k.tx-1,k.ty+2)||nearestWalk(k.tx+1,k.ty+4);if(!p)return null;const c=mkUnit('cart',0,(p[0]+.5)*T,(p[1]+.5)*T);c.fa=0;c.wg={st:'idle',load:{w:0,s:0},px:null,py:null};if(first)PEACE.cartOut=1;return c}
+function buyCart(){const k=myB('keep')[0];if(!k||cartN()>=2)return;if(R[0].w<WAGON_COST.w||R[0].g<WAGON_COST.g){toast('Not enough: a wagon costs '+WAGON_COST.w+' timber and '+WAGON_COST.g+' gold');return}
+ R[0].w-=WAGON_COST.w;R[0].g-=WAGON_COST.g;const c=spawnCart(k,false);if(c){sfx('ready');toast('A new Supply Wagon stands ready by the Town Center.')}cmdSig='';updateUI()}
+function cartTick(){const P=PEACE;if(!freshOn()||P.cartOut||(P.intro&&!P.intro.done))return;const k=myB('keep')[0];if(!k)return;spawnCart(k,true);
+ setTimeout(()=>{if(PEACE===P)herald('Captain','The wagon’s unpacked and free, '+sire()+'. When the good timber and stone are far off, send it out: the men fill it there and it hauls the load home.')},90000)}
+function freshRoadTick(){const P=PEACE;if(!freshOn())return;cartTick();P.hideF=hideFrac();
  const day=Math.floor(gameTime/CYCLE);if(P.day==null)P.day=day;if(day!==P.day){P.day=day;const g=Math.round(P.hidG||0);P.hidG=0;P.hidDay=g;if(g>=15&&!taxmen()){herald('Captain','Families hid '+g+' gold of field tax from thee this day, '+sire()+'. Royal Tax Collectors at the Tax House would stop it, though the people will hate them for it.')}}
  if(taxmen())P.hidDay=0;
  if(P.reign)return;const v=Math.round(P.fav||0);P.favSum=(P.favSum||0)+v;P.favN=(P.favN||0)+1;
@@ -6599,7 +6615,20 @@ function introTick(dt){const I=PEACE&&PEACE.intro;if(!I||I.done)return;I.t+=dt;c
   if(I.t>=3.5){I.ph='camp';I.t=0;delete k.introHide;fx.push({k:'ring',x:k.x,y:k.y,t:0,d:.8,c:'#ffd76a'});sfx('built',0);
    const bx=k.x,by=(k.ty+B.keep.h)*T+T*1.6;crew().forEach((u,i)=>{u.order={k:'move',dest:{x:bx+(i-1.5)*T*.9,y:by}};u.path=null});const c=capt();if(c){c.order={k:'move',dest:{x:bx,y:by+T*1.3}};c.path=null}centerOn(bx,k.y-T*3)}return}/* the camp sits below thy friend's card */
  if(I.ph==='camp'&&I.t>=3.2){I.done=1;PEACE.t0=gameTime;PEACE.arriveAt=gameTime+60;crew().forEach(u=>u.fa=Math.PI/2)}}
-function drawIntro(g){const I=PEACE&&PEACE.intro;if(!I||I.done||I.ph!=='roll'&&I.ph!=='unpack')return;
+/* the Supply Wagon in play: the travellers' own covered wagon, its horse hitched, the load showing over it (Dec 20) */
+function drawCart(g,u){const W=u.wg||{load:{}},L=(W.load.w||0)+(W.load.s||0),t=performance.now()/1000+u.id;
+ g.save();g.translate(u.x,u.y);g.scale(.72,.72);g.translate(-u.x,-u.y);
+ drawWagonAt(g,{x:u.x,y:u.y,fa:u.fa||0,t:u.mv?t:0,bob:u.mv?Math.sin(t*9)*1.2:0,ph:'roll'});g.restore();
+ if(L>0){const f=Math.min(1,L/200),x=u.x-16,y=u.y-34;g.fillStyle='rgba(20,14,8,.75)';g.fillRect(x-1,y-1,34,6);g.fillStyle=(W.load.s||0)>(W.load.w||0)?'#bdb6a8':'#b98a4e';g.fillRect(x,y,32*f,4)}}
+/* what the wagon is doing, for its panel */
+function cartStatus(u){const W=u.wg||{st:'idle',load:{}},L=(W.load.w||0)+(W.load.s||0),gd=ents.filter(e=>!e.dead&&e.type==='guard'&&e.esc===u.id).length;
+ const st={idle:'Waiting by the Town Center. Tap it, then tap near far timber or stone to send it out.',out:'Rolling out to the work site.',park:'Parked at the work site. Laborers gathering nearby load it instead of walking home. Full, it drives the load home by itself.',home:'Taking the load home to the Town Center.',back:'Heading back to the work site.'}[W.st]||'';
+ return`<b>Load ${L}/200</b>${L?` · ${W.load.w||0} timber, ${W.load.s||0} stone`:''}<br>${st}<br>${gd?`<span style="color:#9fd88a">Guarded by ${gd} ${gd>1?'guards':'guard'}.</span>`:`<span style="color:#f3d27a">No guard: on the road at night, thieves may rob it. Select a guard and tap the wagon.</span>`}`}
+HK.wagonIn=(w,lw,ls)=>{fx.push({k:'gold',x:w.x,y:w.y-26,n:0,team:0,t:0,d:1.6,lbl:'+'+[lw?lw+' timber':'',ls?ls+' stone':''].filter(Boolean).join(' · ')});if(PEACE&&!PEACE.wgFirst){PEACE.wgFirst=1;herald('Captain','The wagon’s home with a full load, '+sire()+'. It’ll head straight back out for more.')}};
+HK.wagonRob=(w,lw,ls,guarded)=>{if(guarded){herald('Captain','Thieves came at the supply wagon in the dark, '+sire()+', but thy guard drove them off. Not a log lost.');return}
+ fx.push({k:'gold',x:w.x,y:w.y-26,n:0,team:0,t:0,d:2,lbl:'Robbed!'});herald('Captain','Thieves robbed the supply wagon on the road, '+sire()+': '+[lw?lw+' timber':'',ls?ls+' stone':''].filter(Boolean).join(' and ')+' gone. Send a guard with it and they’ll think twice.')};
+function drawIntro(g){const I=PEACE&&PEACE.intro;if(!I||I.done||I.ph!=='roll'&&I.ph!=='unpack')return;drawWagonAt(g,I)}
+function drawWagonAt(g,I){
  const flip=Math.cos(I.fa)<-.2,horse=()=>{/* the horse walks ahead of the wagon, whichever way the road turns */const hx=I.x+Math.cos(I.fa)*44,hy=I.y+Math.sin(I.fa)*30;g.save();g.translate(hx,hy+(I.bob||0));if(flip)g.scale(-1,1);g.translate(-8,-16);ell(g,8,22,14,4,0,'rgba(0,0,0,.25)');const st=Math.sin(I.t*10)*3;g.strokeStyle='#3a2614';g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(0,10);g.lineTo(-2+st,22);g.moveTo(4,10);g.lineTo(5-st,22);g.moveTo(12,10);g.lineTo(11+st,22);g.moveTo(16,10);g.lineTo(18-st,22);g.stroke();
   ell(g,8,6,11,6,0,'#7a4e2c',OL,1);g.beginPath();g.moveTo(16,4);g.quadraticCurveTo(20,-6,24,-8);g.lineTo(28,-4);g.quadraticCurveTo(24,0,20,8);g.closePath();g.fillStyle='#7a4e2c';g.fill();g.strokeStyle=OL;g.lineWidth=1;g.stroke();g.strokeStyle='#2a1a0a';g.lineWidth=2;g.beginPath();g.moveTo(17,-2);g.lineTo(21,-9);g.stroke();g.restore();
   g.strokeStyle='#5a3a1e';g.lineWidth=1.4;g.beginPath();g.moveTo(I.x+Math.cos(I.fa)*18,I.y+Math.sin(I.fa)*12);g.lineTo(hx-Math.cos(I.fa)*6,hy-Math.sin(I.fa)*4);g.stroke()};

@@ -5,6 +5,7 @@ const T=32,TAU=Math.PI*2;let MW=72,MH=72,N=MW*MH;
 const U={
  worker:{name:'Laborer',pl:'Laborers',hp:30,dmg:3,armor:0,range:0,speed:58,cd:1.2,sight:5,cost:{g:50,w:0},time:11,r:9},
  spear:{name:'Footman',pl:'Footmen',hp:62,dmg:9,armor:2,range:0,speed:52,cd:1.1,sight:5,cost:{g:70,w:0},time:14,r:10},
+ cart:{name:'Supply Wagon',pl:'Supply Wagons',hp:220,dmg:0,armor:2,range:0,speed:44,cd:1,sight:5,cost:{g:60,w:150},time:20,r:14,civ:true},/* Ashvale (Dec 20): rolls out to a far patch of timber or stone; laborers fill it there and it drives the load home itself */
  guard:{name:'Guard',pl:'Guards',hp:70,dmg:9,armor:3,range:0,speed:50,cd:1.1,sight:7,cost:{g:90,w:0},time:12,r:10,guard:true},/* peacetime only: keeps the streets, and the people resent every one */
  archer:{name:'Archer',pl:'Archers',hp:40,dmg:7,armor:0,range:150,speed:55,cd:1.4,sight:7,cost:{g:60,w:30},time:15,r:9},
  knight:{name:'Knight',pl:'Knights',hp:125,dmg:13,armor:4,range:0,speed:80,cd:1.2,sight:6,cost:{g:125,w:30},time:22,r:12},
@@ -1124,6 +1125,34 @@ function updCritter(c,dt){
  else if(c.wt<=0){c.wt=2.5+Math.random()*4;c.go=.8+Math.random()*1.6;c.fa=Math.random()*TAU}
 }
 
+/* ---------- the Supply Wagon (Shane, Dec 20) ----------
+   Tap it, then tap near far timber or stone: it rolls there and parks. Laborers gathering nearby drop their loads into it
+   instead of walking home. Full, it drives to the Town Center by itself, unloads and goes back. Guards sent to it ride along
+   and walk the work site. Alone on the road at night it may be robbed of half its load. */
+const WG_CAP=200,WG_NEAR=10*T;
+const wgLoad=w=>w.wg?(w.wg.load.w||0)+(w.wg.load.s||0):0;
+function wgOf(w){if(!w.wg)w.wg={st:'idle',load:{w:0,s:0},px:null,py:null};return w.wg}
+function wgGuarded(w){for(const e of ents)if(!e.dead&&e.type==='guard'&&e.team===w.team&&e.esc===w.id&&Math.hypot(e.x-w.x,e.y-w.y)<9*T)return true;return false}
+function wagonFor(u,k){if(u.team!==0)return null;const kd=k?(k.x-u.x)**2+(k.y-u.y)**2:1e18;let best=null,bd=Math.min(WG_NEAR**2,kd);
+ for(const w of ents)if(!w.dead&&w.type==='cart'&&w.team===u.team&&w.wg&&w.wg.st==='park'&&wgLoad(w)<WG_CAP){const d=(w.x-u.x)**2+(w.y-u.y)**2;if(d<bd){bd=d;best=w}}return best}
+function wgHome(w,W){const k=nearestKeep(w);if(!k){W.st='park';return}W.st='home';W.robT=null;if(rng()<.45)W.robT=gameTime+5+rng()*8;W.idleT=0;
+ w.order={k:'move',dest:{x:k.x,y:k.y+(B[k.type].h/2+1.2)*T},wgAuto:1};w.path=null}
+function wagonTick(w,o,d,dt){const W=wgOf(w);if(o.amove)o.amove=false;if(o.k==='attack'){w.order={k:'idle'};w.path=null;return}
+ if(o.k==='move'){if(!o.wgAuto&&W.st!=='out'){W.st='out';W.px=null}doMove(w,o,d,dt);
+  if(W.st==='home'&&W.robT&&gameTime>=W.robT){W.robT=null;if(nightK()>.5&&wgLoad(w)>=40){if(!wgGuarded(w)){const lw=Math.floor((W.load.w||0)/2),ls=Math.floor((W.load.s||0)/2);W.load.w-=lw;W.load.s-=ls;if(HK.wagonRob)HK.wagonRob(w,lw,ls,false)}else if(HK.wagonRob)HK.wagonRob(w,0,0,true)}}
+  return}
+ if(W.st==='out'||W.st==='back'){W.st='park';if(W.px==null){W.px=w.x;W.py=w.y}W.idleT=0;return}
+ if(W.st==='home'){const k=nearestKeep(w);if(k&&Math.hypot(k.x-w.x,k.y-w.y)<(B[k.type].w/2+2.6)*T){const lw=W.load.w||0,ls=W.load.s||0;R[w.team].w=(R[w.team].w||0)+lw;R[w.team].s=(R[w.team].s||0)+ls;
+   if(w.team===0&&stats){stats.wood=(stats.wood||0)+lw;stats.stone=(stats.stone||0)+ls}W.load={w:0,s:0};if(HK.wagonIn&&(lw||ls))HK.wagonIn(w,lw,ls);
+   if(W.px!=null){W.st='back';w.order={k:'move',dest:{x:W.px,y:W.py},wgAuto:1};w.path=null}else W.st='idle';return}
+  if(k)wgHome(w,W);return}
+ if(W.st==='park'){const L=wgLoad(w);if(L>=WG_CAP){wgHome(w,W);return}
+  let busy=false;for(const e of ents)if(!e.dead&&e.type==='worker'&&e.team===w.team&&(e.order.k==='gather'||e.order.k==='return')&&Math.hypot(e.x-w.x,e.y-w.y)<WG_NEAR){busy=true;break}
+  if(busy)W.idleT=0;else if((W.idleT=(W.idleT||0)+dt)>25&&L>0)wgHome(w,W)}}/* nobody filling it for a while: it brings home what it has */
+function escortTick(u,o,dt){const w=byId.get(u.esc);if(!w||w.dead){u.esc=null;u.guardR=null;return}u.guardR=6*T;if(o.k==='attack')return;
+ const W=wgOf(w),dd=Math.hypot(w.x-u.x,w.y-u.y);u.escT=(u.escT||0)-dt;if(u.escT>0)return;
+ if(W.st==='park'){u.escT=4+Math.random()*3;if(dd>7*T||o.k==='idle'){const a=Math.random()*TAU,r=(2+Math.random()*3.5)*T,p=nearestWalk(clamp(tileOf(w.x+Math.cos(a)*r),1,MW-2),clamp(tileOf(w.y+Math.sin(a)*r),1,MH-2));if(p&&Math.hypot((p[0]+.5)*T-w.x,(p[1]+.5)*T-w.y)<6.5*T){u.order={k:'move',dest:{x:(p[0]+.5)*T,y:(p[1]+.5)*T},amove:true,esc:1};u.path=null}}}
+ else{u.escT=.7;if(dd>1.8*T){u.order={k:'move',dest:{x:w.x-Math.cos(w.fa||0)*T*1.2,y:w.y-Math.sin(w.fa||0)*T*1.2},amove:true,esc:1};u.path=null}}}
 /* ---------- unit behaviour ---------- */
 function updUnit(u,dt){
  if(u.raidCtl){u.cd-=dt;return}// the Elder Dragon's raids are flown by the mission itself
@@ -1141,6 +1170,8 @@ function updUnit(u,dt){
  if(u.twFast)d={...d,speed:d.speed*1.7,cd:d.cd/1.7};/* the invaders after a Golden Age march and strike fast, so watching it burn doesn't drag (Shane, Nov 27) */
  if(u.charged)d={...d,speed:d.speed*2,cd:d.cd/2};if(u.patrol)d={...d,speed:d.speed*.6};/* a guard on patrol walks his rounds slowly */// storm-charged Colossus
  const o=u.order;
+ if(u.type==='cart'){wagonTick(u,o,d,dt);return}
+ if(u.esc&&u.type==='guard')escortTick(u,o,dt);
  switch(o.k){
   case 'idle':
    if(u.type!=='worker'&&!d.healer&&!u.settler){u.scan-=dt;if(u.scan<=0){u.scan=.35+Math.random()*.1;const sr=u.type==='wyrm'?7*T:(u.guardR||(d.sight+3)*T)*fogK()/* at her lair she turns on anyone attacking from range too (Shane, Nov 27) */;let e=findEnemy(u,sr);if(e&&nightPass(u,e))e=null;if(!e)e=bearIntruder(u,sr);if(e){u.order={k:'attack',t:e.id,auto:true,home:u.lair||{x:u.x,y:u.y}};HK.spotted(u,e)}}}
@@ -1265,6 +1296,12 @@ function doGather(u,o,d,dt){
 function doReturn(u,o,d,dt){
  if(u.carry&&u.carry.r==='egg'){u.order={k:'egg',n:u.carry.from};u.path=null;return}
  if(!u.carry){u.order=o.next?{...o.next,ph:null}:{k:'idle'};u.path=null;return}
+ if(o.wid==null&&u.team===0&&(u.carry.r==='w'||u.carry.r==='s')){const w=wagonFor(u,nearestKeep(u));o.wid=w?w.id:0}
+ if(o.wid){const w=byId.get(o.wid);if(!w||w.dead||!w.wg||w.wg.st!=='park'||wgLoad(w)>=WG_CAP){o.wid=0;u.path=null}
+  else{if(Math.hypot(w.x-u.x,w.y-u.y)<1.7*T){const W=w.wg;W.load[u.carry.r]=(W.load[u.carry.r]||0)+u.carry.n;
+    if(u.carry.r==='s'&&HK.fresh&&HK.fresh()&&Math.random()<(u.carry.b===2?.3:u.carry.b===4?.15:u.carry.b>=0?.08:.18)){const g=6+((Math.random()*7)|0);R[0].g+=g;HK.fx({k:'gold',x:u.x,y:u.y-12,n:g,team:0,t:0,d:1.6});if(HK.vein)HK.vein(g)}
+    u.carry=null;u.order=o.next?{...o.next,ph:null}:{k:'idle'};u.path=null;return}
+   if(!u.path)goTo(u,{x:w.x,y:w.y});if(stepPath(u,dt,d.speed)){u.path=null;o.f=(o.f||0)+1;if(o.f>4){o.wid=0;o.f=0}}return}}/* a parked Supply Wagon nearer than home takes the load (Dec 20) */
  let k=byId.get(o.k2);
  if(!k||k.dead||!k.complete){k=nearestKeep(u);if(!k){u.order={k:'idle'};note(u.team,'Build a '+bName('keep',u.team)+' to deliver goods');return}o.k2=k.id;u.path=null}
  if(adjRect(u,k)){
