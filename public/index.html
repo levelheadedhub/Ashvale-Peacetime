@@ -5930,7 +5930,7 @@ function hasLake(){for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++)if(terrain[idx(
 /* the Pursuit is the same every peace, in this order (Shane, Nov 29: the random list made balance a guess). Steps already done when peace begins are left off */
 /* the ruins step also pulls down the old war buildings: full cost back, no upkeep, room for a bustling town (Shane, Nov 30) */
 const warLeft=()=>ents.some(e=>!e.dead&&e.team===0&&(e.type==='ruin'||REIGN_OUT.includes(e.type)));
-const PURSUIT=[['taxhouse',1],['hall',1],['home',1],['ruins',1],['roads',2],['tavern',2],['market',2],['tolls',3],['taxmen',3],['dungeon',3],['hunt',3],['palace',3]];
+const PURSUIT=[['taxhouse',1],['hall',1],['home',1],['ruins',1],['roads',2],['tavern',2],['market',2],['tolls',3],['taxmen',3],['hunt',3],['palace',3]];
 function pickRealm(){
  if(PEACE&&!PEACE.hoardN)PEACE.hoardN=Math.max(2500,Math.min(5000,Math.round(((PEACE.g0||R[0].g)+1500)/500)*500));realmHoardFix();
  if(PEACE&&PEACE.cabN==null)PEACE.cabN=0;
@@ -8335,13 +8335,13 @@ const back=to=>`<button class="backlink" id="back" data-to="${to}"><svg viewBox=
 // back: where 'Stay in Ashvale' returns to (the Council of War, or straight back into the realm)
 function layDownCard(back){sfx('sel');const RL=realmList(),done=RL.filter(realmOk).length,all=done===RL.length,had=(getRecord().realms||0)>0;
   // before leaving for good: what's left in the realm, and the medal for finishing all of it
-  ov.innerHTML=`<div class="card" style="text-align:center"><h2>Lay down thy sword?</h2>
-  <p class="tag" style="font-size:15px;margin-bottom:6px">Thy realm · ${done} of ${RL.length} done</p>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;text-align:left;font-size:13.5px;margin:0 0 12px">${RL.map(r=>{const ok=realmOk(r);return`<div style="padding:4px 0;border-bottom:1px solid #ffffff12;color:${ok?'var(--gold)':'var(--ink)'}"><b style="display:inline-block;width:16px;color:${ok?'#8ff07e':'var(--dim)'}">${ok?'✓':'○'}</b>${r[1]}</div>`}).join('')}</div>
+  ov.innerHTML=`<div class="card" style="text-align:center"><h2>End thy reign?</h2>
+  <div style="background:rgba(14,9,4,.82);border:1px solid #e8bb5240;border-radius:12px;padding:10px 12px 6px;margin:8px 0 12px;text-shadow:0 1px 2px #000"><p class="tag" style="font-size:15px;margin:0 0 6px;color:#f3e6c8">Thy realm · ${done} of ${RL.length} done</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;text-align:left;font-size:14px;margin:0;color:#f3e6c8">${RL.map(r=>{const ok=realmOk(r);return`<div style="padding:4px 0;border-bottom:1px solid #ffffff12;color:${ok?'var(--gold)':'var(--ink)'}"><b style="display:inline-block;width:16px;color:${ok?'#8ff07e':'var(--dim)'}">${ok?'✓':'○'}</b>${r[1]}</div>`}).join('')}</div></div>
   
-  <p class="tag" style="font-size:13.5px;opacity:.8;margin-top:12px">Laying down thy sword ends thy reign over this realm and closes its save. It is not a defeat.</p>
+  <p class="tag" style="font-size:13.5px;opacity:.8;margin-top:12px">Ending thy reign closes this realm and its save. It is not a defeat.</p>
   <div class="diffs" style="margin-top:14px"><button class="btn primary" id="ldNo"><b>Stay in Ashvale</b><span>back to thy realm</span></button></div>
-  <div class="diffs" style="margin-top:28px"><button class="btn danger" id="ldYes"><b>Lay down thy sword</b><span>end thy reign</span></button></div></div>`;
+  <div class="diffs" style="margin-top:28px"><button class="btn danger" id="ldYes"><b>End thy reign</b><span>close this realm</span></button></div></div>`;
   let ready=false;setTimeout(()=>{ready=true},600);
   $('#ldNo').onclick=back;
   $('#ldYes').onclick=()=>{if(!ready)return;track('laid_down',{peace_minutes:peaceMin()});peaceLeave('laid_down');NOSAVE=true;paused=false;running=false;clearSave(CAMP?'camp':undefined);endTutorial();startScreen();toast('Thy sword is laid down. Ashvale remembers thy reign.')}}
