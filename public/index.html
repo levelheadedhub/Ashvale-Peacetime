@@ -6347,9 +6347,12 @@ function prowlTick(c,dt){const b=byId.get(c.tb);if(!b||b.dead){c.end='won';retur
  const ck=c.ck;if(nearGuard(ck.x,ck.y,T*1.6)){/* he slips past unless a guard all but walks into him */crookStopped(c,Math.hypot(ck.x-b.x,ck.y-b.y)<T*6?'Caught in the act! Thy guards grabbed a masked thief at the '+nameOf(b)+' before he could take a thing.':'Thy guards stopped a hooded prowler creeping toward the '+nameOf(b)+'. He won’t try that again soon.');return}
  if(stepPath(ck,dt,30)){/* he's there */
   if(nearGuard(b.x,b.y,T*4.5)){crookStopped(c,'Caught in the act! Thy guards grabbed a masked thief at the '+nameOf(b)+' before he could take a thing.');return}
-  c.prowl=0;crimeStart(c,b,...c.args);if(c.end)return;c.sx=c.x;c.sy=c.y;c.pt={x:c.sx,y:c.sy};c.hunt=1;c.x=ck.x;c.y=ck.y;
-  const k=myB('keep')[0];let h=null,hd=-1;for(let i=0;i<8;i++){const q=crookSpot(ck.x,ck.y,10,14);if(!q)continue;const d=Math.min(k?Math.hypot(q[0]-k.x,q[1]-k.y):1e9,...ents.filter(g=>!g.dead&&g.team===0&&g.type==='guard').map(g=>Math.hypot(q[0]-g.x,q[1]-g.y)));if(d>hd){hd=d;h=q}}/* he runs for the darkest corner, away from the keep and the guards */if(h)crookGo(ck,h[0],h[1]);c.ph='run'}}
+  c.prowl=0;crimeStart(c,b,...c.args);if(c.end)return;c.until=gameTime+60;c.t1=gameTime;/* a short hunt: a minute, or he's gone (Shane, Dec 20) */c.sx=c.x;c.sy=c.y;c.pt={x:c.sx,y:c.sy};c.hunt=1;c.x=ck.x;c.y=ck.y;
+  const k=myB('keep')[0];let h=null,hd=-1;for(let i=0;i<8;i++){const q=crookSpot(ck.x,ck.y,6,8);if(!q)continue;const d=Math.min(k?Math.hypot(q[0]-k.x,q[1]-k.y):1e9,...ents.filter(g=>!g.dead&&g.team===0&&g.type==='guard').map(g=>Math.hypot(q[0]-g.x,q[1]-g.y)));if(d>hd){hd=d;h=q}}/* he runs for the darkest corner, away from the keep and the guards */if(h)crookGo(ck,h[0],h[1]);c.ph='run'}}
+const DIR8=['east','south-east','south','south-west','west','north-west','north','north-east'];
 function huntTick(c,dt){const ck=c.ck;if(!ck)return;
+ if(!c.clue&&gameTime-c.t1>=15){c.clue=1;const a=Math.atan2((c.ly??ck.y)-c.sy,(c.lx??ck.x)-c.sx),d=DIR8[((Math.round(a/(Math.PI/4))%8)+8)%8];herald('Captain','He was seen running '+d+' from the '+(byId.get(c.b0)?nameOf(byId.get(c.b0)):'scene')+', '+sire()+'. Send guards that way.')}
+ if(!c.last&&c.until-gameTime<=20){c.last=1;herald('Captain','He’s still out there, '+sire()+'. Twenty seconds and he’s over the border.')}
  if(c.ph==='run'){if(stepPath(ck,dt,40)){c.ph='lurk';c.lx=ck.x;c.ly=ck.y;ck.path=null}}
  else{ck.wt=(ck.wt||0)-dt;if(ck.wt<=0||!ck.path||ck.pi>=ck.path.length){ck.wt=4+Math.random()*4;const a=Math.random()*TAU,r=Math.random()*T*2;crookGo(ck,c.lx+Math.cos(a)*r,c.ly+Math.sin(a)*r)}stepPath(ck,dt,14)}
  c.x=ck.x;c.y=ck.y;
@@ -7957,7 +7960,7 @@ function peaceCodexHTML(){
  if(!['buildings','people'].includes(cxTab))cxTab='buildings';
  cxTab='buildings';/* the Codex is the build tree only: who's who is plain to see (Shane, Dec 20) */const tabs='';let body='';
  if(cxTab==='buildings'){/* the build tree (Shane, Dec 20): each stage of thy home is the key that unlocks the buildings beneath it */
-  body=`<p class="cxintro">Thy home is the key. Each time thou raise it, a new set of buildings unlocks.</p>`+PCX_STAGE.map(([nm,tx],i)=>{const up=i?RS[HALL_UP[i-1]]:null,ts=i<3?Object.keys(HALL_REQ).filter(t=>HALL_REQ[t]===i&&B[t]):['statue','tilt','garden','chapel','sages','dungeon','hunt'].filter(t=>B[t]);
+  body=`<p class="cxintro">Upgrade thy home to unlock more buildings: Campfire, then Hut, Longhouse and Keep.</p>`+PCX_STAGE.map(([nm,tx],i)=>{const up=i?RS[HALL_UP[i-1]]:null,ts=i<3?Object.keys(HALL_REQ).filter(t=>HALL_REQ[t]===i&&B[t]):['statue','tilt','garden','chapel','sages','dungeon','hunt'].filter(t=>B[t]);
    return(i?`<div class="cxstep"><span>Raise the ${PCX_STAGE[i-1][0]} into a ${nm}</span><b>${cxCost(up.cost).replace(/<br>/g,' · ')}</b></div>`:'')+
    `<section class="cxtier"><article class="cx cxhall"><header class="cxu"><h4><span class="cxnum">${i+1}</span><span class="nh">${nm}</span></h4><span class="pics"><canvas data-cxh="${i}"></canvas></span></header>
    <p class="note">${tx}</p><dl>${cxStat('Health',HALL_HP[i])}${up?cxStat('Raise time',up.time+'s'):''}</dl><p class="where">Trains: <b>${PCX_TRAIN[i]}</b></p>
