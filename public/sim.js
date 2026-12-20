@@ -65,7 +65,7 @@ const B={
  plot:{name:'Garden Plot',w:2,h:2,hp:120,armor:0,cost:{g:0,w:0},time:14,sight:2,desc:'A settler\'s little farm. The kingdom takes a share of its harvest.'},
  tavern:{name:'Tavern',w:3,h:3,hp:700,armor:3,cost:{g:800,w:300},time:45,sight:5,legacy:1,desc:'Where the people blow off steam. It sees no trade and costs the crown to run, but the people love it. Build more across the realm: each one far from the others cheers them more.'},
  garden:{name:'Royal Garden',w:4,h:4,hp:700,armor:2,cost:{g:0,w:0},time:35,sight:4,desc:'Flower beds, clipped hedges and a fountain, raised at thy spouse\u2019s wish.'},
- market:{name:'Marketplace',w:3,h:3,hp:900,armor:3,cost:{g:1500,w:300},time:60,sight:6,legacy:1,desc:'Merchants set up their stalls and pay the crown a cut of every sale.'},
+ market:{name:'Marketplace',w:3,h:3,hp:900,armor:3,cost:{g:500,w:200,s:50},time:45,sight:6,legacy:1,supply:3,desc:'Traders bring grain to sell, so the town can feed 3 more people. Thy settlers spend their coin at the stalls, and the crown takes a cut: the bigger the town, the more it earns.'},
  granary:{name:'Granary',w:2,h:2,hp:500,armor:3,cost:{g:260,w:120,s:60},time:30,sight:3,legacy:1,reign:1,desc:'A round stone storehouse for grain. Bread in the larders keeps the farmers calm.'},
  mill:{name:'Flour Mill',w:2,h:2,hp:420,armor:3,cost:{g:480,w:220,s:60},time:34,sight:4,legacy:1,desc:'A windmill among the farms grinds the settlers’ grain into flour, which sells for more than grain: the field tax brings in a quarter more. Build it near the settlers’ fields.'},
  guild:{name:'Guildhall',w:3,h:3,hp:800,armor:4,cost:{g:600,w:240,s:120},time:45,sight:5,legacy:1,reign:1,desc:'The craftsmen’s guilds meet and trade here: 60 gold a minute in crafts, taxed with the market.'},
