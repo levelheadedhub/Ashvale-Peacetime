@@ -664,7 +664,7 @@ body.pbars #tipCard.lean,#tipCard.lean{background:none!important;margin-top:0!im
 .cx.cxhall h4{display:flex;align-items:center;gap:10px;font-size:24px}
 .cxnum{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b8,#e0b24e 55%,#9a6e1a);color:#3a2408;font-size:18px;font-family:var(--display);box-shadow:0 1px 3px #000a}
 .cxkey{margin:8px -12px -10px;padding:7px 12px;background:linear-gradient(90deg,#e0b24e33,#e0b24e11);border-top:1px solid #e0b24e66;border-radius:0 0 8px 8px;color:#ffd77a;font-weight:700;font-size:15px}
-.cxunlock{position:relative;margin:0 0 4px 22px;padding:30px 8px 8px 12px;border:2px dashed #e0b24e88;border-top:none;border-radius:0 0 12px 12px;background:#0e0a0699;display:grid;gap:7px}
+.cxtier:not(.open) .cxunlock{display:none}.cxkey{display:block;width:calc(100% + 24px);text-align:left;border:none;border-top:1px solid #e0b24e66;cursor:pointer;font-family:inherit}.cxk-a::after{content:'Show ▼';float:right;font-size:13px;opacity:.85}.cxtier.open .cxk-a::after{content:'Hide ▲'}/* each stage's buildings fold away under it (Shane, Dec 20) */.cxunlock{position:relative;margin:0 0 4px 22px;padding:30px 8px 8px 12px;border:2px dashed #e0b24e88;border-top:none;border-radius:0 0 12px 12px;background:#0e0a0699;display:grid;gap:7px}
 .cxunlock::before{content:'';position:absolute;left:-14px;top:-2px;width:12px;height:22px;border-left:3px solid #e0b24e;border-bottom:3px solid #e0b24e;border-radius:0 0 0 8px}
 .cxul-h{position:absolute;top:6px;left:12px;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#e0b24e;font-weight:700}
 .cxunlock .cx{padding:8px 10px;background:#1a140ef2}.cxunlock .cx h4{font-size:17px}.cxunlock .cx .pics canvas{width:44px;height:44px}.cxunlock .cx .note{font-size:14.5px}.cxunlock .cx dl{margin:4px 0}
@@ -7950,7 +7950,7 @@ function cxWhere(t){const at=Object.keys(B).filter(b=>(B[b].trains||[]).includes
 function cxStat(k,v){return`<div><dt>${k}</dt><dd>${v}</dd></div>`}
 /* ---------- the Codex of Ashvale: Peacetime (Shane, Dec 20): thy home, the buildings each stage opens, the people's favour, and who lives in thy realm ---------- */
 const PCX_STAGE=[['Campfire','The wagon unhitched and the first fire lit. Thou and four travellers, and only what you could carry.'],['Hut','A first roof: woven wattle daubed with clay under a steep straw roof.'],['Longhouse','A long timber hall where thy people eat and sleep together.'],['Keep','A stone tower on its mound behind a wooden palisade. From here, the Citadel, the Castle and at last the Gilded Palace.']];
-const PCX_TRAIN=['Nobody yet: the travellers are all thou hast','Laborers','Laborers and guards','Laborers and guards'];
+const PCX_TRAIN=['Nobody: hire laborers from newcomers','Nobody: hire laborers from newcomers','Guards','Guards'];
 const pcxOpens=lv=>Object.keys(HALL_REQ).filter(t=>HALL_REQ[t]===lv&&B[t]).map(t=>B[t].name);
 function pcxB(t){const b=B[t];if(!b)return'';const f=BFAV[t]||0,run=UPKEEP[t]!=null,kind=f>0?'<i style="color:#7fd17f;border-color:#3f7a3f">♥ pleases the people</i>':f<0?'<i style="color:#ff9a8a;border-color:#8a3a2a">● fills the treasury, angers the people</i>':'';
  return`<article class="cx"><header class="cxu"><h4><span class="nh">${b.name}</span></h4><span class="pics"><canvas data-cxb="${t}"></canvas></span></header><p class="tags">${kind}${run?'<i>costs the crown to run</i>':''}</p>
@@ -7962,9 +7962,9 @@ function peaceCodexHTML(){
  if(cxTab==='buildings'){/* the build tree (Shane, Dec 20): each stage of thy home is the key that unlocks the buildings beneath it */
   body=`<p class="cxintro">Upgrade thy home to unlock more buildings: Campfire, then Hut, Longhouse and Keep.</p>`+PCX_STAGE.map(([nm,tx],i)=>{const up=i?RS[HALL_UP[i-1]]:null,ts=i<3?Object.keys(HALL_REQ).filter(t=>HALL_REQ[t]===i&&B[t]):['statue','tilt','garden','chapel','sages','dungeon','hunt'].filter(t=>B[t]);
    return(i?`<div class="cxstep"><span>Raise the ${PCX_STAGE[i-1][0]} into a ${nm}</span><b>${cxCost(up.cost).replace(/<br>/g,' · ')}</b></div>`:'')+
-   `<section class="cxtier"><article class="cx cxhall"><header class="cxu"><h4><span class="cxnum">${i+1}</span><span class="nh">${nm}</span></h4><span class="pics"><canvas data-cxh="${i}"></canvas></span></header>
+   `<section class="cxtier${CX_OPEN.has(i)?' open':''}" data-tier="${i}"><article class="cx cxhall"><header class="cxu"><h4><span class="cxnum">${i+1}</span><span class="nh">${nm}</span></h4><span class="pics"><canvas data-cxh="${i}"></canvas></span></header>
    <p class="note">${tx}</p><dl>${cxStat('Health',HALL_HP[i])}${up?cxStat('Raise time',up.time+'s'):''}</dl><p class="where">Trains: <b>${PCX_TRAIN[i]}</b></p>
-   <p class="cxkey">🔑 Unlocks ${ts.length} building${ts.length>1?'s':''} ▼</p></article>
+   <button class="cxkey" type="button">🔑 Unlocks ${ts.length} building${ts.length>1?'s':''} <span class="cxk-a"></span></button></article>
    <div class="cxunlock"><div class="cxul-h">🔓 Unlocked by the ${nm}</div>${ts.map(pcxB).join('')}</div></section>`}).join('')}
  else{const W=U.worker,Gd=U.guard;body=`<article class="cx"><header class="cxu"><h4><span class="nh">Laborers</span></h4><span class="pics"><canvas data-cxu="worker|0"></canvas></span></header><dl>${cxStat('Wage',WAGE_G[0]+'–'+WAGE_G[2]+' gold a min')}${cxStat('Hired at','Thy home')}${cxStat('Health',W.hp)}</dl><p class="note">Cut timber, quarry stone and carry it home; build and mend. Never trained: tap <b>Hire</b> at thy home and the next newcomer works for the crown. He pays no tax and draws a wage, Pittance, Fair or Generous; pay too little for the people’s mood and the men start to quit. The four who came with thee are the first.</p></article>
   <article class="cx"><header class="cxu"><h4><span class="nh">Settlers</span></h4><span class="pics"><canvas data-cxu="worker|0|set"></canvas></span></header><p class="note">Families who come up the road on their own, sooner the happier thy people are. Each needs feeding, so they only come while the farms have room. Each pays ${PLOT_FEE} gold for its plot, then builds a cabin, farms the land and pays the field tax once thou have a Tax House.</p></article>
@@ -8004,7 +8004,8 @@ function cxPaint(){try{cxPaintB()}catch(e){}const cs=ov.querySelectorAll('canvas
   if(fl==='set'){u.settler={t:0};u.id=0}if(fl&&fl.startsWith('cap')){u.capt=1;CAPT_FORCE=+fl.slice(3)}/* a settler in his straw hat; thy companion as he arrives, and as the Captain he becomes (Shane, Dec 20) */
   try{drawUnit(g,u)}catch(e){}CAPT_FORCE=null;g.restore()}}
  finally{FAC=keepFac;TEAM[0]=keepTeam[0];TEAM[1]=keepTeam[1]}}
-function codexWire(again){ov.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{cxTab=b.dataset.cx;sfx('sel');again();ov.scrollTop=0});requestAnimationFrame(cxPaint)}
+const CX_OPEN=new Set();
+function codexWire(again){ov.querySelectorAll('.cxtier .cxkey').forEach(b=>b.onclick=()=>{const t=b.closest('.cxtier'),i=+t.dataset.tier;t.classList.toggle('open');if(t.classList.contains('open'))CX_OPEN.add(i);else CX_OPEN.delete(i);sfx('sel');requestAnimationFrame(cxPaint)});ov.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{cxTab=b.dataset.cx;sfx('sel');again();ov.scrollTop=0});requestAnimationFrame(cxPaint)}
 function startScreen(step){{const c=document.getElementById('twChip');if(c)c.hidden=true}endWin=false;
  if(updReady&&!running){applyUpdate();return}
  step=step||'home';
