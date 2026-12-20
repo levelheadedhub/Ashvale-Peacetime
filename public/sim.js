@@ -1222,7 +1222,7 @@ function doReturn(u,o,d,dt){
  let k=byId.get(o.k2);
  if(!k||k.dead||!k.complete){k=nearestKeep(u);if(!k){u.order={k:'idle'};note(u.team,'Build a '+bName('keep',u.team)+' to deliver goods');return}o.k2=k.id;u.path=null}
  if(adjRect(u,k)){
-  R[u.team][u.carry.r]=(R[u.team][u.carry.r]||0)+u.carry.n;
+  R[u.team][u.carry.r]=(R[u.team][u.carry.r]||0)+u.carry.n;if(u.carry.r==='s'&&u.team===0&&HK.fresh&&HK.fresh()&&Math.random()<.18){const g=6+((Math.random()*7)|0);R[0].g+=g;HK.fx({k:'gold',x:u.x,y:u.y-12,n:g,team:0,t:0,d:1.6});if(HK.vein)HK.vein(g)}/* Peacetime: a little vein of gold in the quarry stone, now and then (Shane, Dec 20) */
   if(u.team===0)stats[u.carry.r==='g'?'gold':u.carry.r==='s'?'stone':'wood']=(stats[u.carry.r==='g'?'gold':u.carry.r==='s'?'stone':'wood']||0)+u.carry.n;
   u.carry=null;u.order=o.next?{...o.next,ph:null}:{k:'idle'};u.path=null;return;
  }
