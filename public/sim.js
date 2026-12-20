@@ -73,8 +73,8 @@ const B={
  tilt:{name:'Arena',w:4,h:3,hp:700,armor:3,cost:{g:700,w:300},time:45,sight:5,legacy:1,reign:1,desc:'A stone arena with stands and banners. The people love their games, and when thou holdest a tourney here the whole realm cheers.'},
  taxhouse:{name:'Tax House',w:3,h:3,hp:900,armor:4,cost:{g:200,w:100,s:0},time:30,sight:5,legacy:1,desc:'Thy settlers pay their field tax here: without a Tax House, they pay nothing. Set the tax here, Light, Fair or Heavy. Later the Royal Tax Collectors work from it.'},
  dungeon:{name:'Dungeon',w:3,h:2,hp:1100,armor:6,cost:{g:1500,w:200,s:500},time:45,sight:4,legacy:1,reign:1,greed:1,desc:'The king’s own. Fewer riots, and an uprising takes twice as long to boil over. The people fear it.'},
- hunt:{name:'Royal Hunting Grounds',w:8,h:8,hp:1400,armor:3,cost:{g:2500,w:400},time:70,sight:7,legacy:1,reign:1,greed:1,desc:'The king’s own. Goes anywhere on land and clears what lies beneath. Nobles bring 90 gold a minute.'},
- toll:{name:'Toll Gate',w:2,h:2,hp:450,armor:4,cost:{g:600,w:150,s:100},time:20,sight:4,reign:1,greed:1,desc:'The king’s own. 30 gold a minute from every cart. Each one angers the merchants more than the last.'},
+ hunt:{name:'Royal Hunting Grounds',w:8,h:8,hp:1400,armor:3,cost:{g:900,w:300},time:70,sight:7,legacy:1,reign:1,greed:1,desc:'The king’s own. Goes anywhere on land and clears what lies beneath. Nobles bring 90 gold a minute.'},
+ toll:{name:'Toll Gate',w:2,h:2,hp:450,armor:4,cost:{g:300,w:100,s:50},time:20,sight:4,reign:1,greed:1,desc:'The king’s own. 30 gold a minute from every cart. Each one angers the merchants more than the last.'},
  ruin:{name:'Ruins of War',w:2,h:2,hp:300,armor:2,cost:{g:0,w:0},time:1,sight:2,noBuild:1,desc:'A burnt-out shell from the war. Tap Clear: thy laborers haul it away and salvage timber and stone.'},
  school:{name:'Schoolhouse',w:3,h:2,hp:600,armor:3,cost:{g:250,w:150,s:50},time:30,sight:4,legacy:1,desc:'The settlers’ children learn their letters here. Mothers walk them over in the morning and fetch them home in the afternoon: give them roads to walk on. The people love it.'},
  well:{name:'Well',w:2,h:2,hp:320,armor:3,cost:{g:120,w:40,s:40},time:16,sight:3,legacy:1,desc:'A stone well with a little roof and a bucket. The townsfolk gather here, and like their ruler a little more for it.'},
@@ -168,7 +168,7 @@ const fogK=()=>typeof RAIN!=='undefined'&&RAIN.on&&RAIN.fog?[1,.8,.6,.45][RAIN.f
 function sightOf(e){if(e.cat==='u')return U[e.type].sight*(1-.4*nightK())*fogK();return (B[e.type].sight+e.w/2)*(fogK()<1?.5+fogK()*.5:1)}// BOON: Medal of Honor replay, player builds and trains twice as fast
 function newTech(){return{citadel:false,castle:false,weap:0,arm:0,masonry:false}}
 /* Peacetime's fresh start: the home base grows with the ruler, campfire (0), Longhouse (1), Manor Hall (2), Keep (3). A save without it is a Keep already (Shane, Dec 19) */
-const HALL_NM=['Campfire','Hut','Longhouse','Keep'],HALL_UP=['longhouse','manor','keephall'],HALL_HP=[400,600,900,1400];/* Camp, Hut, Longhouse, Keep (Shane, Dec 20); the research ids stay as they were so saves keep working */
+const HALL_GATE=['taxhouse','toll','hunt'];const HALL_NM=['Campfire','Hut','Longhouse','Keep'],HALL_UP=['longhouse','manor','keephall'],HALL_HP=[400,600,900,1400];/* Camp, Hut, Longhouse, Keep (Shane, Dec 20); the research ids stay as they were so saves keep working */
 function hallLv(team){const t=tech[team],v=t&&t.hall;return v==null?3:v}
 let tech=[newTech(),newTech(),newTech(),newTech(),newTech()],heroCD=[0,0,0,0,0],AIS={};let dang=new Uint8Array(N);
 function setMapSize(w){MW=MH=w;N=w*w;dang=new Uint8Array(N);G=new Float32Array(N);CF=new Int32Array(N);ST=new Int32Array(N);CL=new Int32Array(N);HI=new Int32Array(N*8);HF=new Float32Array(N*8);stamp=0;ACAP=Math.max(ACAP_MIN,Math.round(N*.6));HK.mapSize()}
@@ -1646,7 +1646,7 @@ function resState(team,id,b){
  if(/^[mt]exp/.test(id)){const n=+id[4];if((b.exp||0)>=n)return'done';if(b.queue.includes(id))return'busy';return'ready'}
  if(id==='balloon'){if(b.balloon)return'done';if(b.queue.includes(id))return'busy';return'ready'}
  if(id==='bastion'){if(b.bastion)return'done';if(b.queue.includes(id))return'busy';return t.citadel?'ready':'needs:Citadel'}
- {const hi=HALL_UP.indexOf(id);if(hi>=0){if(hallLv(team)>hi)return'done';if(b&&b.queue.includes(id))return'busy';if(hallLv(team)<hi)return'needs:'+HALL_NM[hi];return'ready'}}
+ {const hi=HALL_UP.indexOf(id);if(hi>=0){if(hallLv(team)>hi)return'done';if(b&&b.queue.includes(id))return'busy';if(hallLv(team)<hi)return'needs:'+HALL_NM[hi];if(HK.fresh&&HK.fresh()&&team===0){const g=HALL_GATE[hi];if(g&&!ents.some(e=>!e.dead&&e.team===team&&e.type===g&&e.complete))return'needs:a '+B[g].name}return'ready'}}/* Peacetime: each raise needs one of the crown's hard works first (Shane, Dec 20) */
  if(id==='citadel'&&t.citadel)return'done';
  if(id==='citadel'&&hallLv(team)<3)return'needs:a Keep';
  if(id==='castle'&&t.castle)return'done';
