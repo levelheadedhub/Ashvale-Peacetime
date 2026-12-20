@@ -84,7 +84,7 @@ const B={
  road:{name:'Cobbled Road',w:1,h:1,hp:1,armor:0,cost:{g:0,w:0,s:5},time:1,sight:1,line:1,desc:'Everyone travels faster on cobbles, laborers and settlers most of all. Drag along the ground to lay it.'},
  flowers:{name:'Flower Bed',w:1,h:1,hp:40,armor:0,cost:{g:5,w:5},time:4,sight:2,legacy:1,desc:'A bed of bright flowers. Cheap and cheerful: each one lifts the people a little.'},
  torch:{name:'Torch',w:1,h:1,hp:120,armor:1,cost:{g:0,w:20},time:6,sight:7,light:4,desc:'Lights the dark and keeps watch: clears the fog around it and lets you see far at night. Night creatures shun its light.'},
- wall:{name:'Palisade',w:1,h:1,hp:220,armor:3,cost:{g:0,w:15},time:5,sight:2,desc:'Blocks enemy troops. Turns to stone when your Keep becomes a Citadel.'}
+ wall:{name:'Palisade',w:1,h:1,hp:220,armor:3,cost:{g:0,w:15},time:5,sight:2,desc:'A timber palisade. Wolves, bears and night creatures can’t get through it: wall in the homes and fields to keep them safe.'}
 };
 for(const k in B)B[k].time=Math.round(B[k].time*1.25);// buildings take a bit longer to raise
 const ATK_K=1.6;// troops strike this much more often, each blow this much lighter (same damage over time, armour included): busier fights

@@ -664,7 +664,7 @@ body.pbars #tipCard.lean,#tipCard.lean{background:none!important;margin-top:0!im
 .cx.cxhall h4{display:flex;align-items:center;gap:10px;font-size:24px}
 .cxnum{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b8,#e0b24e 55%,#9a6e1a);color:#3a2408;font-size:18px;font-family:var(--display);box-shadow:0 1px 3px #000a}
 .cxkey{margin:8px -12px -10px;padding:7px 12px;background:linear-gradient(90deg,#e0b24e33,#e0b24e11);border-top:1px solid #e0b24e66;border-radius:0 0 8px 8px;color:#ffd77a;font-weight:700;font-size:15px}
-.cxtier:not(.open) .cxunlock{display:none}.cxkey{display:block;width:calc(100% + 24px);text-align:left;border:none;border-top:1px solid #e0b24e66;cursor:pointer;font-family:inherit}.cxk-a::after{content:'Show ▼';float:right;font-size:13px;opacity:.85}.cxtier.open .cxk-a::after{content:'Hide ▲'}/* each stage's buildings fold away under it (Shane, Dec 20) */.cxunlock{position:relative;margin:0 0 4px 22px;padding:30px 8px 8px 12px;border:2px dashed #e0b24e88;border-top:none;border-radius:0 0 12px 12px;background:#0e0a0699;display:grid;gap:7px}
+#cxBig{position:fixed;inset:0;z-index:60;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer}#cxBig canvas{width:min(82vw,360px);height:min(82vw,360px);border-radius:14px;background:radial-gradient(circle at 50% 60%,#4d6b3a,#2c3d22 70%);border:2px solid #e0b24e;box-shadow:0 10px 30px #000c}#cxBig b{font-family:var(--display);font-weight:400;font-size:26px;color:#ffd77a}#cxBig small{color:#d4c8aa;font-size:13px}.cx .pics canvas{cursor:zoom-in}/* tap a picture to see it big (Shane, Dec 20) */.cxtier:not(.open) .cxunlock{display:none}.cxkey{display:block;width:calc(100% + 24px);text-align:left;border:none;border-top:1px solid #e0b24e66;cursor:pointer;font-family:inherit}.cxk-a::after{content:'Show ▼';float:right;font-size:13px;opacity:.85}.cxtier.open .cxk-a::after{content:'Hide ▲'}/* each stage's buildings fold away under it (Shane, Dec 20) */.cxunlock{position:relative;margin:0 0 4px 22px;padding:30px 8px 8px 12px;border:2px dashed #e0b24e88;border-top:none;border-radius:0 0 12px 12px;background:#0e0a0699;display:grid;gap:7px}
 .cxunlock::before{content:'';position:absolute;left:-14px;top:-2px;width:12px;height:22px;border-left:3px solid #e0b24e;border-bottom:3px solid #e0b24e;border-radius:0 0 0 8px}
 .cxul-h{position:absolute;top:6px;left:12px;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#e0b24e;font-weight:700}
 .cxunlock .cx{padding:8px 10px;background:#1a140ef2}.cxunlock .cx h4{font-size:17px}.cxunlock .cx .pics canvas{width:84px;height:84px}.cx.cxhall .pics canvas{width:104px;height:104px}/* big enough to see (Shane, Dec 20) */.cxunlock .cx .note{font-size:14.5px}.cxunlock .cx dl{margin:4px 0}
@@ -3563,7 +3563,7 @@ function hPaintRoost(g,tc){
 }
 // Peacetime's home base before it is a Keep: the travellers' camp, the Longhouse, the Manor Hall (Shane, Dec 19)
 function paintHall(g,tc,lv){
- if(lv===0){grounded(g,4,40,88,52);ell(g,48,70,44,22,0,'rgba(140,110,70,.45)');/* trampled earth */
+ if(lv===0){grounded(g,4,40,88,52);ell(g,50,68,56,30,0,'rgba(140,110,70,.4)');/* trampled earth */
   /* the covered wagon */
   g.strokeStyle='#3a2614';g.lineWidth=2.4;g.beginPath();g.moveTo(8,60);g.lineTo(-2,70);g.stroke();
   rr(g,6,44,46,14,2,'#7a5232',OL,1);planks(g,6,44,46,14,'#7a5232',7);
@@ -3572,11 +3572,12 @@ function paintHall(g,tc,lv){
   g.fillStyle='rgba(0,0,0,.12)';g.beginPath();g.moveTo(36,46);g.bezierCurveTo(44,30,50,32,50,46);g.closePath();g.fill();
   for(const x of [14,44]){circ(g,x,60,8,'#5a3d22',OL,1.1);circ(g,x,60,5.5,'rgba(0,0,0,0)','#8a6a42',1.2);for(let k=0;k<6;k++){const a=k/6*TAU;g.strokeStyle='#8a6a42';g.lineWidth=1;g.beginPath();g.moveTo(x,60);g.lineTo(x+Math.cos(a)*6,60+Math.sin(a)*6);g.stroke()}circ(g,x,60,1.6,'#3a2614')}
   /* sacks, a crate and a barrel unloaded beside it */
-  rr(g,54,46,12,10,1,'#8a6238',OL,.8);g.strokeStyle='rgba(0,0,0,.3)';g.beginPath();g.moveTo(54,51);g.lineTo(66,51);g.stroke();
-  ell(g,72,52,5,6,0,'#c8b48a',OL,.8);ell(g,80,54,5,5.5,0,'#bfa77a',OL,.8);
-  rr(g,82,40,9,12,3,'#7a5232',OL,.8);g.fillStyle='#4a4a4a';g.fillRect(82,43,9,1.4);g.fillRect(82,48,9,1.4);
+  rr(g,70,30,12,10,1,'#8a6238',OL,.8);g.strokeStyle='rgba(0,0,0,.3)';g.beginPath();g.moveTo(70,35);g.lineTo(82,35);g.stroke();/* spread about the clearing, not stacked by the wagon (Shane, Dec 20) */
+  ell(g,84,46,5,6,0,'#c8b48a',OL,.8);ell(g,91,50,4.5,5,0,'#bfa77a',OL,.8);
+  rr(g,86,24,9,12,3,'#7a5232',OL,.8);g.fillStyle='#4a4a4a';g.fillRect(86,27,9,1.4);g.fillRect(86,32,9,1.4);
+  /* a stump to sit on and a little stack of firewood */ell(g,10,90,6,3,0,'#6a4a2a',OL,.7);ell(g,10,88,6,3,0,'#a88050',OL,.6);for(let i=0;i<3;i++)rr(g,-8+i*1.5,76-i*3.5,14,3.6,1.6,'#7a5232',OL,.5);
   /* bedrolls round the fire */
-  rr(g,30,80,16,6,3,'#8a3a2a',OL,.7);rr(g,66,82,16,6,3,'#3a5a8a',OL,.7);
+  rr(g,30,86,16,6,3,'#8a3a2a',OL,.7);rr(g,74,94,16,6,3,'#3a5a8a',OL,.7);rr(g,80,70,15,6,3,'#5a6a3a',OL,.7);
   /* the fire: a ring of stones and crossed logs */
   ell(g,58,74,13,6,0,'rgba(0,0,0,.35)');for(let i=0;i<9;i++){const a=i/9*TAU;ell(g,58+Math.cos(a)*11,72+Math.sin(a)*5.5,3,2.4,0,i%2?'#8a8478':'#a49e90',OL,.6)}
   g.strokeStyle='#4a2e18';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(51,75);g.lineTo(65,69);g.moveTo(51,69);g.lineTo(65,75);g.stroke();g.lineCap='butt';
@@ -5860,11 +5861,11 @@ function taskPop(){if(PEACE&&PEACE.foodFull){notice('The farms are full: select 
  el.innerHTML=`<div class="rp"><div class="sm" style="letter-spacing:.12em;text-transform:uppercase;opacity:.75">${workName()} · ${done} of ${RL.length} done</div><h3 style="margin:6px 0 8px">${r[1]}</h3><p>${REALM_HINT[r[0]]||''}</p><div class="diffs" style="margin-top:12px"><button class="btn primary" data-x="1"><b>Close</b><span></span></button><button class="btn" data-all="1"><b>All tasks</b><span>the whole list</span></button></div></div>`;
  el.hidden=false;sfx('sel');el.onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target===el)el.hidden=true;return}el.hidden=true;if(b.dataset.all)showRealm()}}
 /* the laborers' menu in peace: the basics, the buildings that please the people, and only what the King's Work needs next */
-const PEACE_BASIC=['taxhouse','road','farm','torch','flowers','well','school','mill','tower','tavern','market','granary','tilt','statue'];
+const PEACE_BASIC=['taxhouse','road','farm','torch','flowers','well','wall','school','mill','tower','tavern','market','granary','tilt','statue'];
 const TASK_B={taxhouse:'taxhouse',dungeon:'dungeon',tolls:'toll',hunt:'hunt',balloon:'sages',statue:'statue',tavern:'tavern',market:'market',light:'torch'};
 /* in a fresh reign, a building only shows once the home base has grown enough for it, so the menu starts short (Shane, Dec 20):
    Campfire: farms, roads, torches, wells, flowers. Hut: Tax House, Granary, Flour Mill, Watchtower. Longhouse: Tavern, Marketplace, Schoolhouse, Toll Gate. Keep: everything else */
-const HALL_REQ={road:0,farm:0,torch:0,well:0,flowers:0,taxhouse:0,granary:1,mill:1,tower:1,market:1,toll:1,tavern:2,school:2,hunt:2};
+const HALL_REQ={road:0,farm:0,torch:0,well:0,flowers:0,taxhouse:0,granary:1,mill:1,tower:1,market:1,toll:1,wall:1,tavern:2,school:2,hunt:2};
 const hallReq=t=>HALL_REQ[t]!=null?HALL_REQ[t]:3;
 function peaceShow(t){if(PEACE&&PEACE.fresh&&hallLv(0)<hallReq(t))return false;if(PEACE_BASIC.includes(t)||GREED.includes(t))return true;/* greed is a choice from the start (Shane, Nov 29) */if(t==='bridge')return !!tech[0].citadel;/* bridges only once the Citadel stands, in peace too (Shane, Nov 29) */if(ents.some(e=>!e.dead&&e.team===0&&e.type===t))return true;const RL=realmList(),open=realmOpen();return RL.some(r=>TASK_B[r[0]]===t&&realmStg(r[0])<=open&&!realmOk(r))}
 const SELL_N=100,SELL_G=40;
@@ -6727,12 +6728,19 @@ function paintHunt(g,tc,H){const W=256,Hh=256;
  g.strokeStyle='#5a3d22';g.lineWidth=2.2;g.strokeRect(4,4,W-8,Hh-8);for(let i=0;i<=31;i++){const t=i*8+4;for(const [x,y] of [[t,4],[t,Hh-4],[4,t],[W-4,t]]){rr(g,x-2,y-5,4,8,1,'#7a5432',OL,.5)}}
  rr(g,112,Hh-12,32,12,0,H?'#6a7a3a':'#7aa04a');for(const x of [108,148]){rr(g,x-3,Hh-22,6,20,1,'#7a5432',OL,.7);poly(g,[x-1,Hh-34,x+11*(x<128?1:-1),Hh-30,x-1,Hh-26],tc.c,OL,.6);g.fillStyle='#4a3420';g.fillRect(x-1,Hh-36,2,14)}
  return{flags:[]}}
-function paintToll(g,tc,H){
- grounded(g,6,22,40,38);
- bricks(g,6,20,26,38,H?'#7a6a50':'#a09a8a',5,8);g.strokeStyle=OL;g.lineWidth=1;g.strokeRect(6,20,26,38);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(22,20,10,38);
- {const r=mkRnd(71);shingleRoof(g,[2,22,19,4,36,22],H?'#5a3a24':'#8a3a2a',r,3.2,4.4);plankDoor(g,12,40,12,18,r,false);window_(g,13,26,10,8,r,true);beam(g,34,40,4,18,r);g.strokeStyle=OL;g.lineWidth=.6;g.strokeRect(34,40,4,18)}// the post the barrier hangs from
- rr(g,40,52,12,8,1,'#6a4a2a',OL,.6);g.fillStyle='#c9a24a';g.fillRect(40,54,12,2);circ(g,46,50,2,'#e0b24e',OL,.4);
- return{flags:[[19,2]]}}
+function paintToll(g,tc,H){/* a toll gate across the road: a roofed timber gate the carts drive through, the striped bar hung from its post, and the toll-keeper's booth beside it (Shane, Dec 20) */
+ const r=mkRnd(71);
+ /* the road through the gate */g.fillStyle='rgba(120,92,54,.55)';g.fillRect(-4,46,72,13);g.fillStyle='rgba(90,66,38,.35)';g.fillRect(-4,50,72,2);g.fillRect(-4,55,72,1.5);
+ /* the toll-keeper's booth */grounded(g,1,30,22,28);bricks(g,1,30,20,26,H?'#7a6a50':'#a09a8a',4,7);g.strokeStyle=OL;g.lineWidth=1;g.strokeRect(1,30,20,26);g.fillStyle='rgba(0,0,0,.16)';g.fillRect(14,30,7,26);
+ shingleRoof(g,[-2,32,11,18,24,32],H?'#5a3a24':'#8a3a2a',r,3,4);window_(g,6,37,10,8,r,false);rr(g,5,45,12,2.2,.6,'#6a4a2a',OL,.5);/* the counter */
+ /* the gate: two posts and a roofed crossbeam */
+ beam(g,26,10,5,48,r);beam(g,57,10,5,48,r);g.strokeStyle=OL;g.lineWidth=.8;g.strokeRect(26,10,5,48);g.strokeRect(57,10,5,48);
+ beam(g,23,12,42,6,r);g.strokeRect(23,12,42,6);
+ shingleRoof(g,[20,13,44,0,68,13],H?'#5a3a24':'#7a4a2a',r,3,4.4);
+ /* the sign: a gold coin */rr(g,38,19,12,9,1.2,'#5a3c20',OL,.6);circ(g,44,23.5,3,'#e0b24e',OL,.5);g.strokeStyle='#2a1a0a';g.lineWidth=.7;g.beginPath();g.moveTo(40,18);g.lineTo(40,19);g.moveTo(48,18);g.lineTo(48,19);g.stroke();
+ /* a lantern on the near post, and the coin chest */circ(g,28.5,30,2.2,'#f2c25a',OL,.5);rr(g,8,50,9,6,1,'#6a4a2a',OL,.6);g.fillStyle='#c9a24a';g.fillRect(8,52,9,1.4);
+ return{flags:[[44,-6]]}}
+
 function paintGilded(g,w,h){g.save();g.globalCompositeOperation='source-atop';const gr=g.createLinearGradient(0,-40,0,h*.55);gr.addColorStop(0,'rgba(255,210,90,.6)');gr.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=gr;g.fillRect(-52,-52,w+104,h*.55+52);g.restore();
  for(const x of [w*.18,w*.82]){g.fillStyle='#5a3d22';g.fillRect(x-1,-34,2,26);poly(g,[x+1,-34,x+15,-30,x+1,-24],'#e0b24e',OL,.7);circ(g,x,-36,2.2,'#ffe08a',OL,.4)}}
 /* animated: tax collectors, deer, the toll bar, the palace's gleam */
@@ -6785,7 +6793,7 @@ function drawGreedFx(g){if(!PEACE||!PEACE.reign)return;const t=performance.now()
   if(b.type==='hunt'){for(let k=0;k<3;k++){const ph=t*.18+k*2.1,x=b.tx*T+128+Math.cos(ph)*(70-k*12),y=b.ty*T+150+Math.sin(ph*1.3)*(48-k*8),fa=-Math.sin(ph)>0?1:-1,st=Math.sin(t*8+k)*1.6;
     g.save();g.translate(x,y);g.scale(fa,1);ell(g,0,6,8,2,0,'rgba(0,0,0,.25)');g.strokeStyle='#5a3a20';g.lineWidth=1.4;for(const lx of [-5,5]){g.beginPath();g.moveTo(lx,0);g.lineTo(lx+st,6);g.stroke()}
      ell(g,0,-2,8,4,0,'#a86a3a',OL,.6);poly(g,[6,-3,10,-11,13,-10,10,-3],'#a86a3a',OL,.5);circ(g,-7,-3,1.6,'#f0e0c0');if(k===0){g.strokeStyle='#e8dcc0';g.lineWidth=1;g.beginPath();g.moveTo(11,-11);g.lineTo(9,-17);g.moveTo(11,-11);g.lineTo(14,-16);g.stroke()}g.restore()}}
-  if(b.type==='toll'){const up=(t%6)<1.6?Math.min(1,(t%6)/.3,(1.6-(t%6))/.3):0,px=b.tx*T+36,py=b.ty*T+44;g.save();g.translate(px,py);g.rotate(-up*1.2);for(let i=0;i<6;i++){g.fillStyle=i%2?'#f0ece0':'#c0402a';g.fillRect(i*5,-1.6,5,3.2)}g.strokeStyle=OL;g.lineWidth=.5;g.strokeRect(0,-1.6,30,3.2);g.restore()}
+  if(b.type==='toll'){const up=(t%6)<1.6?Math.min(1,(t%6)/.3,(1.6-(t%6))/.3):0,px=b.tx*T+30,py=b.ty*T+42;g.save();g.translate(px,py);g.rotate(-up*1.2);for(let i=0;i<6;i++){g.fillStyle=i%2?'#f0ece0':'#c0402a';g.fillRect(i*4.6,-1.8,4.6,3.6)}g.strokeStyle=OL;g.lineWidth=.5;g.strokeRect(0,-1.8,27.6,3.6);g.restore()}
   if(b.type==='keep'&&b.gilded){for(let k=0;k<4;k++){const a=(t*.7+k*1.7)%3;if(a>1)continue;const x=b.tx*T+12+((k*37+Math.floor(t*.7+k*1.7)*23)%(b.w*T-24)),y=b.ty*T+6+((k*19)%30);g.save();g.globalAlpha=Math.sin(a*Math.PI);g.fillStyle='#fff4c0';g.beginPath();g.moveTo(x,y-5);g.lineTo(x+1.2,y-1.2);g.lineTo(x+5,y);g.lineTo(x+1.2,y+1.2);g.lineTo(x,y+5);g.lineTo(x-1.2,y+1.2);g.lineTo(x-5,y);g.lineTo(x-1.2,y-1.2);g.closePath();g.fill();g.restore()}}}}
 /* ---------- the Pursuit: royal decrees and the realm's events ---------- */
 const reignMod=(n,v,secs)=>{const G=PEACE.reign;if(!G){petMod(n,v,secs);return}G.mods=G.mods||[];G.mods.push({n,v,until:gameTime+secs})};
@@ -8012,11 +8020,13 @@ function codexHTML(){return peaceCodexHTML();
  return`<h3 class="sec">War Codex</h3><div class="ttl cxtabs">${tabs}</div><div class="cxlist">${body}</div>`}
 function cxPaintB(){const cs=ov.querySelectorAll('canvas[data-cxb],canvas[data-cxh]');if(!cs.length)return;const keepFac=FAC.slice(),keepTeam=[TEAM[0],TEAM[1]];setFactions('hg','hd');const DP=Math.min(3,window.devicePixelRatio||1);
  try{for(const c of cs){const t=c.dataset.cxb||'keep',hl=c.dataset.cxh!=null?+c.dataset.cxh:null,d=B[t];if(!d)continue;const S=c.clientWidth||56;c.width=S*DP;c.height=S*DP;const g=c.getContext('2d');
+  if(t==='wall'){/* the palisade is drawn live along its run: draw a short stretch of stakes here */const sc=c.width/120;g.save();g.translate(0,c.height*.18);g.scale(sc,sc);ell(g,60,82,52,8,0,'rgba(0,0,0,.25)');for(let i=0;i<9;i++){const x=12+i*12,h=54+(i*37%7);g.fillStyle=i%2?'#7a5530':'#8a6238';g.beginPath();g.moveTo(x-5,82);g.lineTo(x-5,82-h+8);g.lineTo(x,82-h);g.lineTo(x+5,82-h+8);g.lineTo(x+5,82);g.closePath();g.fill();g.strokeStyle='#2a1a0a';g.lineWidth=1.2;g.stroke();g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x+1.5,82-h+9,3.5,h-9)}g.fillStyle='#5a3c20';g.fillRect(6,46,108,5);g.fillRect(6,66,108,5);g.restore();continue}
   if(t==='flowers'){const w=(d.w||1)*T,sc=Math.min(c.width,c.height)/(w*1.5);g.save();g.translate(c.width/2-w/2*sc,c.height/2-w/2*sc);g.scale(sc,sc);try{drawFlowers(g,{type:'flowers',team:0,x:w/2,y:w/2,tx:0,ty:0,w:d.w||1,h:d.h||1,id:0,complete:true,hp:1,maxHp:1,queue:[]},1)}catch(e){}g.restore();continue}
   if(t==='torch'){/* the torch is drawn live on the map, not from a sprite: draw it the same way here (Shane, Dec 20) */const sc=c.height/(T*2.4);g.save();g.translate(c.width/2-(T/2)*sc,c.height*.86-(T-5)*sc);g.scale(sc,sc);try{drawTorch(g,{type:'torch',team:0,x:T/2,y:T/2,tx:0,ty:0,w:1,h:1,id:0,complete:true,hp:1,maxHp:1,queue:[]},1)}catch(e){}g.restore();continue}
   let sp;try{PV=0;sp=bSprite({type:t,team:0,w:d.w,h:d.h,tx:0,ty:0,x:0,y:0,id:0,complete:true,hp:d.hp,maxHp:d.hp,queue:[],cxHall:hl})}catch(e){continue}if(!sp)continue;
   const K=2,pad=6,top=t==='tower'?50:d.h>2?34:22,x0=(SP-pad)*K,y0=(SP-top)*K,w0=(d.w*T+pad*2)*K,h0=(d.h*T+top+pad)*K,k=Math.min(c.width/w0,c.height/h0);
-  g.drawImage(sp,x0,y0,w0,h0,(c.width-w0*k)/2,(c.height-h0*k)/2,w0*k,h0*k)}}
+  const dx=(c.width-w0*k)/2,dy=(c.height-h0*k)/2;g.drawImage(sp,x0,y0,w0,h0,dx,dy,w0*k,h0*k);
+  if(t==='toll'){/* the bar is drawn live in the game; lower it here */const X=sx=>dx+((SP+sx)*K-x0)*k,Y=sy=>dy+((SP+sy)*K-y0)*k,h=3.6*K*k;for(let i=0;i<6;i++){g.fillStyle=i%2?'#f0ece0':'#c0402a';g.fillRect(X(30+i*4.6),Y(42)-h/2,4.6*K*k,h)}g.strokeStyle='#1a120a';g.lineWidth=k;g.strokeRect(X(30),Y(42)-h/2,27.6*K*k,h)}}}
  finally{FAC=keepFac;TEAM[0]=keepTeam[0];TEAM[1]=keepTeam[1]}}
 function cxPaint(){try{cxPaintB()}catch(e){}const cs=ov.querySelectorAll('canvas[data-cxu]');if(!cs.length)return;
  const keepFac=FAC.slice(),keepTeam=[TEAM[0],TEAM[1]];setFactions('hg','hd');const DP=Math.min(3,window.devicePixelRatio||1);
@@ -8029,7 +8039,8 @@ function cxPaint(){try{cxPaintB()}catch(e){}const cs=ov.querySelectorAll('canvas
   try{drawUnit(g,u)}catch(e){}CAPT_FORCE=null;g.restore()}}
  finally{FAC=keepFac;TEAM[0]=keepTeam[0];TEAM[1]=keepTeam[1]}}
 const CX_OPEN=new Set();
-function codexWire(again){ov.querySelectorAll('.cxtier .cxkey').forEach(b=>b.onclick=()=>{const t=b.closest('.cxtier'),i=+t.dataset.tier;t.classList.toggle('open');if(t.classList.contains('open'))CX_OPEN.add(i);else CX_OPEN.delete(i);sfx('sel');requestAnimationFrame(cxPaint)});ov.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{cxTab=b.dataset.cx;sfx('sel');again();ov.scrollTop=0});requestAnimationFrame(cxPaint)}
+function cxBig(src){let el=ov.querySelector('#cxBig');if(el)el.remove();el=document.createElement('div');el.id='cxBig';const nm=(src.closest('.cx')&&src.closest('.cx').querySelector('h4 .nh'))?src.closest('.cx').querySelector('h4 .nh').textContent:'';const cv=document.createElement('canvas');for(const k of ['cxb','cxh','cxu'])if(src.dataset[k]!=null)cv.dataset[k]=src.dataset[k];el.appendChild(cv);if(nm){const b=document.createElement('b');b.textContent=nm;el.appendChild(b)}const sm=document.createElement('small');sm.textContent='Tap to close';el.appendChild(sm);el.onclick=()=>el.remove();ov.appendChild(el);sfx('sel');requestAnimationFrame(cxPaint)}
+function codexWire(again){ov.querySelectorAll('.cx .pics canvas').forEach(c=>c.onclick=e=>{e.stopPropagation();cxBig(c)});ov.querySelectorAll('.cxtier .cxkey').forEach(b=>b.onclick=()=>{const t=b.closest('.cxtier'),i=+t.dataset.tier;t.classList.toggle('open');if(t.classList.contains('open'))CX_OPEN.add(i);else CX_OPEN.delete(i);sfx('sel');requestAnimationFrame(cxPaint)});ov.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{cxTab=b.dataset.cx;sfx('sel');again();ov.scrollTop=0});requestAnimationFrame(cxPaint)}
 function startScreen(step){{const c=document.getElementById('twChip');if(c)c.hidden=true}endWin=false;
  if(updReady&&!running){applyUpdate();return}
  step=step||'home';
@@ -8053,7 +8064,7 @@ function startScreen(step){{const c=document.getElementById('twChip');if(c)c.hid
  
 // "What's new": tap the version number on the home screen. Newest first; short, player-facing.
 const NEWS=[/* Ashvale: Peacetime's own history (Shane, Dec 20): every update, dated, short and player-facing, so it can be posted */
-['0.4','Thieves in the Night',['Criminals: from the Longhouse, a hooded, masked figure creeps through the dark toward the Marketplace, the Tavern or the Tax House. Guards in his way stop him, sometimes caught in the act.','If he gets away with it he runs for the edge of the realm. Thy companion says which way he went: send guards after him before he’s over the border.','With no Dungeon, a caught thief is let go with a warning, and he’ll be back. Build a Dungeon to lock the regulars away for good.','Each raise of thy home now needs one of the crown’s hard works first: a Tax House for the Hut, a Toll Gate for the Longhouse, the Royal Hunting Grounds for the Keep. They fill the treasury and anger the people, so win them back before thou climb again.','The Codex shows bigger pictures, and each stage’s buildings fold away under it.','The Watchtower is a plain timber lookout now, with a lantern under its roof: this is a town, not a war.']],
+['0.4','Thieves in the Night',['Criminals: from the Longhouse, a hooded, masked figure creeps through the dark toward the Marketplace, the Tavern or the Tax House. Guards in his way stop him, sometimes caught in the act.','If he gets away with it he runs for the edge of the realm. Thy companion says which way he went: send guards after him before he’s over the border.','With no Dungeon, a caught thief is let go with a warning, and he’ll be back. Build a Dungeon to lock the regulars away for good.','Each raise of thy home now needs one of the crown’s hard works first: a Tax House for the Hut, a Toll Gate for the Longhouse, the Royal Hunting Grounds for the Keep. They fill the treasury and anger the people, so win them back before thou climb again.','The Codex shows bigger pictures, and each stage’s buildings fold away under it.','The Watchtower is a plain timber lookout now, with a lantern under its roof: this is a town, not a war.','The Toll Gate is a real gate across the road, with a striped bar and the toll-keeper’s booth.','Palisade walls are back, from the Hut: wolves, bears and night creatures can’t get through.','The Campfire is spread out across its clearing.','Tap any picture in the Codex to see it big.']],
 ['0.3','People Come to Thee',['Nobody is trained any more. Families come up the road on their own, and the happier thy people, the sooner more will come.','Every family needs feeding: when the farms are full, nobody comes, and thy companion keeps reminding thee until thou build another.','Tap Hire at thy home and the next newcomer works for the crown as a laborer. Set his wages, Pittance, Fair or Generous; pay too little for the people’s mood and the men quit, one at a time.','No gold mines in this land: thy gold is the purse thou carried, the coin each family pays for its plot, and the field tax.','The Tax House opens at the Campfire, and the Marketplace at the Hut, where traders’ grain feeds a few more mouths.']],
 ['0.2','From Campfire to Keep',['Thy home grows in four stages: Campfire, Hut, Longhouse and Keep. Each one opens new buildings, so the build menu starts short.','Thy companion grows with it: a tattered Trusted Friend at the Campfire, thy Right Hand at the Longhouse, and the armoured Captain once the Keep stands.','The favour bar is explained as thou play.','A new icon, a rewritten How to play, and a Codex laid out as the build tree.','On the main menu the candle flickers and the quill writes.']],
 ['0.1','A New Land',['Ashvale: Peacetime begins: a new name, a new crest of quill, scroll and candle, and the tagline Usher in the Golden Age. Write thy name in history.','Thou and four travellers arrive with a wagon and light the first fire. Choose the land, and how demanding the people will be.','A golden-age main menu on stone.','Every building, the land and the trees redrawn with richer texture and variety, each building on its own patch of worn earth.']]];
