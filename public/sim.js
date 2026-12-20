@@ -432,7 +432,7 @@ function thornTick(dt){if(!THORNS)return;
 function fellTree(i){terrain[i]=0;if(deco)deco[i]=0;treeWood[i]=0;HK.tile(i%MW,(i/MW)|0,i);if(LP().regrow&&!CLASSIC)REGROW.push([i,gameTime+150+rng()*120])}
 /* ---------- entities ---------- */
 function addEnt(e){e.id=nextId++;ents.push(e);byId.set(e.id,e);return e}
-function setOcc(e,v){for(let y=e.ty;y<e.ty+e.h;y++)for(let x=e.tx;x<e.tx+e.w;x++)occ[idx(x,y)]=v}
+function setOcc(e,v){const gate=v&&e.type==='toll'&&HK.fresh&&HK.fresh();for(let y=e.ty;y<e.ty+e.h;y++)for(let x=e.tx;x<e.tx+e.w;x++){if(gate&&x===e.tx+1)continue;occ[idx(x,y)]=v}}/* Peacetime: the Toll Gate's opening stays open, so people walk through it (Shane, Dec 20) */
 function mkUnit(type,team,x,y){const d=U[type],H=Math.round(d.hp*hpMul(type,team));return addEnt({cat:'u',type,team,x,y,hp:H,maxHp:H,order:{k:'idle'},path:null,pi:0,cd:0,carry:null,hidden:false,fa:team?Math.PI*.75:-Math.PI*.25,scan:Math.random()*.3,anim:0,lunge:0,hurt:0,mv:false})}
 function mkBuilding(type,team,tx,ty,done){const d=B[type],st=type==='wall'&&tech[team].citadel,HP=st?600:d.hp;const b=addEnt({cat:'b',type,team,tx,ty,stone:st||undefined,w:d.w,h:d.h,x:(tx+d.w/2)*T,y:(ty+d.h/2)*T,hp:done?HP:Math.round(HP*.1),maxHp:HP,btime:st?7:d.time,complete:done,prog:done?1:0,queue:[],qt:0,rally:null,builder:0,cd:0,hurt:0,seen:team===0});setOcc(b,b.id);if(type==='flowers')FLW.add(b.id);return b}
 /* richer hills: mines hold 60% more gold in battles (30% more in the campaign, whose missions are shorter), so there's gold enough to climb to the top of the build tree (Shane, Nov 29) */
