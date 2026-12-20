@@ -168,7 +168,7 @@ const fogK=()=>typeof RAIN!=='undefined'&&RAIN.on&&RAIN.fog?[1,.8,.6,.45][RAIN.f
 function sightOf(e){if(e.cat==='u')return U[e.type].sight*(1-.4*nightK())*fogK();return (B[e.type].sight+e.w/2)*(fogK()<1?.5+fogK()*.5:1)}// BOON: Medal of Honor replay, player builds and trains twice as fast
 function newTech(){return{citadel:false,castle:false,weap:0,arm:0,masonry:false}}
 /* Peacetime's fresh start: the home base grows with the ruler, campfire (0), Longhouse (1), Manor Hall (2), Keep (3). A save without it is a Keep already (Shane, Dec 19) */
-const HALL_NM=['Camp','Hut','Longhouse','Keep'],HALL_UP=['longhouse','manor','keephall'],HALL_HP=[400,600,900,1400];/* Camp, Hut, Longhouse, Keep (Shane, Dec 20); the research ids stay as they were so saves keep working */
+const HALL_NM=['Campfire','Hut','Longhouse','Keep'],HALL_UP=['longhouse','manor','keephall'],HALL_HP=[400,600,900,1400];/* Camp, Hut, Longhouse, Keep (Shane, Dec 20); the research ids stay as they were so saves keep working */
 function hallLv(team){const t=tech[team],v=t&&t.hall;return v==null?3:v}
 let tech=[newTech(),newTech(),newTech(),newTech(),newTech()],heroCD=[0,0,0,0,0],AIS={};let dang=new Uint8Array(N);
 function setMapSize(w){MW=MH=w;N=w*w;dang=new Uint8Array(N);G=new Float32Array(N);CF=new Int32Array(N);ST=new Int32Array(N);CL=new Int32Array(N);HI=new Int32Array(N*8);HF=new Float32Array(N*8);stamp=0;ACAP=Math.max(ACAP_MIN,Math.round(N*.6));HK.mapSize()}
