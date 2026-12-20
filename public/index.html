@@ -7828,7 +7828,7 @@ function codexHTML(){
  let body='';
  if(cxTab==='troops'){
   body=['worker','spear','archer','knight','cleric','catapult','ram','wagon','dragon','giant','wyrm'].map(t=>{const d=U[t],dps=d.healer?'heals':(d.dmg/d.cd).toFixed(1);
-   return`<article class="cx"><header class="cxu"><h4>${HN[t]&&HN[t][0]!==d.name?`<span class="nh">${d.name}</span> <span class="sl">/</span> <span class="nz">${HN[t][0]}</span>`:t==='wyrm'?d.name:`<span class="nh">${d.name}</span>`}</h4><span class="pics">${t==="wyrm"?'<canvas data-cxu="wyrm|2"></canvas>':`<canvas data-cxu="${t}|0"></canvas><canvas data-cxu="${t}|1"></canvas>`}</span></header><p class="tags">${(CX_ROLE[t]||[]).map(r=>`<i>${r}</i>`).join('')}</p>
+   return`<article class="cx"><header class="cxu"><h4>${t==='wyrm'?d.name:`<span class="nh">${d.name}</span>`}</h4><span class="pics">${t==="wyrm"?'<canvas data-cxu="wyrm|2"></canvas>':`<canvas data-cxu="${t}|0"></canvas>`}</span></header><p class="tags">${(CX_ROLE[t]||[]).map(r=>`<i>${r}</i>`).join('')}</p>
    <dl>${cxStat('HP',d.hp)}${cxStat('Damage',d.dmg)}${cxStat('Armor',d.armor)}${cxStat('Range',cxTiles(d.range))}${cxStat('Hit every',d.cd+'s')}${cxStat('Dmg/sec',dps)}${cxStat('Speed',t==='wyrm'?'slow':cxSpeed(d.speed))}${cxStat('Cost',t==='wyrm'?'—':cxCost(d.cost))}</dl>${t!=='wyrm'?`<p class="where">Trained at the <b>${cxWhere(t)}</b></p>`:''}
    <p class="note">${CX_NOTE[t]||''}</p></article>`}).join('')+
   `<p class="cxfoot">Each hit loses the target's armor from its damage (always at least 1), with a little random swing. Weapons upgrades add +1 damage each (4 levels). Armor 1 to 3 add +1 armor each; Armor 4 adds 15% health.</p>`;
@@ -7836,7 +7836,7 @@ function codexHTML(){
   body=['weap1','weap2','weap3','weap4','arm1','arm2','arm3','arm4','citadel','castle','bastion'].map(k=>{const r=RS[k];return`<article class="cx"><header><h4>${r.name}</h4><span class="hn">at the ${CX_UPAT[k]}</span></header>
    <dl>${cxStat('Cost',cxCost(r.cost))}${cxStat('Time',r.time+'s')}</dl><p class="note">${CX_UP[k]}</p></article>`}).join('');
  }else{
-  body=['keep','farm','barracks','stable','forge','chapel','workshop','tower','roost','wall'].map(k=>{const b=B[k];return`<article class="cx"><header><h4>${b.name}</h4><span class="hn">Horde: ${HB[k]||b.name}</span></header>
+  body=['keep','farm','barracks','stable','forge','chapel','workshop','tower','roost','wall'].map(k=>{const b=B[k];return`<article class="cx"><header><h4>${b.name}</h4></header>
    <dl>${cxStat('HP',b.hp)}${cxStat('Armor',b.armor)}${cxStat('Cost',cxCost(b.cost))}${cxStat('Build time',b.time+'s')}${b.dmg?cxStat('Damage',(b.archers?b.archers+' × ':'')+b.dmg)+cxStat('Range',cxTiles(b.range)):''}${b.supply?cxStat('Food',`+${b.supply}`):''}${b.trains?cxStat('Trains',b.trains.map(u=>U[u].pl).join(', ')):''}</dl><p class="note">${b.desc}</p></article>`}).join('');
  }
  return`<h3 class="sec">War Codex</h3><div class="ttl cxtabs">${tabs}</div><div class="cxlist">${body}</div>`}
