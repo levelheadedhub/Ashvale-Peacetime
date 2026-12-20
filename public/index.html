@@ -656,6 +656,19 @@ body.pbars #tipCard.lean,#tipCard.lean{background:none!important;margin-top:0!im
 @media (prefers-reduced-motion:reduce){.crest .cnd-flame,.crest .cnd-core,.crest .cnd-glow,.crest .cnd-spill{animation:none}}
 /* the lead line on the setup screen stands out from the stone */
 .tag.lead{color:#fff4d8;font-size:18.5px;font-weight:600;line-height:1.4;text-shadow:0 1px 0 #000,0 0 8px #000c,0 0 16px #0009;background:radial-gradient(ellipse at 50% 50%,#1a120acc 0%,#1a120a88 55%,#1a120a00 100%);padding:8px 14px;border-radius:12px}
+/* the build tree reads as keys and what they open (Shane, Dec 20) */
+.cxintro{text-align:center;margin:0 0 4px;font-size:16px;color:#fff4d8;text-shadow:0 1px 0 #000,0 0 8px #000c}
+.cxtier{position:relative;display:grid;gap:0}
+.cx.cxhall{border:2px solid #e0b24e;background:linear-gradient(#3a2c14f2,#241a0cf2);box-shadow:0 0 0 1px #6a4e1a,0 0 18px #e0b24e44,0 4px 10px #000a;position:relative;z-index:1}
+.cx.cxhall h4{display:flex;align-items:center;gap:10px;font-size:24px}
+.cxnum{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b8,#e0b24e 55%,#9a6e1a);color:#3a2408;font-size:18px;font-family:var(--display);box-shadow:0 1px 3px #000a}
+.cxkey{margin:8px -12px -10px;padding:7px 12px;background:linear-gradient(90deg,#e0b24e33,#e0b24e11);border-top:1px solid #e0b24e66;border-radius:0 0 8px 8px;color:#ffd77a;font-weight:700;font-size:15px}
+.cxunlock{position:relative;margin:0 0 4px 22px;padding:30px 8px 8px 12px;border:2px dashed #e0b24e88;border-top:none;border-radius:0 0 12px 12px;background:#0e0a0699;display:grid;gap:7px}
+.cxunlock::before{content:'';position:absolute;left:-14px;top:-2px;width:12px;height:22px;border-left:3px solid #e0b24e;border-bottom:3px solid #e0b24e;border-radius:0 0 0 8px}
+.cxul-h{position:absolute;top:6px;left:12px;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#e0b24e;font-weight:700}
+.cxunlock .cx{padding:8px 10px;background:#1a140ef2}.cxunlock .cx h4{font-size:17px}.cxunlock .cx .pics canvas{width:44px;height:44px}.cxunlock .cx .note{font-size:14.5px}.cxunlock .cx dl{margin:4px 0}
+.cxstep{display:grid;justify-items:center;gap:2px;margin:10px 0 8px;padding:8px 10px;border-radius:10px;background:#1a120acc;border:1px solid #e0b24e66;color:#ffd77a;font-family:var(--display);font-size:17px;text-align:center}
+.cxstep::before{content:'⬇';font-size:18px;line-height:1;color:#e0b24e}.cxstep b{font-family:inherit;font-size:14px;font-weight:600;color:#fff4d8}
 </style>
 
 </head>
@@ -7849,11 +7862,13 @@ const PCX_DESC={farm:'Grows food. Each farm feeds five more of thy people.',towe
 function peaceCodexHTML(){
  if(!['buildings','people'].includes(cxTab))cxTab='buildings';
  const tabs=[['buildings','Buildings'],['people','People']].map(([k,l])=>`<button data-cx="${k}" class="${cxTab===k?'on':''}">${l}</button>`).join('');let body='';
- if(cxTab==='buildings'){/* the build tree: each stage of thy home, then what it opens */
-  body=PCX_STAGE.map(([nm,tx],i)=>{const up=i?RS[HALL_UP[i-1]]:null,ts=i<3?Object.keys(HALL_REQ).filter(t=>HALL_REQ[t]===i&&B[t]):['statue','tilt','garden','chapel','sages','dungeon','hunt'].filter(t=>B[t]);
-   return(i?`<p class="cxstep">▼ raise to the ${nm}</p>`:'')+`<article class="cx cxhall"><header class="cxu"><h4><span class="nh">${i+1}. ${nm}</span></h4><span class="pics"><canvas data-cxh="${i}"></canvas></span></header>
-   <dl>${up?cxStat('Raise for',cxCost(up.cost)):cxStat('Stage','where thou begin')}${up?cxStat('Time',up.time+'s'):''}${cxStat('Health',HALL_HP[i])}</dl><p class="note">${tx}</p><p class="where">Trains: <b>${PCX_TRAIN[i]}</b></p></article>
-   <div class="cxbranch">${ts.map(pcxB).join('')}</div>`}).join('')}
+ if(cxTab==='buildings'){/* the build tree (Shane, Dec 20): each stage of thy home is the key that unlocks the buildings beneath it */
+  body=`<p class="cxintro">Thy home is the key. Each time thou raise it, a new set of buildings unlocks.</p>`+PCX_STAGE.map(([nm,tx],i)=>{const up=i?RS[HALL_UP[i-1]]:null,ts=i<3?Object.keys(HALL_REQ).filter(t=>HALL_REQ[t]===i&&B[t]):['statue','tilt','garden','chapel','sages','dungeon','hunt'].filter(t=>B[t]);
+   return(i?`<div class="cxstep"><span>Raise the ${PCX_STAGE[i-1][0]} into a ${nm}</span><b>${cxCost(up.cost).replace(/<br>/g,' · ')}</b></div>`:'')+
+   `<section class="cxtier"><article class="cx cxhall"><header class="cxu"><h4><span class="cxnum">${i+1}</span><span class="nh">${nm}</span></h4><span class="pics"><canvas data-cxh="${i}"></canvas></span></header>
+   <p class="note">${tx}</p><dl>${cxStat('Health',HALL_HP[i])}${up?cxStat('Raise time',up.time+'s'):''}</dl><p class="where">Trains: <b>${PCX_TRAIN[i]}</b></p>
+   <p class="cxkey">🔑 Unlocks ${ts.length} building${ts.length>1?'s':''} ▼</p></article>
+   <div class="cxunlock"><div class="cxul-h">🔓 Unlocked by the ${nm}</div>${ts.map(pcxB).join('')}</div></section>`}).join('')}
  else{const W=U.worker,Gd=U.guard;body=`<article class="cx"><header class="cxu"><h4><span class="nh">Laborers</span></h4><span class="pics"><canvas data-cxu="worker|0"></canvas></span></header><dl>${cxStat('Cost',cxCost(W.cost))}${cxStat('Trained at','Hut and up')}${cxStat('Health',W.hp)}</dl><p class="note">Cut timber, quarry stone, mine gold and carry it home; build and mend. The four who came with thee are the first.</p></article>
   <article class="cx"><header class="cxu"><h4><span class="nh">Settlers</span></h4></header><p class="note">Families who make their home in thy realm. They build cabins, farm the land and pay the field tax once thou have a Tax House.</p></article>
   <article class="cx"><header class="cxu"><h4><span class="nh">Guards</span></h4><span class="pics"><canvas data-cxu="guard|0"></canvas></span></header><dl>${cxStat('Cost',cxCost(Gd.cost))}${cxStat('Trained at','Longhouse and up')}${cxStat('Health',Gd.hp)}</dl><p class="note">Patrol thy town, see off beasts and answer trouble. They draw wages, and the people resent too many; sending one home lifts favour.</p></article>
