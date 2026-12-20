@@ -699,15 +699,15 @@ const LANDS={
  low:{name:'Highguard Lowlands',boost:null,cons:[],storm:'Rain, thunderstorms and the odd tornado'},
  reach:{name:'The Ashen Reach',goldMul:1.3,farm:3,ash:true,lava:true,noTorn:true,
   boost:'Rich ore: every load of gold is worth 30% more',
-  cons:['Poor soil: each farm feeds only 3 troops','Unstable ground: lava splits the earth'],
+  cons:['Poor soil: each farm feeds only 3 people','Unstable ground: lava splits the earth'],
   storm:'Ash storms: drifting embers set buildings alight'},
  peaks:{name:'The Frozen Peaks',stoneMul:1.3,snow:true,noTorn:true,
   boost:'Rich quarries: every load of stone is worth 30% more',
-  cons:['Deep snow: marching troops move slower','Wild young dragons guard the old nests'],
-  storm:'Snowstorms: troops slow even more while they blow',nests:true},
+  cons:['Deep snow: everyone walks slower until paths are worn','Wild young dragons nest in the heights'],
+  storm:'Snowstorms: everyone slows even more while they blow',nests:true},
  thorn:{name:'Thornwood',woodMul:1.3,regrow:true,thorn:true,fog:true,noTorn:true,
-  boost:'Living forest: every load of timber is worth 30% more, and cut trees grow back',
-  cons:['Creeping thorns: thickets spread over the paths and toward your walls','Thorns bleed: troops marching through thickets lose health'],
+  boost:'Living forest: every load of timber is worth 30% more, and felled trees grow back',
+  cons:['Creeping thorns: thickets spread over paths and toward thy homes','Thorns bleed: anyone walking through a thicket gets hurt'],
   storm:'Fog: everyone sees less while it lies over the wood'}
 };
 const LP=()=>LANDS[LAND]||LANDS.low;
