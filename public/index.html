@@ -7931,9 +7931,9 @@ function peaceCodexHTML(){
    <p class="cxkey">🔑 Unlocks ${ts.length} building${ts.length>1?'s':''} ▼</p></article>
    <div class="cxunlock"><div class="cxul-h">🔓 Unlocked by the ${nm}</div>${ts.map(pcxB).join('')}</div></section>`}).join('')}
  else{const W=U.worker,Gd=U.guard;body=`<article class="cx"><header class="cxu"><h4><span class="nh">Laborers</span></h4><span class="pics"><canvas data-cxu="worker|0"></canvas></span></header><dl>${cxStat('Wage',WAGE_G[0]+'–'+WAGE_G[2]+' gold a min')}${cxStat('Hired at','Thy home')}${cxStat('Health',W.hp)}</dl><p class="note">Cut timber, quarry stone and carry it home; build and mend. Never trained: tap <b>Hire</b> at thy home and the next newcomer works for the crown. He pays no tax and draws a wage, Pittance, Fair or Generous; pay too little for the people’s mood and the men start to quit. The four who came with thee are the first.</p></article>
-  <article class="cx"><header class="cxu"><h4><span class="nh">Settlers</span></h4></header><p class="note">Families who come up the road on their own, sooner the happier thy people are. Each needs feeding, so they only come while the farms have room. Each pays ${PLOT_FEE} gold for its plot, then builds a cabin, farms the land and pays the field tax once thou have a Tax House.</p></article>
+  <article class="cx"><header class="cxu"><h4><span class="nh">Settlers</span></h4><span class="pics"><canvas data-cxu="worker|0|set"></canvas></span></header><p class="note">Families who come up the road on their own, sooner the happier thy people are. Each needs feeding, so they only come while the farms have room. Each pays ${PLOT_FEE} gold for its plot, then builds a cabin, farms the land and pays the field tax once thou have a Tax House.</p></article>
   <article class="cx"><header class="cxu"><h4><span class="nh">Guards</span></h4><span class="pics"><canvas data-cxu="guard|0"></canvas></span></header><dl>${cxStat('Cost',cxCost(Gd.cost))}${cxStat('Trained at','Longhouse and up')}${cxStat('Health',Gd.hp)}</dl><p class="note">Patrol thy town, see off beasts and answer trouble. They draw wages, and the people resent too many; sending one home lifts favour.</p></article>
-  <article class="cx"><header><h4>Thy companion</h4></header><p class="note">Thy <b>Trusted Friend</b> at the Campfire and Hut, thy <b>Right Hand</b> at the Longhouse, and thy armoured <b>Captain</b> once the Keep stands. Keeps idle laborers at work, runs thy guards, and takes one job at a time.</p></article>`}
+  <article class="cx"><header class="cxu"><h4>Thy companion</h4><span class="pics"><canvas data-cxu="guard|0|cap0"></canvas><canvas data-cxu="guard|0|cap3"></canvas></span></header><p class="note">Thy <b>Trusted Friend</b> at the Campfire and Hut, thy <b>Right Hand</b> at the Longhouse, and thy armoured <b>Captain</b> once the Keep stands. Keeps idle laborers at work, runs thy guards, and takes one job at a time.</p></article>`}
  return`<h3 class="sec">Codex</h3><div class="ttl cxtabs">${tabs}</div><div class="cxlist">${body}</div>`}
 function codexHTML(){return peaceCodexHTML();
  const tabs=[['troops','Troops'],['upgrades','Upgrades'],['buildings','Buildings']].map(([k,l])=>`<button data-cx="${k}" class="${cxTab===k?'on':''}">${l}</button>`).join('');
@@ -7960,12 +7960,13 @@ function cxPaintB(){const cs=ov.querySelectorAll('canvas[data-cxb],canvas[data-c
  finally{FAC=keepFac;TEAM[0]=keepTeam[0];TEAM[1]=keepTeam[1]}}
 function cxPaint(){try{cxPaintB()}catch(e){}const cs=ov.querySelectorAll('canvas[data-cxu]');if(!cs.length)return;
  const keepFac=FAC.slice(),keepTeam=[TEAM[0],TEAM[1]];setFactions('hg','hd');const DP=Math.min(3,window.devicePixelRatio||1);
- try{for(const c of cs){const [t,tm]=c.dataset.cxu.split('|'),team=+tm,d=U[t],S=c.clientWidth||56;c.width=S*DP;c.height=S*DP;const g=c.getContext('2d');g.setTransform(DP,0,0,DP,0,0);g.lineJoin='round';
+ try{for(const c of cs){const [t,tm,fl]=c.dataset.cxu.split('|'),team=+tm,d=U[t],S=c.clientWidth||56;c.width=S*DP;c.height=S*DP;const g=c.getContext('2d');g.setTransform(DP,0,0,DP,0,0);g.lineJoin='round';
   const big=d.fly||t==='wyrm',k=t==='giant'?(S*.36)/(d.r*vsOf(t)*.78):Math.min(2.4,(S*.36)/(d.r*vsOf(t)*(big?2.1:t==='wagon'?1.85:t==='ram'||t==='catapult'?1.55:1.25)));/* siege seen at an angle fits whole; the giants fill their frame (Shane, Nov 27) */
   const fg=FIG_TYPES[t];if(fg){const kk=S*.86/(d.r*(t==='knight'||t==='champion'?3.3:t==='giant'?2.12:2.95));g.save();g.translate(S/2,S*.93-d.r*.55*kk);g.scale(kk,kk)}
   else{g.save();g.translate(S/2+(t==='wagon'?S*.08:0),S/2+(big?2:t==='giant'?S*.12:t==='wagon'||t==='ram'||t==='catapult'?S*.1:4));g.scale(k,k);if(d.fly&&t!=='wyrm'){g.scale(.9,.9);g.translate(d.r*.3,58+d.r*.4)}}// a flying dragon is drawn 58px up in the air: bring her down into the frame
   const u={type:t,team,x:0,y:0,fa:t==='wagon'||t==='ram'||t==='catapult'?Math.PI*.82:Math.PI/2,anim:0,mv:false,hurt:0,lunge:0,cd:d.cd,hp:d.hp,maxHp:d.hp,order:{k:'idle'},fly:d.fly?1:0,id:-1};
-  try{drawUnit(g,u)}catch(e){}g.restore()}}
+  if(fl==='set'){u.settler={t:0};u.id=0}if(fl&&fl.startsWith('cap')){u.capt=1;CAPT_FORCE=+fl.slice(3)}/* a settler in his straw hat; thy companion as he arrives, and as the Captain he becomes (Shane, Dec 20) */
+  try{drawUnit(g,u)}catch(e){}CAPT_FORCE=null;g.restore()}}
  finally{FAC=keepFac;TEAM[0]=keepTeam[0];TEAM[1]=keepTeam[1]}}
 function codexWire(again){ov.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{cxTab=b.dataset.cx;sfx('sel');again();ov.scrollTop=0});requestAnimationFrame(cxPaint)}
 function startScreen(step){{const c=document.getElementById('twChip');if(c)c.hidden=true}endWin=false;
@@ -9163,7 +9164,7 @@ HK.notice=t=>{if(t===0)sfx('notice')};
 /* thy Captain grows with the home base (Shane, Dec 20): at the camp he is thy most trusted friend, poor and ragged from the road;
    at the Hut a working man in a leather jerkin; at the Longhouse thy right hand in a padded coat with a sword; only at the Keep the armoured Captain */
 const CAPT_NM=['Trusted Friend','Trusted Friend','Right Hand','Captain'],CAPT_SH=['Friend','Friend','Right Hand','Captain'];
-function captStage(){return PEACE&&PEACE.fresh?Math.min(3,hallLv(0)):3}
+let CAPT_FORCE=null;function captStage(){if(CAPT_FORCE!=null)return CAPT_FORCE;return PEACE&&PEACE.fresh?Math.min(3,hallLv(0)):3}
 const captName=()=>CAPT_NM[captStage()],captShort=()=>CAPT_SH[captStage()];
 function capTx(x){if(typeof x!=='string'||captStage()>=3)return x;return x.replace(/\b([Cc])aptain/g,(m,c)=>c==='C'?captName():captName().toLowerCase())}
 function notice(m){toast(m);sfx('notice')}// a message with the chime
