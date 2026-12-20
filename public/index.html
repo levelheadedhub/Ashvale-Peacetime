@@ -3624,6 +3624,22 @@ function finishSprite(c,w,h,S){const g=c.getContext('2d');g.save();g.setTransfor
  /* material grain */
  g.globalAlpha=.55;g.fillStyle=g.createPattern(grainTex(),'repeat');g.fillRect(0,0,c.width,c.height);g.globalAlpha=1;
  g.restore()}
+/* worn earth round a building's foundation (Shane, Dec 19): an uneven halo of trodden soil, darkest against the walls,
+   breaking into patches and pebbles at its edge, with grass creeping back in; shaped differently for each building and look */
+const NOHALO={road:1,bridge:1,wall:1,torch:1,flowers:1,plot:1,paddock:1,ruin:1,farm:1};
+function dirtHalo(g,w,h,seed){const r=mkRnd(seed),cx=w/2,cy=h*.62,rx=w/2+5,ry=h*.5+5,soil=['128,98,60','112,84,50','140,110,70'];
+ /* the trodden ground under and right round the walls */
+ let q=g.createRadialGradient(cx,cy,Math.min(w,h)*.2,cx,cy,Math.max(rx,ry));q.addColorStop(0,'rgba(122,94,58,.55)');q.addColorStop(.72,'rgba(122,94,58,.36)');q.addColorStop(1,'rgba(122,94,58,0)');
+ g.save();g.translate(cx,cy);g.scale(rx/Math.max(rx,ry),ry/Math.max(rx,ry));g.translate(-cx,-cy);g.fillStyle=q;g.fillRect(cx-Math.max(rx,ry),cy-Math.max(rx,ry),Math.max(rx,ry)*2,Math.max(rx,ry)*2);g.restore();
+ /* a ragged edge: soft blobs of soil round the rim, heavier at the front where feet come and go */
+ const n=Math.round((w+h)/3.2);for(let k=0;k<n;k++){const a=r()*TAU,front=Math.max(0,Math.sin(a)),d=.82+r()*.28,px=cx+Math.cos(a)*rx*d,py=cy+Math.sin(a)*ry*d,R=3+r()*5+front*4;
+  const b=g.createRadialGradient(px,py,0,px,py,R);b.addColorStop(0,`rgba(${soil[k%3]},${.3+front*.18})`);b.addColorStop(1,`rgba(${soil[k%3]},0)`);g.fillStyle=b;g.fillRect(px-R,py-R,R*2,R*2)}
+ /* stray patches out beyond the rim */
+ for(let k=0;k<4;k++){const a=r()*TAU,px=cx+Math.cos(a)*rx*(1.05+r()*.15),py=cy+Math.sin(a)*ry*(1.05+r()*.15),R=2+r()*3;g.fillStyle=`rgba(${soil[k%3]},.22)`;g.beginPath();g.ellipse(px,py,R,R*.6,r()*3,0,TAU);g.fill()}
+ /* pebbles and grit */
+ for(let k=0;k<Math.round((w+h)/6);k++){const a=r()*TAU,d=.7+r()*.4,px=cx+Math.cos(a)*rx*d,py=cy+Math.sin(a)*ry*d,c=r()<.5?'150,140,124':'120,100,74';g.fillStyle=`rgba(${c},.75)`;g.beginPath();g.ellipse(px,py,.6+r()*1.1,.5+r()*.7,r()*3,0,TAU);g.fill();g.fillStyle='rgba(255,250,235,.35)';g.fillRect(px-.4,py-.5,.6,.4)}
+ /* grass creeping back in at the edge */
+ g.lineCap='round';for(let k=0;k<Math.round((w+h)/7);k++){const a=r()*TAU,px=cx+Math.cos(a)*rx*(.95+r()*.12),py=cy+Math.sin(a)*ry*(.95+r()*.12);for(const d of [-1,0,1]){g.strokeStyle=d?'rgba(60,96,34,.7)':'rgba(110,150,60,.75)';g.lineWidth=.8;g.beginPath();g.moveTo(px+d*.8,py);g.lineTo(px+d*1.4,py-2.2-r()*1.6);g.stroke()}}g.lineCap='butt'}
 function bSprite(b){
  const hl=b.type==='keep'&&b.team===0?hallLv(0):3;PV=['cabin','farm','well','tavern','taxhouse','market'].includes(b.type)?(b.id||0)%3:0;const key=b.type+'|'+FAC[b.team]+'|'+TEAM[b.team].c+'|h'+hl+'|v'+PV+'|'+(b.citadel?1:0)+(b.bastion?1:0)+(b.castle?1:0)+(b.gilded?'G':'')+(b.festival?'f':'')+(b.type==='statue'?'|'+((getRuler()||{}).title||'King'):'')+(b.type==='road'?'|'+(tech[0].citadel?1:0):'');
  let c=lruGet(spriteCache,key);if(c)return c;
@@ -3631,6 +3647,7 @@ function bSprite(b){
  const g=c.getContext('2d');g.setTransform(S,0,0,S,SP*S,SP*S);g.lineJoin='round';
  srs=97+b.w*31+(b.team+2)*7;const tc=TEAM[b.team];
  const H=isHorde(b.team);
+ if(!NOHALO[b.type]&&b.team>=0)dirtHalo(g,w,h,[...b.type].reduce((a,ch)=>a*31+ch.charCodeAt(0)|0,7)+PV*101+hl*17);
  const out=hl<3?paintHall(g,tc,hl):b.type==='ruin'?paintRuin(g,tc,H):b.type==='taxhouse'?paintTaxhouse(g,tc,H):b.type==='school'?paintSchool(g,tc,H):b.type==='dungeon'?paintDungeon(g,tc,H):b.type==='hunt'?paintHunt(g,tc,H):b.type==='toll'?paintToll(g,tc,H):b.type==='sages'?paintSages(g,tc,H):b.type==='well'?paintWell(g,tc,H):b.type==='granary'?paintGranary(g,tc,H):b.type==='mill'?paintMill(g,tc,H):b.type==='guild'?paintGuild(g,tc,H):b.type==='alms'?paintAlms(g,tc,H):b.type==='tilt'?paintTilt(g,tc,H):H?(b.type==='keep'?hPaintKeep(g,tc,b.citadel,b.castle):b.type==='farm'?hPaintFarm(g,tc):b.type==='barracks'?hPaintBarracks(g,tc):b.type==='stable'?hPaintStable(g,tc):b.type==='tower'?hPaintTower(g,tc,b.bastion):b.type==='roost'?hPaintRoost(g,tc):b.type==='workshop'?hPaintWorkshop(g,tc):b.type==='chapel'?hPaintChapel(g,tc):b.type==='cabin'?paintCabin(g,tc,1):b.type==='plot'?paintPlot(g):b.type==='paddock'?paintPaddock(g):b.type==='tavern'?paintTavern(g,tc,1):b.type==='lodge'?paintLodge(g,tc,1):b.type==='garden'?paintGarden(g,tc,1):b.type==='road'?paintRoadIcon(g):b.type==='market'?(b.festival?paintFestival(g,tc,1):paintMarket(g,tc,1)):b.type==='statue'?paintStatue(g,tc,1):hPaintForge(g,tc)):b.type==='keep'?paintKeep(g,tc,b.citadel,b.castle):b.type==='farm'?paintFarm(g,tc):b.type==='barracks'?paintBarracks(g,tc):b.type==='stable'?paintStable(g,tc):b.type==='tower'?paintTower(g,tc,b.bastion):b.type==='roost'?paintRoost(g,tc):b.type==='workshop'?paintWorkshop(g,tc):b.type==='chapel'?paintChapel(g,tc):b.type==='cabin'?paintCabin(g,tc,0):b.type==='plot'?paintPlot(g):b.type==='paddock'?paintPaddock(g):b.type==='tavern'?paintTavern(g,tc,0):b.type==='lodge'?paintLodge(g,tc,0):b.type==='garden'?paintGarden(g,tc,0):b.type==='road'?paintRoadIcon(g):b.type==='market'?(b.festival?paintFestival(g,tc,0):paintMarket(g,tc,0)):b.type==='statue'?paintStatue(g,tc,0):paintForge(g,tc);
  if(b.type==='keep'&&b.castle){paintCastleCrown(g,b.w*T,b.h*T,tc,H);if(!H)out.flags=[[48,-38]]}
  if(b.type==='keep'&&b.gilded)paintGilded(g,b.w*T,b.h*T);
