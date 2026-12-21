@@ -7049,7 +7049,7 @@ function popTick(dt){if(!freshOn()||(PEACE.reign&&PEACE.reign.over))return;const
   herald('Captain',band==='Uprising'?'They’ve risen against thee, '+sire()+': nobody will come up the road to a town in revolt.':up?'They’re '+band.toLowerCase()+' now, '+sire()+'. Word travels, and more families will come.':band+', '+sire()+'. Fewer families will come to a town that grumbles.')}
  P.band=band;
  /* arrivals */
- if(P.arriveAt==null)P.arriveAt=gameTime+180;/* the first family comes three minutes in, after time to play (Shane, Dec 21) */
+ if(P.arriveAt==null)P.arriveAt=gameTime+240;/* the first family comes four minutes in, after time to play (Shane, Dec 21) */
  const room=foodRoom();
  if(P.foodFull&&room>=1)P.foodFull=0;/* Ashvale: families farm their own plots; the crown's food only limits who can sign on (Shane, Dec 21) */
  if(gameTime>=P.arriveAt){
@@ -7138,7 +7138,7 @@ function introTick(dt){const I=PEACE&&PEACE.intro;if(!I||I.done)return;I.t+=dt;c
  if(I.ph==='unpack'){if(Math.random()<dt*3)fx.push({k:'puff',x:I.tx+T*(.6+Math.random()*2),y:I.ty+T*(.2+Math.random()),t:0,d:.6});
   if(I.t>=3.5){I.ph='camp';I.t=0;if(!PEACE.cartOut){const c=mkUnit('cart',0,I.tx,I.ty);c.fa=I.fa||0;c.wg={st:'idle',load:{w:0,s:0},px:null,py:null};PEACE.cartOut=1;cartHint()}delete k.introHide;fx.push({k:'ring',x:k.x,y:k.y,t:0,d:.8,c:'#ffd76a'});sfx('built',0);
    const bx=k.x,by=(k.ty+B.keep.h)*T+T*1.6;crew().forEach((u,i)=>{u.order={k:'move',dest:{x:bx+(i-1.5)*T*.9,y:by}};u.path=null});const c=capt();if(c){c.order={k:'move',dest:{x:bx,y:by+T*1.3}};c.path=null}}return}/* the camp sits below thy friend's card */
- if(I.ph==='camp'&&I.t>=3.2){I.done=1;roadInMake(I.pts);PEACE.t0=gameTime;PEACE.arriveAt=gameTime+180;crew().forEach(u=>u.fa=Math.PI/2)}}
+ if(I.ph==='camp'&&I.t>=3.2){I.done=1;roadInMake(I.pts);PEACE.t0=gameTime;PEACE.arriveAt=gameTime+240;crew().forEach(u=>u.fa=Math.PI/2)}}
 /* the Supply Wagon in play: the travellers' own covered wagon, its horse hitched, the load showing over it (Dec 20) */
 function drawCart(g,u){const W=u.wg||{load:{}},L=(W.load.w||0)+(W.load.s||0),t=performance.now()/1000+u.id;
  drawWain(g,u.x,u.y+8,wgDir(u.fa),t,!!u.mv,W.load);
@@ -8882,7 +8882,7 @@ function startScreen(step){{const c=document.getElementById('twChip');if(c)c.hid
 // "What's new": tap the version number on the home screen. Newest first; short, player-facing.
 const NEWS=[/* Ashvale: Peacetime's own history (Shane, Dec 20): every update, dated, short and player-facing, so it can be posted */
 ['0.122','Not a crown yet',['When a family arrives, Bram says how much they paid the Town Center for their plot.','Nobody speaks of the crown at a campfire: until the Hut stands it’s the camp, and the men work for thee.']],
- ['0.121','Time to settle in',['The first family comes up the road three minutes in, not one, so there’s time to get the camp going first.']],
+ ['0.121','Time to settle in',['The first family comes up the road four minutes in, not one, so there’s time to get the camp going first.']],
  ['0.120','Bram fits',['Bram’s picture in the bottom panel shows all of him now, head and staff.']],
  ['0.119','From one fire',['A new line under the title: Usher in the Golden Age. From one fire, a kingdom.']],
  ['0.118','The track in',['The wagon leaves its track behind it as it drives in, so thou see the road form.','When the camp is made, the view eases over to it instead of jumping.','Whenever a new building opens up, Bram tells thee what it is, and it’s kept in the messages.']],
