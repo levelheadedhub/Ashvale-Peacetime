@@ -85,13 +85,14 @@ const B={
  road:{name:'Cobbled Road',w:1,h:1,hp:1,armor:0,cost:{g:0,w:0,s:5},time:1,sight:1,line:1,desc:'Everyone travels faster on cobbles, laborers and settlers most of all. Drag along the ground to lay it.'},
  flowers:{name:'Flower Bed',w:1,h:1,hp:40,armor:0,cost:{g:5,w:5},time:4,sight:2,legacy:1,desc:'A bed of bright flowers. Cheap and cheerful: each one lifts the people a little.'},
  board:{name:'Notice Board',w:1,h:1,hp:120,armor:1,cost:{g:0,w:0},time:1,sight:3,desc:'Posted by the campfire: the wage the crown pays, and whether it is hiring. Newcomers read it, and the better the pay, the more of them sign on as laborers instead of taking a farm.'},/* Ashvale (Dec 20) */
+ field:{name:'Wheat Field',w:1,h:1,hp:1,armor:0,cost:{g:6,w:0},time:1,sight:1,desc:'The crown’s wheat, sown tile by tile. Every two tiles of ripe wheat feed one of the crown’s men.'},/* Ashvale (Dec 21) */
  torch:{name:'Torch',w:1,h:1,hp:120,armor:1,cost:{g:0,w:20},time:6,sight:7,light:4,desc:'Lights the dark and keeps watch: clears the fog around it and lets you see far at night. Night creatures shun its light.'},
  wall:{name:'Palisade',w:1,h:1,hp:220,armor:3,cost:{g:0,w:15},time:5,sight:2,desc:'A timber palisade. Wolves, bears and night creatures can’t get through it: wall in the homes and fields to keep them safe.'}
 };
 for(const k in B)B[k].time=Math.round(B[k].time*1.25);// buildings take a bit longer to raise
 const ATK_K=1.6;// troops strike this much more often, each blow this much lighter (same damage over time, armour included): busier fights
 for(const k in U)if(!U[k].siege&&!U[k].bOnly&&U[k].cd)U[k].cd=Math.round(U[k].cd*1.8/ATK_K*100)/100;// swings and shots come 1.8x slower: fights last longer when armies meet
-const BUILDS=['farm','barracks','stable','tower','torch','wall','road','bridge','forge','chapel','workshop','keep','roost','tavern','market','statue','sages','well','school','flowers','granary','mill','guild','alms','tilt','taxhouse','dungeon','hunt','toll'];// the last three are legacy builds, only offered in peace after victory
+const BUILDS=['field','farm','barracks','stable','tower','torch','wall','road','bridge','forge','chapel','workshop','keep','roost','tavern','market','statue','sages','well','school','flowers','granary','mill','guild','alms','tilt','taxhouse','dungeon','hunt','toll'];// the last three are legacy builds, only offered in peace after victory
 const DIFFS={
  easy:{pushAt:1200,pushGap:300,pushMin:18,label:'Recruit',popCap:80,scout0:160,sGap:110,sGrow:420,sMax:2,dragons:1,forgeAt:560,citAt:900,mult:.75,workers:8,arch:.3,stableAt:620,towerAt:420,towers:1,bar2:99999,firstWave:400,wave0:4,grow:2,gap:160},
  normal:{pushAt:960,pushGap:270,pushMin:22,label:'Veteran',popCap:80,scout0:105,sGap:85,sGrow:300,sMax:4,dragons:2,forgeAt:380,citAt:660,mult:1,workers:11,arch:.4,stableAt:420,towerAt:300,towers:1,bar2:620,firstWave:270,wave0:6,grow:2,gap:105},
@@ -511,7 +512,7 @@ function canPlace(tx,ty,w,h,margin){
  for(let y=ty-margin;y<ty+h+margin;y++)for(let x=tx-margin;x<tx+w+margin;x++){
   const inner=x>=tx&&x<tx+w&&y>=ty&&y<ty+h;
   if(!inMap(x,y))return false;const i=idx(x,y);
-  if(inner){if(terrain[i]!==0||occ[i]!==0)return false}else if(occ[i]!==0)return false;
+  if(inner){if(terrain[i]!==0||occ[i]!==0||(HK.isField&&HK.isField(i)))return false}else if(occ[i]!==0)return false;
  }
  // buildings keep a tile of dry land between them and open water (the drawn shoreline would cut into them); walls may still line a bank
  if(w*h>1)for(let y=ty-1;y<=ty+h;y++)for(let x=tx-1;x<=tx+w;x++)if(inMap(x,y)&&terrain[idx(x,y)]===2)return false;
@@ -529,7 +530,7 @@ const lack=(t,c)=>R[t].g<c.g?'Not enough gold':R[t].w<c.w?'Not enough timber':'N
 function spend(t,c){R[t].g-=c.g;R[t].w-=c.w;R[t].s=(R[t].s||0)-(c.s||0)}
 function refund(t,c){R[t].g+=c.g;R[t].w+=c.w;R[t].s=(R[t].s||0)+(c.s||0)}
 const popCap=()=>(cfg&&cfg.popCap)||80;/* one limit on every difficulty, sized for most phones (Shane, Nov 27) */
-function supply(team){let cap=0,used=0;for(const e of ents){if(e.dead||e.team!==team||e.lost)continue;if(e.cat==='u'){if(!e.settler||(team===0&&!e.settler.consort&&HK.fresh&&HK.fresh()))used++}/* Peacetime: every family eats from the farms, so food is what limits who comes (Shane, Dec 20) *//* soldiers who went home are farmers now: they eat their own bread, not the army's */else if(e.cat==='b'){if(e.complete&&bSup(e.type))cap+=bSup(e.type)+(e.type==='farm'&&BIO&&BIO[idx(e.tx,e.ty)]===3?2:0);/* wetland soil feeds two more */if(e.queue.length&&U[e.queue[0]]&&e.qt>0)used++}}return{cap:Math.min(cap,popCap()),used}}
+function supply(team){let cap=0,used=0;for(const e of ents){if(e.dead||e.team!==team||e.lost)continue;if(e.cat==='u'){if(!e.settler&&e.type!=='cart')used++}/* Ashvale: families grow their own food on their plots; only the crown's men eat the crown's wheat (Shane, Dec 21) *//* Peacetime: every family eats from the farms, so food is what limits who comes (Shane, Dec 20) *//* soldiers who went home are farmers now: they eat their own bread, not the army's */else if(e.cat==='b'){if(e.complete&&bSup(e.type))cap+=bSup(e.type)+(e.type==='farm'&&BIO&&BIO[idx(e.tx,e.ty)]===3?2:0);/* wetland soil feeds two more */if(e.queue.length&&U[e.queue[0]]&&e.qt>0)used++}}if(team===0&&HK.fieldCap)cap+=HK.fieldCap();/* the crown's wheat and the wagon's stores */return{cap:Math.min(cap,popCap()),used}}
 // how fast the computer opponent works (gathering, building, training) compared with the player
 const gm=t=>t!==0&&t!==2&&!PVP?(cfg.mult<1?cfg.mult+(1-cfg.mult)*Math.min(1,Math.max(0,gameTime-600)/1500):cfg.mult):1;/* Recruit starts gentle, then catches up to full pace between 10 and 35 minutes */
 // building and training speed: the same, plus the Medal of Honor doubling for the player
@@ -1127,7 +1128,9 @@ function updCritter(c,dt){
  c.sc-=dt;if(c.sc<=0&&c.run<=0&&c.rest<=0){c.sc=.3;let best=null,bd=(C.fear*T)**2;
   for(const e of ents){if(e.dead||e.cat!=='u'||e.team<0||e.hidden||U[e.type].fly)continue;const d=(e.x-c.x)**2+(e.y-c.y)**2;if(d<bd){bd=d;best=e}}
   if(best){c.run=1.2+Math.random()*.6;c.ax=best.x;c.ay=best.y}}
- if(c.run>0){c.run-=dt;const a=Math.atan2(c.y-c.ay,c.x-c.ax)+(Math.random()-.5)*.3;critStep(c,a,C.run,dt);if(c.run<=0)c.rest=.9+Math.random()*.6;return}// bolts, then has to catch its breath
+ if(c.run>0){c.run-=dt;const a=Math.atan2(c.y-c.ay,c.x-c.ax)+(Math.random()-.5)*.3;critStep(c,a,C.run,dt);if(c.run<=0)c.rest=.9+Math.random()*.6;if(c.graze!=null&&HK.graze)HK.graze.spooked(c);return}// bolts, then has to catch its breath
+ if(c.graze!=null&&HK.graze&&c.type==='deer'){const G=HK.graze;if(!G.ok(c.graze)){c.graze=G.next(c)}if(c.graze!=null){const gx=(c.graze%MW+.5)*T,gy=((c.graze/MW|0)+.5)*T,d=Math.hypot(gx-c.x,gy-c.y);c.gT=(c.gT||0)+dt;if(c.gT>40){c.graze=null;return}
+   if(d>T*.35){if(!critStep(c,Math.atan2(gy-c.y,gx-c.x),C.walk,dt))c.gT+=dt*3}else{c.eat=(c.eat||0)+dt;c.anim+=dt*.6;if(c.eat>8){c.eat=0;c.gT=0;G.eat(c.graze,c);c.graze=G.next(c)}}return}}/* deer slip in to eat the crown's wheat where a field lies open (Shane, Dec 21) */
  c.wt-=dt;
  if(c.go>0){c.go-=dt;if(!critStep(c,c.fa,C.walk,dt))c.go=0}
  else if(c.wt<=0){c.wt=2.5+Math.random()*4;c.go=.8+Math.random()*1.6;c.fa=Math.random()*TAU}
@@ -1137,12 +1140,12 @@ function updCritter(c,dt){
    Tap it, then tap near far timber or stone: it rolls there and parks. Laborers gathering nearby drop their loads into it
    instead of walking home. Full, it drives to the Town Center by itself, unloads and goes back. Guards sent to it ride along
    and walk the work site. Alone on the road at night it may be robbed of half its load. */
-const WG_CAP=200,WG_NEAR=10*T;
+const WG_CAP=200,WG_NEAR=10*T,WGC=()=>HK.wgCap?HK.wgCap():WG_CAP;/* a second horse from the trading post carries more (Dec 21) */
 const wgLoad=w=>w.wg?(w.wg.load.w||0)+(w.wg.load.s||0):0;
 function wgOf(w){if(!w.wg)w.wg={st:'idle',load:{w:0,s:0},px:null,py:null};return w.wg}
 function wgGuarded(w){for(const e of ents)if(!e.dead&&e.type==='guard'&&e.team===w.team&&e.esc===w.id&&Math.hypot(e.x-w.x,e.y-w.y)<9*T)return true;return false}
 function wagonFor(u,k){if(u.team!==0)return null;const kd=k?(k.x-u.x)**2+(k.y-u.y)**2:1e18;let best=null,bd=Math.min(WG_NEAR**2,kd);
- for(const w of ents)if(!w.dead&&w.type==='cart'&&w.team===u.team&&w.wg&&w.wg.st==='park'&&wgLoad(w)<WG_CAP){const d=(w.x-u.x)**2+(w.y-u.y)**2;if(d<bd){bd=d;best=w}}return best}
+ for(const w of ents)if(!w.dead&&w.type==='cart'&&w.team===u.team&&w.wg&&w.wg.st==='park'&&wgLoad(w)<WGC()){const d=(w.x-u.x)**2+(w.y-u.y)**2;if(d<bd){bd=d;best=w}}return best}
 function wgHome(w,W){const k=nearestKeep(w);if(!k){W.st='park';return}W.st='home';W.robT=null;if(rng()<.45)W.robT=gameTime+5+rng()*8;W.idleT=0;
  w.order={k:'move',dest:{x:k.x,y:k.y+(B[k.type].h/2+1.2)*T},wgAuto:1};w.path=null}
 function wagonTick(w,o,d,dt){const W=wgOf(w);for(const e of ents){if(e===w||e.dead||e.type!=='cart')continue;const dx=w.x-e.x,dy=w.y-e.y,dd=Math.hypot(dx,dy)||.1;if(dd<2*T){const k=Math.min(1,(2*T-dd)*dt*3)/dd,nx=w.x+dx*k,ny=w.y+dy*k;if(walk(tileOf(nx),tileOf(ny))){w.x=nx;w.y=ny}}}/* two wagons never sit on top of each other */if(o.amove)o.amove=false;if(o.k==='attack'){w.order={k:'idle'};w.path=null;return}
@@ -1154,7 +1157,7 @@ function wagonTick(w,o,d,dt){const W=wgOf(w);for(const e of ents){if(e===w||e.de
    if(w.team===0&&stats){stats.wood=(stats.wood||0)+lw;stats.stone=(stats.stone||0)+ls}W.load={w:0,s:0};if(HK.wagonIn&&(lw||ls))HK.wagonIn(w,lw,ls);
    if(W.px!=null){W.st='back';w.order={k:'move',dest:{x:W.px,y:W.py},wgAuto:1};w.path=null}else W.st='idle';return}
   if(k)wgHome(w,W);return}
- if(W.st==='park'){const L=wgLoad(w);if(L>=WG_CAP){wgHome(w,W);return}
+ if(W.st==='park'){const L=wgLoad(w);if(L>=WGC()){wgHome(w,W);return}
   let busy=false;for(const e of ents)if(!e.dead&&e.type==='worker'&&e.team===w.team&&(e.order.k==='gather'||e.order.k==='return')&&Math.hypot(e.x-w.x,e.y-w.y)<WG_NEAR){busy=true;break}
   if(busy)W.idleT=0;else if((W.idleT=(W.idleT||0)+dt)>25&&L>0)wgHome(w,W)}}/* nobody filling it for a while: it brings home what it has */
 function escortTick(u,o,dt){const w=byId.get(u.esc);if(!w||w.dead){u.esc=null;u.guardR=null;return}u.guardR=6*T;if(o.k==='attack')return;
@@ -1292,7 +1295,7 @@ function doGather(u,o,d,dt){
   if(o.res==='w'&&o.at==null)o.at=i;/* where thou sent him: he stays near there */
    if(terrain[i]!==kind){const k=o.res==='w'&&(wagonFor(u,null)&&Math.hypot(wagonFor(u,null).x-(o.at%MW+.5)*T,wagonFor(u,null).y-(((o.at/MW)|0)+.5)*T)<WG_NEAR?wagonFor(u,null):nearestKeep(u)),ni=k?homeTree(o.at%MW,(o.at/MW)|0,8,tileOf(k.x),tileOf(k.y)):-1,n2=ni>=0?ni:nearestTree(i%MW,(i/MW)|0,o.res==='t'?6:10,kind);if(ni<0&&o.res==='w'&&n2>=0)o.at=n2;if(n2<0){u.order={k:'idle'};return}o.tile=i=n2;o.ph=null;u.path=null}
   if(o.ph==='work'){
-   u.fa=Math.atan2(((i/MW|0)+.5)*T-u.y,(i%MW+.5)*T-u.x);u.chop=(u.chop||0)+dt;o.tm-=dt*(u.team===0&&!u.settler&&HK.workK?HK.workK():1);/* well-paid men work faster (Dec 20) */
+   u.fa=Math.atan2(((i/MW|0)+.5)*T-u.y,(i%MW+.5)*T-u.x);u.chop=(u.chop||0)+dt;o.tm-=dt*(u.team===0&&!u.settler&&HK.workK?HK.workK()*(HK.gatherK?HK.gatherK():1):1);/* axes and picks from the wagon (Dec 21) *//* well-paid men work faster (Dec 20) */
    u.pk=(u.pk||0)+dt;if(u.pk>=.9){u.pk=0;HK.sfxAt(o.res==='s'?'pick':'chop',(i%MW+.5)*T,((i/MW|0)+.5)*T,u.team)}
    if(o.tm<=0){if(o.res==='t'){clearThicket(i);u.carry={r:'w',n:Math.round(5*wm(u.team)*(LP().woodMul||1))}}else{treeWood[i]=Math.max(0,treeWood[i]-10);if(treeWood[i]<=0)fellTree(i);
     u.carry={r:o.res,b:BIO?BIO[i]:-1,n:Math.round(10*gm(u.team)*wm(u.team)*(o.res==='s'&&LP().stoneMul||o.res==='w'&&LP().woodMul||1)*(o.res==='s'&&BIO&&BIO[i]===4?1.3:1))}/* highland stone is worth a third more */}u.chop=0;u.order={k:'return',next:{k:'gather',res:o.res,tile:i,at:o.at}};u.path=null}
@@ -1310,7 +1313,7 @@ function doReturn(u,o,d,dt){
  if(u.carry&&u.carry.r==='egg'){u.order={k:'egg',n:u.carry.from};u.path=null;return}
  if(!u.carry){u.order=o.next?{...o.next,ph:null}:{k:'idle'};u.path=null;return}
  if(o.wid==null&&u.team===0&&(u.carry.r==='w'||u.carry.r==='s')){const w=wagonFor(u,nearestKeep(u));o.wid=w?w.id:0}
- if(o.wid){const w=byId.get(o.wid);if(!w||w.dead||!w.wg||w.wg.st!=='park'||wgLoad(w)>=WG_CAP){o.wid=0;u.path=null}
+ if(o.wid){const w=byId.get(o.wid);if(!w||w.dead||!w.wg||w.wg.st!=='park'||wgLoad(w)>=WGC()){o.wid=0;u.path=null}
   else{if(Math.hypot(w.x-u.x,w.y-u.y)<1.7*T){const W=w.wg;W.load[u.carry.r]=(W.load[u.carry.r]||0)+u.carry.n;
     if(u.carry.r==='s'&&HK.fresh&&HK.fresh()&&Math.random()<(u.carry.b===2?.3:u.carry.b===4?.15:u.carry.b>=0?.08:.18)){const g=6+((Math.random()*7)|0);R[0].g+=g;HK.fx({k:'gold',x:u.x,y:u.y-12,n:g,team:0,t:0,d:1.6});if(HK.vein)HK.vein(g)}
     u.carry=null;u.order=o.next?{...o.next,ph:null}:{k:'idle'};u.path=null;return}
@@ -1388,7 +1391,7 @@ function doBuild(u,o,d,dt){
  if((stepPath(u,dt,d.speed)&&!creep(u,r,dt,d.speed))){u.path=null;o.f=(o.f||0)+1;if(o.f>4){if(!(o.queue&&o.queue.length)&&!selfRun(u))note(u.team,"Can't reach that spot");nextBuild(u,o)}}
 }
 // construction: the builder inside and every laborer helping from outside each add the same progress
-function buildTick(b,dt){const bt2=(b.btime||B[b.type].time)/bm(b.team)/(b.team===0&&HK.workK?HK.workK():1);b.prog+=dt/bt2;b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.9*dt/bt2)}
+function buildTick(b,dt){const bt2=(b.btime||B[b.type].time)/bm(b.team)/(b.team===0&&HK.workK?HK.workK()*(HK.buildK?HK.buildK():1):1);b.prog+=dt/bt2;/* the Master Builder (Dec 21) */b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.9*dt/bt2)}
 /* a moved building: the fee is a share of what it cost, the work half a new build */
 const MOVE_SKIP=new Set(['id','tx','ty','x','y','w','h','prog','complete','builder','moveOf','dead','hurt','blaze','cracked','hp','maxHp','btime','hamT','demoT','demoQ','seen','queue','qt','rally']);
 function moveFee(b){const c=costOf(b.type,b.team)||{};return{g:Math.max(20,Math.round((c.g||0)*.15)),w:0,s:0}}
