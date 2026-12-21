@@ -1291,7 +1291,7 @@ function doGather(u,o,d,dt){
   if(o.res==='w'&&o.at==null)o.at=i;/* where thou sent him: he stays near there */
    if(terrain[i]!==kind){const k=o.res==='w'&&(wagonFor(u,null)&&Math.hypot(wagonFor(u,null).x-(o.at%MW+.5)*T,wagonFor(u,null).y-(((o.at/MW)|0)+.5)*T)<WG_NEAR?wagonFor(u,null):nearestKeep(u)),ni=k?homeTree(o.at%MW,(o.at/MW)|0,8,tileOf(k.x),tileOf(k.y)):-1,n2=ni>=0?ni:nearestTree(i%MW,(i/MW)|0,o.res==='t'?6:10,kind);if(ni<0&&o.res==='w'&&n2>=0)o.at=n2;if(n2<0){u.order={k:'idle'};return}o.tile=i=n2;o.ph=null;u.path=null}
   if(o.ph==='work'){
-   u.fa=Math.atan2(((i/MW|0)+.5)*T-u.y,(i%MW+.5)*T-u.x);u.chop=(u.chop||0)+dt;o.tm-=dt;
+   u.fa=Math.atan2(((i/MW|0)+.5)*T-u.y,(i%MW+.5)*T-u.x);u.chop=(u.chop||0)+dt;o.tm-=dt*(u.team===0&&!u.settler&&HK.workK?HK.workK():1);/* well-paid men work faster (Dec 20) */
    u.pk=(u.pk||0)+dt;if(u.pk>=.9){u.pk=0;HK.sfxAt(o.res==='s'?'pick':'chop',(i%MW+.5)*T,((i/MW|0)+.5)*T,u.team)}
    if(o.tm<=0){if(o.res==='t'){clearThicket(i);u.carry={r:'w',n:Math.round(5*wm(u.team)*(LP().woodMul||1))}}else{treeWood[i]=Math.max(0,treeWood[i]-10);if(treeWood[i]<=0)fellTree(i);
     u.carry={r:o.res,b:BIO?BIO[i]:-1,n:Math.round(10*gm(u.team)*wm(u.team)*(o.res==='s'&&LP().stoneMul||o.res==='w'&&LP().woodMul||1)*(o.res==='s'&&BIO&&BIO[i]===4?1.3:1))}/* highland stone is worth a third more */}u.chop=0;u.order={k:'return',next:{k:'gather',res:o.res,tile:i,at:o.at}};u.path=null}
@@ -1387,7 +1387,7 @@ function doBuild(u,o,d,dt){
  if((stepPath(u,dt,d.speed)&&!creep(u,r,dt,d.speed))){u.path=null;o.f=(o.f||0)+1;if(o.f>4){if(!(o.queue&&o.queue.length)&&!selfRun(u))note(u.team,"Can't reach that spot");nextBuild(u,o)}}
 }
 // construction: the builder inside and every laborer helping from outside each add the same progress
-function buildTick(b,dt){const bt2=(b.btime||B[b.type].time)/bm(b.team);b.prog+=dt/bt2;b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.9*dt/bt2)}
+function buildTick(b,dt){const bt2=(b.btime||B[b.type].time)/bm(b.team)/(b.team===0&&HK.workK?HK.workK():1);b.prog+=dt/bt2;b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.9*dt/bt2)}
 /* a moved building: the fee is a share of what it cost, the work half a new build */
 const MOVE_SKIP=new Set(['id','tx','ty','x','y','w','h','prog','complete','builder','moveOf','dead','hurt','blaze','cracked','hp','maxHp','btime','hamT','demoT','demoQ','seen','queue','qt','rally']);
 function moveFee(b){const c=costOf(b.type,b.team)||{};return{g:Math.max(20,Math.round((c.g||0)*.15)),w:0,s:0}}
