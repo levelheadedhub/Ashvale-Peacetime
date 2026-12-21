@@ -84,6 +84,7 @@ const B={
  bridge:{name:'Bridge',w:1,h:1,hp:1,armor:0,cost:{g:0,w:20,s:0},time:1,sight:1,line:1,desc:'A wooden bridge over a river: straight across, up to 5 tiles of water, with solid land at both ends. Drag from bank to bank. Needs the Citadel.'},
  road:{name:'Cobbled Road',w:1,h:1,hp:1,armor:0,cost:{g:0,w:0,s:5},time:1,sight:1,line:1,desc:'Everyone travels faster on cobbles, laborers and settlers most of all. Drag along the ground to lay it.'},
  flowers:{name:'Flower Bed',w:1,h:1,hp:40,armor:0,cost:{g:5,w:5},time:4,sight:2,legacy:1,desc:'A bed of bright flowers. Cheap and cheerful: each one lifts the people a little.'},
+ board:{name:'Notice Board',w:1,h:1,hp:120,armor:1,cost:{g:0,w:0},time:1,sight:3,desc:'Posted by the campfire: the wage the crown pays, and whether it is hiring. Newcomers read it, and the better the pay, the more of them sign on as laborers instead of taking a farm.'},/* Ashvale (Dec 20) */
  torch:{name:'Torch',w:1,h:1,hp:120,armor:1,cost:{g:0,w:20},time:6,sight:7,light:4,desc:'Lights the dark and keeps watch: clears the fog around it and lets you see far at night. Night creatures shun its light.'},
  wall:{name:'Palisade',w:1,h:1,hp:220,armor:3,cost:{g:0,w:15},time:5,sight:2,desc:'A timber palisade. Wolves, bears and night creatures can’t get through it: wall in the homes and fields to keep them safe.'}
 };
