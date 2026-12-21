@@ -539,6 +539,13 @@ function nearestKeep(u){let best=null,bd=1e18;for(const e of ents)if(!e.dead&&e.
 function nearestMine(p,maxD){let best=null,bd=maxD*maxD;for(const e of ents)if(!e.dead&&e.cat==='m'&&e.type!=='hoard'&&e.gold>0){const d=(e.x-p.x)**2+(e.y-p.y)**2;if(d<bd){bd=d;best=e}}return best}
 function treeOk(x,y){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(walk(x+dx,y+dy))return true;return false}
 function nearestTree(cx,cy,Rr,kind){kind=kind||1;let best=-1,bd=1e9;for(let y=Math.max(0,cy-Rr);y<=Math.min(MH-1,cy+Rr);y++)for(let x=Math.max(0,cx-Rr);x<=Math.min(MW-1,cx+Rr);x++){const i=idx(x,y);if(terrain[i]!==kind||!treeOk(x,y))continue;const d=(x-cx)**2+(y-cy)**2;if(d<bd){bd=d;best=i}}return best}
+const walkFor=(u,x,y)=>walk(x,y);
+/* the forest is cut back from the town side instead of a lane carved deep into the woods, and one laborer to a spot (ported from Ashvale Wars, Dec 13) */
+function homeTree(cx,cy,Rr,kx,ky){let best=-1,bd=1e9;for(let y=Math.max(0,cy-Rr);y<=Math.min(MH-1,cy+Rr);y++)for(let x=Math.max(0,cx-Rr);x<=Math.min(MW-1,cx+Rr);x++){const i=idx(x,y);if(terrain[i]!==1||!treeOk(x,y)||(x-cx)**2+(y-cy)**2>Rr*Rr)continue;const d=(x-kx)**2+(y-ky)**2;if(d<bd){bd=d;best=i}}return best}
+function freeTree(u,i,kind){const cx=i%MW,cy=(i/MW)|0;let best=-1,bd=1e9;for(let y=cy-6;y<=cy+6;y++)for(let x=cx-6;x<=cx+6;x++){if(!inMap(x,y)||terrain[y*MW+x]!==kind||(kind===1&&!treeOk(x,y)))continue;const dd=(x-cx)**2+(y-cy)**2;if(dd>=bd||dd>36)continue;if(standFor(u,y*MW+x)<0)continue;bd=dd;best=y*MW+x}return best}
+function standFor(u,i){const tx=i%MW,ty=(i/MW)|0,taken=new Set();for(const e of ents)if(e!==u&&!e.dead&&e.cat==='u'&&e.order&&e.order.k==='gather'&&e.order.st!=null)taken.add(e.order.st);
+ let best=-1,bd=1e18;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const x=tx+dx,y=ty+dy;if(!inMap(x,y)||!walkFor(u,x,y)||occ[y*MW+x])continue;const j=y*MW+x;if(taken.has(j))continue;const dd=((x+.5)*T-u.x)**2+((y+.5)*T-u.y)**2+(dx&&dy?T*T*.5:0);if(dd<bd){bd=dd;best=j}}return best}
+function standTaken(u,j){for(const e of ents)if(e!==u&&!e.dead&&e.cat==='u'&&e.order&&e.order.k==='gather'&&e.order.st===j)return true;return false}
 
 /* ---------- pathfinding ---------- */
 let G=new Float32Array(N),CF=new Int32Array(N),ST=new Int32Array(N),CL=new Int32Array(N);let stamp=0;
@@ -1281,13 +1288,18 @@ function doGather(u,o,d,dt){
   if((stepPath(u,dt,d.speed)&&!creep(u,m,dt,d.speed))){u.path=null;o.f=(o.f||0)+1;if(o.f>4)u.order={k:'idle'}}
  }else{
   let i=o.tile;const kind=o.res==='s'?3:o.res==='t'?7:1;
-  if(terrain[i]!==kind){const ni=nearestTree(i%MW,(i/MW)|0,o.res==='t'?6:10,kind);if(ni<0){u.order={k:'idle'};return}o.tile=i=ni;o.ph=null;u.path=null}
+  if(o.res==='w'&&o.at==null)o.at=i;/* where thou sent him: he stays near there */
+   if(terrain[i]!==kind){const k=o.res==='w'&&(wagonFor(u,null)&&Math.hypot(wagonFor(u,null).x-(o.at%MW+.5)*T,wagonFor(u,null).y-(((o.at/MW)|0)+.5)*T)<WG_NEAR?wagonFor(u,null):nearestKeep(u)),ni=k?homeTree(o.at%MW,(o.at/MW)|0,8,tileOf(k.x),tileOf(k.y)):-1,n2=ni>=0?ni:nearestTree(i%MW,(i/MW)|0,o.res==='t'?6:10,kind);if(ni<0&&o.res==='w'&&n2>=0)o.at=n2;if(n2<0){u.order={k:'idle'};return}o.tile=i=n2;o.ph=null;u.path=null}
   if(o.ph==='work'){
    u.fa=Math.atan2(((i/MW|0)+.5)*T-u.y,(i%MW+.5)*T-u.x);u.chop=(u.chop||0)+dt;o.tm-=dt;
    u.pk=(u.pk||0)+dt;if(u.pk>=.9){u.pk=0;HK.sfxAt(o.res==='s'?'pick':'chop',(i%MW+.5)*T,((i/MW|0)+.5)*T,u.team)}
    if(o.tm<=0){if(o.res==='t'){clearThicket(i);u.carry={r:'w',n:Math.round(5*wm(u.team)*(LP().woodMul||1))}}else{treeWood[i]=Math.max(0,treeWood[i]-10);if(treeWood[i]<=0)fellTree(i);
-    u.carry={r:o.res,b:BIO?BIO[i]:-1,n:Math.round(10*gm(u.team)*wm(u.team)*(o.res==='s'&&LP().stoneMul||o.res==='w'&&LP().woodMul||1)*(o.res==='s'&&BIO&&BIO[i]===4?1.3:1))}/* highland stone is worth a third more */}u.chop=0;u.order={k:'return',next:{k:'gather',res:o.res,tile:i}};u.path=null}
+    u.carry={r:o.res,b:BIO?BIO[i]:-1,n:Math.round(10*gm(u.team)*wm(u.team)*(o.res==='s'&&LP().stoneMul||o.res==='w'&&LP().woodMul||1)*(o.res==='s'&&BIO&&BIO[i]===4?1.3:1))}/* highland stone is worth a third more */}u.chop=0;u.order={k:'return',next:{k:'gather',res:o.res,tile:i,at:o.at}};u.path=null}
    return}
+  /* one laborer to a spot (Shane, Dec 13: two stood in each other chopping): each claims his own free tile beside the tree or rock, and if the tree has none left he takes the next tree that does */
+  if(o.res!=='t'){if(o.st==null?gameTime>=(o.stR||0):standTaken(u,o.st)){let st=standFor(u,i);if(st<0){const alt=freeTree(u,i,kind);if(alt>=0){o.tile=i=alt;st=standFor(u,i)}}o.st=st>=0?st:null;if(st<0)o.stR=gameTime+1;u.path=null}
+   if(o.st!=null){const sx=(o.st%MW+.5)*T,sy=(((o.st/MW)|0)+.5)*T;if(Math.abs(u.x-sx)<T*.6&&Math.abs(u.y-sy)<T*.6){const dd=Math.hypot(sx-u.x,sy-u.y),stp=d.speed*dt;if(dd>T*.12){u.x+=(sx-u.x)*Math.min(1,stp/dd);u.y+=(sy-u.y)*Math.min(1,stp/dd);u.fa=Math.atan2(sy-u.y,sx-u.x);u.path=null;return}/* step onto the middle of his own spot */o.ph='work';o.tm=o.res==='s'?4.2:3.4;u.path=null;return}
+    if(!u.path)goTo(u,{x:sx,y:sy});if(stepPath(u,dt,d.speed)){u.path=null;o.f=(o.f||0)+1;if(o.f>4){o.st=null;if(o.f>8)u.order={k:'idle'}}}return}}
   if(adjTile(u,i)||(o.res==='t'&&tileOf(u.x)===i%MW&&tileOf(u.y)===((i/MW)|0))){o.ph='work';o.tm=o.res==='s'?4.2:o.res==='t'?1.8:3.4;u.path=null;return}
   if(!u.path)goTo(u,{tile:i});
   if(stepPath(u,dt,d.speed)){u.path=null;o.f=(o.f||0)+1;if(o.f>4)u.order={k:'idle'}}
