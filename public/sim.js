@@ -1137,7 +1137,7 @@ function wagonFor(u,k){if(u.team!==0)return null;const kd=k?(k.x-u.x)**2+(k.y-u.
  for(const w of ents)if(!w.dead&&w.type==='cart'&&w.team===u.team&&w.wg&&w.wg.st==='park'&&wgLoad(w)<WG_CAP){const d=(w.x-u.x)**2+(w.y-u.y)**2;if(d<bd){bd=d;best=w}}return best}
 function wgHome(w,W){const k=nearestKeep(w);if(!k){W.st='park';return}W.st='home';W.robT=null;if(rng()<.45)W.robT=gameTime+5+rng()*8;W.idleT=0;
  w.order={k:'move',dest:{x:k.x,y:k.y+(B[k.type].h/2+1.2)*T},wgAuto:1};w.path=null}
-function wagonTick(w,o,d,dt){const W=wgOf(w);if(o.amove)o.amove=false;if(o.k==='attack'){w.order={k:'idle'};w.path=null;return}
+function wagonTick(w,o,d,dt){const W=wgOf(w);for(const e of ents){if(e===w||e.dead||e.type!=='cart')continue;const dx=w.x-e.x,dy=w.y-e.y,dd=Math.hypot(dx,dy)||.1;if(dd<2*T){const k=Math.min(1,(2*T-dd)*dt*3)/dd,nx=w.x+dx*k,ny=w.y+dy*k;if(walk(tileOf(nx),tileOf(ny))){w.x=nx;w.y=ny}}}/* two wagons never sit on top of each other */if(o.amove)o.amove=false;if(o.k==='attack'){w.order={k:'idle'};w.path=null;return}
  if(o.k==='move'){if(!o.wgAuto&&W.st!=='out'){W.st='out';W.px=null}doMove(w,o,d,dt);
   if(W.st==='home'&&W.robT&&gameTime>=W.robT){W.robT=null;if(nightK()>.5&&wgLoad(w)>=40){if(!wgGuarded(w)){const lw=Math.floor((W.load.w||0)/2),ls=Math.floor((W.load.s||0)/2);W.load.w-=lw;W.load.s-=ls;if(HK.wagonRob)HK.wagonRob(w,lw,ls,false)}else if(HK.wagonRob)HK.wagonRob(w,0,0,true)}}
   return}
