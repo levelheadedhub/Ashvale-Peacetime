@@ -85,6 +85,8 @@ const B={
  road:{name:'Cobbled Road',w:1,h:1,hp:1,armor:0,cost:{g:0,w:0,s:5},time:1,sight:1,line:1,desc:'Everyone travels faster on cobbles, laborers and settlers most of all. Drag along the ground to lay it.'},
  flowers:{name:'Flower Bed',w:1,h:1,hp:40,armor:0,cost:{g:5,w:5},time:4,sight:2,legacy:1,desc:'A bed of bright flowers. Cheap and cheerful: each one lifts the people a little.'},
  board:{name:'Notice Board',w:1,h:1,hp:120,armor:1,cost:{g:0,w:0},time:1,sight:3,desc:'Posted by the campfire: the wage the crown pays, and whether it is hiring. Newcomers read it, and the better the pay, the more of them sign on as laborers instead of taking a farm.'},/* Ashvale (Dec 20) */
+ pen:{name:'Livestock Pen',w:3,h:3,hp:300,armor:1,cost:{g:120,w:60},time:25,sight:3,desc:'A fenced pen. Buy cows for it one at a time, 60 gold each, up to six; each feeds three of the crown’s men. No blight, drought or deer, but wolves come at night unless a torch, a wall or a guard is close by. One laborer tends it.'},
+ ditch:{name:'Ditch',w:1,h:1,hp:1,armor:0,cost:{g:4,w:0},time:1,sight:1,desc:'Leads river water to the wheat. Nobody can cross it without a road or a bridge over it.'},/* Ashvale (Dec 21) */
  field:{name:'Wheat Field',w:1,h:1,hp:1,armor:0,cost:{g:6,w:0},time:1,sight:1,desc:'The crown’s wheat, sown tile by tile. Every two tiles of ripe wheat feed one of the crown’s men.'},/* Ashvale (Dec 21) */
  torch:{name:'Torch',w:1,h:1,hp:120,armor:1,cost:{g:0,w:20},time:6,sight:7,light:4,desc:'Lights the dark and keeps watch: clears the fog around it and lets you see far at night. Night creatures shun its light.'},
  wall:{name:'Palisade',w:1,h:1,hp:220,armor:3,cost:{g:0,w:15},time:5,sight:2,desc:'A timber palisade. Wolves, bears and night creatures can’t get through it: wall in the homes and fields to keep them safe.'}
@@ -92,7 +94,7 @@ const B={
 for(const k in B)B[k].time=Math.round(B[k].time*1.25);// buildings take a bit longer to raise
 const ATK_K=1.6;// troops strike this much more often, each blow this much lighter (same damage over time, armour included): busier fights
 for(const k in U)if(!U[k].siege&&!U[k].bOnly&&U[k].cd)U[k].cd=Math.round(U[k].cd*1.8/ATK_K*100)/100;// swings and shots come 1.8x slower: fights last longer when armies meet
-const BUILDS=['field','farm','barracks','stable','tower','torch','wall','road','bridge','forge','chapel','workshop','keep','roost','tavern','market','statue','sages','well','school','flowers','granary','mill','guild','alms','tilt','taxhouse','dungeon','hunt','toll'];// the last three are legacy builds, only offered in peace after victory
+const BUILDS=['field','pen','ditch','farm','barracks','stable','tower','torch','wall','road','bridge','forge','chapel','workshop','keep','roost','tavern','market','statue','sages','well','school','flowers','granary','mill','guild','alms','tilt','taxhouse','dungeon','hunt','toll'];// the last three are legacy builds, only offered in peace after victory
 const DIFFS={
  easy:{pushAt:1200,pushGap:300,pushMin:18,label:'Recruit',popCap:80,scout0:160,sGap:110,sGrow:420,sMax:2,dragons:1,forgeAt:560,citAt:900,mult:.75,workers:8,arch:.3,stableAt:620,towerAt:420,towers:1,bar2:99999,firstWave:400,wave0:4,grow:2,gap:160},
  normal:{pushAt:960,pushGap:270,pushMin:22,label:'Veteran',popCap:80,scout0:105,sGap:85,sGrow:300,sMax:4,dragons:2,forgeAt:380,citAt:660,mult:1,workers:11,arch:.4,stableAt:420,towerAt:300,towers:1,bar2:620,firstWave:270,wave0:6,grow:2,gap:105},
@@ -1360,7 +1362,7 @@ function doBuild(u,o,d,dt){
   // paving takes a laborer a few seconds a tile: pay when he starts, the cobbles go down when he's done
   if(o.type==='bridge'){const i=idx(o.tx,o.ty);u.path=null;
    if(terrain[i]!==2||isBridge(i)){nextBuild(u,o);return}
-   if(!tech[u.team].citadel){note(u.team,'Needs a '+rsName('citadel',u.team));u.order={k:'idle'};return}
+   if(!tech[u.team].citadel&&!(HK.isDitch&&HK.isDitch(i))){note(u.team,'Needs a '+rsName('citadel',u.team));u.order={k:'idle'};return}/* a plank bridge over a ditch needs no Citadel (Dec 21) */
    if(!o.pave){if(!afford(u.team,costOf('bridge',u.team))){note(u.team,'Not enough timber for the bridge');u.order={k:'idle'};return}spend(u.team,costOf('bridge',u.team));o.pave=1e-3}
    u.fa=Math.atan2((o.ty+.5)*T-u.y,(o.tx+.5)*T-u.x);u.chop=(u.chop||0)+dt;o.pave+=dt*bm(u.team)/BRIDGE_T;
    if(Math.random()<dt*1.2)HK.fx({k:'puff',x:(o.tx+.2+Math.random()*.6)*T,y:(o.ty+.3+Math.random()*.5)*T,t:0,d:.5});
@@ -1368,11 +1370,11 @@ function doBuild(u,o,d,dt){
     if(o.queue&&o.queue.length){const n=o.queue.shift();u.order={k:'build',type:'bridge',tx:n[0],ty:n[1],queue:o.queue,dir:o.dir}}else u.order={k:'idle'}}
    return}
   if(o.type==='road'){const i=idx(o.tx,o.ty);u.path=null;
-   const RK=roadKind(u.team);if(deco[i]===10||deco[i]===RK||terrain[i]!==0||occ[i]){nextBuild(u,o);return}
+   const RK=roadKind(u.team),DT=HK.isDitch&&HK.isDitch(i)&&terrain[i]===2&&!(deco[i]>=30&&deco[i]<=31);if(deco[i]===10||deco[i]===RK||(terrain[i]!==0&&!DT)||occ[i]){nextBuild(u,o);return}/* a road can be laid over a ditch (Dec 21) */
    if(!o.pave){if(!afford(u.team,costOf('road',u.team))){note(u.team,'Not enough stone to lay cobbles');u.order={k:'idle'};return}spend(u.team,costOf('road',u.team));o.pave=1e-3}
    u.fa=Math.atan2((o.ty+.5)*T-u.y,(o.tx+.5)*T-u.x);u.chop=(u.chop||0)+dt;o.pave+=dt*bm(u.team)/(RK===10?ROAD_T:ROAD_T*.5);
    if(Math.random()<dt*1.5)HK.fx({k:'puff',x:(o.tx+.2+Math.random()*.6)*T,y:(o.ty+.3+Math.random()*.5)*T,t:0,d:.5});
-   if(o.pave>=1){deco[i]=RK;if(u.team===0&&typeof stats!=='undefined'&&stats){stats.roadN=(stats.roadN||0)+1;const L=stats.roadT||(stats.roadT=[]);if(!L.includes(i)&&L.length<600)L.push(i)}/* counted for peace and the people's favour */for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inMap(o.tx+dx,o.ty+dy))HK.tile(o.tx+dx,o.ty+dy,idx(o.tx+dx,o.ty+dy));nextBuild(u,o)}
+   if(o.pave>=1){if(DT&&HK.culvert)HK.culvert(i);deco[i]=RK;if(u.team===0&&typeof stats!=='undefined'&&stats){stats.roadN=(stats.roadN||0)+1;const L=stats.roadT||(stats.roadT=[]);if(!L.includes(i)&&L.length<600)L.push(i)}/* counted for peace and the people's favour */for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inMap(o.tx+dx,o.ty+dy))HK.tile(o.tx+dx,o.ty+dy,idx(o.tx+dx,o.ty+dy));nextBuild(u,o)}
    return}
   if(!canPlace(o.tx,o.ty,bd.w,bd.h,0)){if(u.settler){u.settler.site=null;u.order={k:'idle'};u.path=null;return}if(!(o.queue&&o.queue.length))note(u.team,'Something is in the way');nextBuild(u,o);return}
   if(o.type==='keep'&&nearMine(o.tx,o.ty,bd.w,bd.h)){note(u.team,ROCKY);u.order={k:'idle'};return}
