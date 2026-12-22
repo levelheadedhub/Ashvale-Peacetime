@@ -24,9 +24,9 @@ const U={
 const BASE={guard:'spear',warden:'spear',ranger:'archer',champion:'knight',giant:'spear'};
 const FEST_LEN=480;
 const RS={
- longhouse:{name:'Hut',cost:{g:0,w:150},time:35},
- manor:{name:'Longhouse',cost:{g:150,w:300},time:60,needs:'longhouse'},
- keephall:{name:'Keep',cost:{g:600,w:400,s:250},time:100,needs:'manor'},
+ longhouse:{name:'Hut',cost:{g:0,w:400,s:150},time:45},
+ manor:{name:'Longhouse',cost:{g:150,w:700,s:350},time:75,needs:'longhouse'},
+ keephall:{name:'Keep',cost:{g:600,w:1200,s:700},time:120,needs:'manor'},
  citadel:{name:'Citadel',cost:{g:1400,w:720,s:400},time:165,reqB:'barracks'},
  castle:{name:'Castle',cost:{g:2200,w:1120,s:700},time:210,needs:'citadel'},
  palace:{name:'Gilded Palace',cost:{g:3000,w:500,s:600},time:120,needs:'castle'},
