@@ -254,7 +254,7 @@ function genPeace(){
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y),j=(nj(x,y)-.5)*.06;E[i]=ne(x,y)*.8+ne2(x,y)*.2+j;M[i]=nm(x,y)*.8+nm2(x,y)*.2-j}
  // biome by share of the land, so every map has all five: the highest ground is highland, then hills; of the rest, the wettest is wetland, then forest
  const q=(a,f)=>{const s=Float32Array.from(a).sort();return s[Math.min(s.length-1,Math.floor(s.length*f))]};
- const eHi=q(E,.88),eHill=q(E,.72);
+ const eHi=Infinity,eHill=q(E,.72);/* all lowland now: no snowy highland, since winter comes with the seasons (Shane, Dec 22) */
  const low=[];for(let i=0;i<N;i++)if(E[i]<eHill)low.push(M[i]);low.sort((a,b)=>a-b);const mWet=low[Math.floor(low.length*.80)],mFor=low[Math.floor(low.length*.46)];
  for(let i=0;i<N;i++)BIO[i]=E[i]>=eHi?4:E[i]>=eHill?2:M[i]>=mWet?3:M[i]>=mFor?1:0;
  deco.fill(0);
