@@ -85,7 +85,7 @@ const B={
  bridge:{name:'Bridge',w:1,h:1,hp:1,armor:0,cost:{g:0,w:20,s:0},time:1,sight:1,line:1,desc:'A wooden bridge over a river: straight across, up to 5 tiles of water, with solid land at both ends. Drag from bank to bank. Needs the Citadel.'},
  road:{name:'Cobbled Road',w:1,h:1,hp:1,armor:0,cost:{g:0,w:0,s:5},time:1,sight:1,line:1,desc:'Everyone travels faster on cobbles, laborers and settlers most of all. Drag along the ground to lay it.'},
  flowers:{name:'Flower Bed',w:1,h:1,hp:40,armor:0,cost:{g:5,w:5},time:4,sight:2,legacy:1,desc:'A bed of bright flowers. Cheap and cheerful: each one lifts the people a little.'},
- board:{name:'Notice Board',w:1,h:1,hp:120,armor:1,cost:{g:0,w:20},time:8,sight:3,desc:'Stands by the Town Center, where every newcomer comes first. Two signs: while Laborers or Guards says Hiring, newcomers sign on for a fixed wage instead of taking a farm.'},/* Ashvale (Dec 20) */
+ board:{name:'Notice Board',w:1,h:1,hp:120,armor:1,cost:{g:0,w:20},time:8,sight:3,desc:'Stands by the Town Center, where every family comes first. While Laborers or Guards says Hiring, each new family’s eldest son signs on for a fixed wage.'},/* Ashvale (Dec 20) */
  pen:{name:'Livestock Pen',w:3,h:3,hp:300,armor:1,cost:{g:120,w:60},time:25,sight:3,desc:'Up to six beasts, any mix. A laborer tends it. A torch nearby keeps wolves off.'},
  ditch:{name:'Ditch',w:1,h:1,hp:1,armor:0,cost:{g:4,w:0},time:1,sight:1,desc:'Leads river water to the wheat. Nobody can cross it without a road or a bridge over it.'},/* Ashvale (Dec 21) */
  field:{name:'Wheat Field',w:1,h:1,hp:1,armor:0,cost:{g:6,w:0},time:1,sight:1,desc:'The crown’s wheat, sown tile by tile. Every four tiles of ripe wheat feed one of the crown’s men.'},/* Ashvale (Dec 21) */
