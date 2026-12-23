@@ -514,7 +514,7 @@ function canPlace(tx,ty,w,h,margin){
  for(let y=ty-margin;y<ty+h+margin;y++)for(let x=tx-margin;x<tx+w+margin;x++){
   const inner=x>=tx&&x<tx+w&&y>=ty&&y<ty+h;
   if(!inMap(x,y))return false;const i=idx(x,y);
-  if(inner){if(terrain[i]!==0||occ[i]!==0||(HK.isField&&HK.isField(i))||(HK.isRoadIn&&HK.isRoadIn(i)))return false}else if(occ[i]!==0)return false;
+  if(inner){if(terrain[i]!==0||occ[i]!==0||(HK.isField&&HK.isField(i))||(HK.isRoadIn&&HK.isRoadIn(i))||(HK.isGrave&&HK.isGrave(i)))return false}else if(occ[i]!==0)return false;
  }
  // buildings keep a tile of dry land between them and open water (the drawn shoreline would cut into them); walls may still line a bank
  if(w*h>1)for(let y=ty-1;y<=ty+h;y++)for(let x=tx-1;x<=tx+w;x++)if(inMap(x,y)&&terrain[idx(x,y)]===2)return false;
