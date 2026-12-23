@@ -67,6 +67,7 @@ const B={
  tavern:{name:'Tavern',w:3,h:3,hp:700,armor:3,cost:{g:800,w:300},time:45,sight:5,legacy:1,desc:'Where the people blow off steam. It sees no trade and costs the crown to run, but the people love it. Build more across the realm: each one far from the others cheers them more.'},
  garden:{name:'Royal Garden',w:4,h:4,hp:700,armor:2,cost:{g:0,w:0},time:35,sight:4,desc:'Flower beds, clipped hedges and a fountain, raised at thy spouse\u2019s wish.'},
  market:{name:'Marketplace',w:3,h:3,hp:900,armor:3,cost:{g:500,w:200,s:50},time:45,sight:6,legacy:1,desc:'The farmers sell what they grow beyond their own table, and townsfolk spend their coin at the stalls. The crown takes a cut: the bigger the town, the more it earns. A growing town soon asks for one.'},
+ healer:{name:'Healer’s Hut',w:2,h:2,hp:360,armor:2,cost:{g:90,w:120},time:30,sight:4,desc:'An old woman, her herbs and her pots. The sick come here and walk out well, and fever spreads half as fast.'},
  hlodge:{name:'Hunter’s Lodge',w:2,h:2,hp:400,armor:2,cost:{g:60,w:140},time:30,sight:6,desc:'A hunter brings deer home to the stores.'},
  granary:{name:'Granary',w:2,h:2,hp:500,armor:3,cost:{g:80,w:160},time:30,sight:3,legacy:1,reign:1,desc:'A round stone storehouse for grain. Bread in the larders keeps the farmers calm.'},
  mill:{name:'Flour Mill',w:2,h:2,hp:420,armor:3,cost:{g:220,w:240,s:80},time:34,sight:4,legacy:1,desc:'A windmill among the farms grinds the settlers’ grain into flour, which sells for more than grain: the field tax brings in a quarter more. Build it near the settlers’ fields.'},
@@ -95,7 +96,7 @@ const B={
 for(const k in B)B[k].time=Math.round(B[k].time*1.25);// buildings take a bit longer to raise
 const ATK_K=1.6;// troops strike this much more often, each blow this much lighter (same damage over time, armour included): busier fights
 for(const k in U)if(!U[k].siege&&!U[k].bOnly&&U[k].cd)U[k].cd=Math.round(U[k].cd*1.8/ATK_K*100)/100;// swings and shots come 1.8x slower: fights last longer when armies meet
-const BUILDS=['board','field','pen','ditch','farm','barracks','stable','tower','torch','wall','road','bridge','forge','chapel','workshop','keep','roost','tavern','market','statue','sages','well','school','flowers','granary','mill','guild','alms','tilt','taxhouse','dungeon','hunt','toll','hlodge'];// the last three are legacy builds, only offered in peace after victory
+const BUILDS=['board','field','pen','ditch','farm','barracks','stable','tower','torch','wall','road','bridge','forge','chapel','workshop','keep','roost','tavern','market','statue','sages','well','school','flowers','granary','mill','guild','alms','tilt','taxhouse','dungeon','hunt','toll','hlodge','healer'];// the last three are legacy builds, only offered in peace after victory
 const DIFFS={
  easy:{pushAt:1200,pushGap:300,pushMin:18,label:'Recruit',popCap:80,scout0:160,sGap:110,sGrow:420,sMax:2,dragons:1,forgeAt:560,citAt:900,mult:.75,workers:8,arch:.3,stableAt:620,towerAt:420,towers:1,bar2:99999,firstWave:400,wave0:4,grow:2,gap:160},
  normal:{pushAt:960,pushGap:270,pushMin:22,label:'Veteran',popCap:80,scout0:105,sGap:85,sGrow:300,sMax:4,dragons:2,forgeAt:380,citAt:660,mult:1,workers:11,arch:.4,stableAt:420,towerAt:300,towers:1,bar2:620,firstWave:270,wave0:6,grow:2,gap:105},
