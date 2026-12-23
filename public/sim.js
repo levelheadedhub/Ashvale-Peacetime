@@ -85,7 +85,7 @@ const B={
  bridge:{name:'Bridge',w:1,h:1,hp:1,armor:0,cost:{g:0,w:20,s:0},time:1,sight:1,line:1,desc:'A wooden bridge over a river: straight across, up to 5 tiles of water, with solid land at both ends. Drag from bank to bank. Needs the Citadel.'},
  road:{name:'Cobbled Road',w:1,h:1,hp:1,armor:0,cost:{g:0,w:0,s:5},time:1,sight:1,line:1,desc:'Everyone travels faster on cobbles, laborers and settlers most of all. Drag along the ground to lay it.'},
  flowers:{name:'Flower Bed',w:1,h:1,hp:40,armor:0,cost:{g:5,w:5},time:4,sight:2,legacy:1,desc:'A bed of bright flowers. Cheap and cheerful: each one lifts the people a little.'},
- board:{name:'Notice Board',w:1,h:1,hp:120,armor:1,cost:{g:0,w:20},time:8,sight:3,desc:'Posted by the campfire: the wage the crown pays, and whether it is hiring. Newcomers read it, and the better the pay, the more of them sign on as laborers instead of taking a farm.'},/* Ashvale (Dec 20) */
+ board:{name:'Notice Board',w:1,h:1,hp:120,armor:1,cost:{g:0,w:20},time:8,sight:3,desc:'Stands by the Town Center, where every newcomer comes first. Two signs: while Laborers or Guards says Hiring, newcomers sign on for a fixed wage instead of taking a farm.'},/* Ashvale (Dec 20) */
  pen:{name:'Livestock Pen',w:3,h:3,hp:300,armor:1,cost:{g:120,w:60},time:25,sight:3,desc:'Up to six beasts, any mix. A laborer tends it. A torch nearby keeps wolves off.'},
  ditch:{name:'Ditch',w:1,h:1,hp:1,armor:0,cost:{g:4,w:0},time:1,sight:1,desc:'Leads river water to the wheat. Nobody can cross it without a road or a bridge over it.'},/* Ashvale (Dec 21) */
  field:{name:'Wheat Field',w:1,h:1,hp:1,armor:0,cost:{g:6,w:0},time:1,sight:1,desc:'The crown’s wheat, sown tile by tile. Every four tiles of ripe wheat feed one of the crown’s men.'},/* Ashvale (Dec 21) */
@@ -1453,7 +1453,7 @@ function spawnFrom(b,type){
 // every troop is open to players on every difficulty; the computer opponent keeps its own per-difficulty limits
 const WAR_SELL=['barracks','stable','forge','workshop','roost'];
 const peaceOn=team=>team===0&&typeof __peaceOn==='function'&&__peaceOn();// thy realm at peace: no soldiers trained, no war upgrades
-function trainsFor(b){if(peaceOn(b.team))return b.type==='keep'?(HK.fresh&&HK.fresh()&&b.team===0?(hallLv(b.team)<2?[]:['guard']):hallLv(b.team)<1?[]:hallLv(b.team)<2?['worker']:['worker','guard']):[];/* Peacetime: laborers are hired from the settlers, never trained (Shane, Dec 20) *//* nobody is trained at a campfire: the travellers are all there is *//* at peace the Keep trains guards; the Barracks is a war building, to be pulled down (Shane, Nov 26) */const L=[...(B[b.type].trains||[])];if(b.type==='keep')L.push('giant');return L}
+function trainsFor(b){if(peaceOn(b.team))return b.type==='keep'?(HK.fresh&&HK.fresh()&&b.team===0?[]/* Ashvale: guards sign on at the notice board (Shane, Dec 22) */:hallLv(b.team)<1?[]:hallLv(b.team)<2?['worker']:['worker','guard']):[];/* Peacetime: laborers are hired from the settlers, never trained (Shane, Dec 20) *//* nobody is trained at a campfire: the travellers are all there is *//* at peace the Keep trains guards; the Barracks is a war building, to be pulled down (Shane, Nov 26) */const L=[...(B[b.type].trains||[])];if(b.type==='keep')L.push('giant');return L}
 function heroLock(team){if(ents.some(e=>!e.dead&&e.team===team&&(e.type==='giant'||(e.cat==='b'&&e.queue.includes('giant')))))return uName('giant',team)+' already raised';
  if(gameTime<(heroCD[team]||0))return'Returns in '+fmtTime(heroCD[team]-gameTime);return null}
 function train(b,type,quiet){
