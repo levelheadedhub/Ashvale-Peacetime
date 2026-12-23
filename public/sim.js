@@ -1515,12 +1515,12 @@ function plotSpot(home,have,side){const L=home.tx-2,Rt=home.tx+home.w,used=have.
  return null}
 // the yard in front of a cabin (fire pit, hitching rail): open ground, no trees, water or buildings
 const FRONT=(tx,ty,f)=>{for(let y=ty+2;y<=ty+3;y++)for(let x=tx-1;x<=tx+3;x++)if(inMap(x,y))f(x,y,idx(x,y))};
-function frontOpen(tx,ty){let ok=true;FRONT(tx,ty,(x,y,i)=>{if(terrain[i]===1||terrain[i]===2||occ[i])ok=false});return ok}
+function frontOpen(tx,ty){let ok=true;FRONT(tx,ty,(x,y,i)=>{if(terrain[i]===1||terrain[i]===2||terrain[i]===3||occ[i])ok=false});return ok}
 /* relax 1-2: a settler who keeps finding no room settles for less (fewer trees, cabins closer together) */
 function settleSpot(u,relax=0){const k=ents.find(e=>!e.dead&&e.team===u.team&&e.type==='keep')||u;
  const near=!!(HK.settleNear&&HK.settleNear()),far=near?10:Math.max(26,MW*.3),span=near?10:Math.max(12,MW*.28);/* Ashvale: families settle within reach of the camp, not out among the wolves (Shane, Dec 23) */
  for(let i=0;i<220;i++){const a=Math.random()*TAU,r=(i<160?far:near?(i<190?16:20):14)+Math.random()*span,tx=Math.round(k.x/T+Math.cos(a)*r),ty=Math.round(k.y/T+Math.sin(a)*r);
-  if(!canPlace(tx,ty,2,2,1)||!canPlace(tx-2,ty,6,2,0)||nearMine(tx-2,ty,6,2))continue;if(!frontOpen(tx,ty))continue;let trees=0;for(let y=ty-3;y<ty+5;y++)for(let x=tx-3;x<tx+5;x++)if(inMap(x,y)&&terrain[idx(x,y)]===1)trees++;
+  if(!canPlace(tx,ty,2,2,1)||!canPlace(tx-2,ty,6,2,0)||nearMine(tx-2,ty,6,2))continue;if(!frontOpen(tx,ty))continue;{let rock=false;for(let y=ty-2;y<ty+6&&!rock;y++)for(let x=tx-4;x<tx+6;x++)if(inMap(x,y)&&terrain[idx(x,y)]===3){rock=true;break}if(rock)continue}/* never hard against the rocks: nobody walks over them or lights a fire on them (Shane, Dec 23) */let trees=0;for(let y=ty-3;y<ty+5;y++)for(let x=tx-3;x<tx+5;x++)if(inMap(x,y)&&terrain[idx(x,y)]===1)trees++;
   if(trees<(relax?0:i<120?6:2))continue;if(dang[idx(tx,ty)]||ents.some(e=>!e.dead&&(e.type==='wyrm'||e.type==='bear')&&Math.hypot(e.x/T-tx,e.y/T-ty)<11))continue;if(ents.some(e=>!e.dead&&(e.type==='cabin'||e.type==='keep'||e.type==='farm')&&Math.hypot(e.tx-tx,e.ty-ty)<(e.type==='cabin'?8-relax*2:7-relax)))continue;
   if(ents.some(e=>e!==u&&!e.dead&&e.settler&&e.settler.site&&Math.hypot(e.settler.site[0]-tx,e.settler.site[1]-ty)<8-relax*2))continue;return[tx,ty]}return null}
 // send a settler to chop at the nearest tree (each load of firewood: +1 for him, +2 timber for the kingdom)
