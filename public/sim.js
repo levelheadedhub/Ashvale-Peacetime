@@ -87,7 +87,7 @@ const B={
  board:{name:'Notice Board',w:1,h:1,hp:120,armor:1,cost:{g:0,w:20},time:8,sight:3,desc:'Posted by the campfire: the wage the crown pays, and whether it is hiring. Newcomers read it, and the better the pay, the more of them sign on as laborers instead of taking a farm.'},/* Ashvale (Dec 20) */
  pen:{name:'Livestock Pen',w:3,h:3,hp:300,armor:1,cost:{g:120,w:60},time:25,sight:3,desc:'Up to six beasts, any mix. A laborer tends it. A torch nearby keeps wolves off.'},
  ditch:{name:'Ditch',w:1,h:1,hp:1,armor:0,cost:{g:4,w:0},time:1,sight:1,desc:'Leads river water to the wheat. Nobody can cross it without a road or a bridge over it.'},/* Ashvale (Dec 21) */
- field:{name:'Wheat Field',w:1,h:1,hp:1,armor:0,cost:{g:6,w:0},time:1,sight:1,desc:'The crown’s wheat, sown tile by tile. Every two tiles of ripe wheat feed one of the crown’s men.'},/* Ashvale (Dec 21) */
+ field:{name:'Wheat Field',w:1,h:1,hp:1,armor:0,cost:{g:6,w:0},time:1,sight:1,desc:'The crown’s wheat, sown tile by tile. Every four tiles of ripe wheat feed one of the crown’s men.'},/* Ashvale (Dec 21) */
  torch:{name:'Torch',w:1,h:1,hp:120,armor:1,cost:{g:0,w:20},time:6,sight:7,light:4,desc:'Lights the dark and keeps watch: clears the fog around it and lets you see far at night. Night creatures shun its light.'},
  wall:{name:'Palisade',w:1,h:1,hp:220,armor:3,cost:{g:0,w:15},time:5,sight:2,desc:'A timber palisade. Wolves, bears and night creatures can’t get through it: wall in the homes and fields to keep them safe.'}
 };
