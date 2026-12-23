@@ -1079,7 +1079,7 @@ let WW={at:0,done:false};
 function wwSpot(far,near){far=far||12;near=near||6;for(let tries=0;tries<500;tries++){const x=(rng()*MW)|0,y=(rng()*MH)|0;if(!walk(x,y)||terrain[idx(x,y)]!==0)continue;
   let wood=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(inMap(x+dx,y+dy)&&terrain[idx(x+dx,y+dy)]===1)wood++;
   if(wood<near)continue;const cx=(x+.5)*T,cy=(y+.5)*T;
-  if(ents.some(e=>!e.dead&&((e.cat==='b'&&rectDist(cx,cy,e)<far*T)||(e.cat==='u'&&e.team>=0&&Math.hypot(e.x-cx,e.y-cy)<9*T))))continue;return[cx,cy]}return null}
+  if(ents.some(e=>!e.dead&&((e.cat==='b'&&rectDist(cx,cy,e)<far*T)||(e.cat==='u'&&e.team>=0&&Math.hypot(e.x-cx,e.y-cy)<9*T))))continue;if(HK.nearRoadIn&&HK.nearRoadIn(cx,cy))continue;return[cx,cy]}return null}
 function wwTick(dt){
  if(WW.done||gameTime<WW.at||nightK()>.3)return;
  let w=ents.find(e=>!e.dead&&e.type==='woodwose');
