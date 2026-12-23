@@ -1518,8 +1518,8 @@ const FRONT=(tx,ty,f)=>{for(let y=ty+2;y<=ty+3;y++)for(let x=tx-1;x<=tx+3;x++)if
 function frontOpen(tx,ty){let ok=true;FRONT(tx,ty,(x,y,i)=>{if(terrain[i]===1||terrain[i]===2||occ[i])ok=false});return ok}
 /* relax 1-2: a settler who keeps finding no room settles for less (fewer trees, cabins closer together) */
 function settleSpot(u,relax=0){const k=ents.find(e=>!e.dead&&e.team===u.team&&e.type==='keep')||u;
- const far=Math.max(26,MW*.3),span=Math.max(12,MW*.28);
- for(let i=0;i<220;i++){const a=Math.random()*TAU,r=(i<160?far:14)+Math.random()*span,tx=Math.round(k.x/T+Math.cos(a)*r),ty=Math.round(k.y/T+Math.sin(a)*r);
+ const near=!!(HK.settleNear&&HK.settleNear()),far=near?10:Math.max(26,MW*.3),span=near?10:Math.max(12,MW*.28);/* Ashvale: families settle within reach of the camp, not out among the wolves (Shane, Dec 23) */
+ for(let i=0;i<220;i++){const a=Math.random()*TAU,r=(i<160?far:near?(i<190?16:20):14)+Math.random()*span,tx=Math.round(k.x/T+Math.cos(a)*r),ty=Math.round(k.y/T+Math.sin(a)*r);
   if(!canPlace(tx,ty,2,2,1)||!canPlace(tx-2,ty,6,2,0)||nearMine(tx-2,ty,6,2))continue;if(!frontOpen(tx,ty))continue;let trees=0;for(let y=ty-3;y<ty+5;y++)for(let x=tx-3;x<tx+5;x++)if(inMap(x,y)&&terrain[idx(x,y)]===1)trees++;
   if(trees<(relax?0:i<120?6:2))continue;if(dang[idx(tx,ty)]||ents.some(e=>!e.dead&&(e.type==='wyrm'||e.type==='bear')&&Math.hypot(e.x/T-tx,e.y/T-ty)<11))continue;if(ents.some(e=>!e.dead&&(e.type==='cabin'||e.type==='keep'||e.type==='farm')&&Math.hypot(e.tx-tx,e.ty-ty)<(e.type==='cabin'?8-relax*2:7-relax)))continue;
   if(ents.some(e=>e!==u&&!e.dead&&e.settler&&e.settler.site&&Math.hypot(e.settler.site[0]-tx,e.settler.site[1]-ty)<8-relax*2))continue;return[tx,ty]}return null}
@@ -1541,7 +1541,8 @@ function settlerTick(u,dt){const S=u.settler;if(u.shel)return false;/* running f
  if(o&&o.k==='move'){const m=Math.hypot(u.x-(u.skX||0),u.y-(u.skY||0));if(m>T*.5){u.skX=u.x;u.skY=u.y;u.skT=0}else if((u.skT=(u.skT||0)+dt)>1.5){/* turn round quickly when blocked (Shane, Nov 30) */u.skT=0;u.order={k:'idle'};u.path=null;S.ride=false;return false}}else u.skT=0;
  if(S.consort)return consortTick(u,dt);
  if(u.pet&&!u.hidden&&u.team===0){u.path=null;u.mv=0;return true}/* a villager with a petition stops and waits for the king, so he's easy to tap, even on horseback (Shane, Nov 24) */
- if(S.plot&&S.home!=null&&!S.fallow){S.crop=(S.crop||0)+dt*S.plot*15/60;if(S.crop>=1){const n=Math.floor(S.crop);S.crop-=n;S.gold=(S.gold||0)+n}
+ if(u.team===0&&S.home==null&&S.site&&HK.earlyTax&&HK.earlyTax()){S.taxF=(S.taxF||0)+dt*PLOT_TAX*TAXF/60;if(S.taxF>=1&&R[0]){const n=Math.floor(S.taxF);S.taxF-=n;R[0].g+=n;if(stats)stats.tax=(stats.tax||0)+n}}/* Ashvale: a family pays its field tax from the day it picks its plot (Shane, Dec 23) */
+  if(S.plot&&S.home!=null&&!S.fallow){S.crop=(S.crop||0)+dt*S.plot*15/60;if(S.crop>=1){const n=Math.floor(S.crop);S.crop-=n;S.gold=(S.gold||0)+n}
   // the kingdom takes a small share of every settler field, so there's still income once the mines run dry
   {const due=dt*S.plot*PLOT_TAX*(u.team===0?TAXF*(typeof WED!=='undefined'&&WED&&WEDPERK==='farmer'?1.25:1):1)/60,hf=u.team===0&&HK.taxHide?HK.taxHide():0;S.taxF=(S.taxF||0)+due*(1-hf);if(hf&&HK.taxHid)HK.taxHid(due*hf)}/* in a big town some families hide their field tax (Dec 20) */if(S.taxF>=1&&R[u.team]){const n=Math.floor(S.taxF);S.taxF-=n;R[u.team].g+=n;if(u.team===0&&stats)stats.tax=(stats.tax||0)+n}}
  if(!u.hidden&&(o.k==='build'||o.k==='move')){if(Math.hypot(u.x-(S.lx||0),u.y-(S.ly||0))>T*.4){S.lx=u.x;S.ly=u.y;S.stk=0}else if((S.stk=(S.stk||0)+dt)>8){S.stk=0;if(o.k==='build'&&o.type==='cabin')S.site=null;u.order={k:'idle'};u.path=null;return true}}
