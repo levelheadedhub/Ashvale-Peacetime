@@ -931,7 +931,7 @@ function bolt(){let cx=0,cy=0;for(let k=0;k<20;k++){cx=(2+rng()*(MW-4))*T;cy=(2+
    A keep is battered but never brought below a third of its walls by the wind alone. Flyers are caught too: whirled round, hurt and flung out, still aloft. */
 let TORN=null,tornT=720,TSTRIKE=false;const TORN_CALM=6*T;// near the funnel the wind and rain snuff fires and lightning won't kindle a building; farther off it burns as usual
 function tornTick(dt){if(CLASSIC||LP().noTorn)return;
- if(!TORN){tornT-=dt;if(tornT>0)return;tornT=60;if(rng()<1/28)tornSpawn();return}
+ if(!TORN){tornT-=dt;if(tornT>0)return;tornT=60;if(rng()<1/28&&!(HK.noTorn&&HK.noTorn()))tornSpawn();return}/* no tornadoes in the snow (Shane, Dec 23) */
  const o=TORN;o.t+=dt;
  if(o.ph==='form'){if(o.t>=(typeof __balloon==='function'&&__balloon()?40:15)){o.ph='go';o.t=0;for(const t of [0,1])HK.note(t,'The tornado has touched down!',true)}return}
  if(o.ph==='go'){o.a+=(rng()-.5)*1.4*dt+Math.sin(gameTime*.3+o.seed)*.25*dt;const sp=o.sp*T;
