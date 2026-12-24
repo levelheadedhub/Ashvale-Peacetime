@@ -594,7 +594,7 @@ function goTo(u,t){
 }
 function stepPath(u,dt,sp){
  if(!u.path||u.pi>=u.path.length)return true;
- let step=sp*dt*(BOON&&!PVP&&u.team===0&&u.type==='worker'?2:1);{const ti=idx(clamp(tileOf(u.x),0,MW-1),clamp(tileOf(u.y),0,MH-1));if(terrain[ti]===4&&!(U[u.type]&&U[u.type].fly))step*=.6;else if(deco&&(deco[ti]===10||deco[ti]===2)&&!(U[u.type]&&U[u.type].fly))step*=u.type==='worker'?(deco[ti]===10?1.6:1.3):deco[ti]===10?1.3:1.15;/* laborers and settlers: +30% on dirt, +60% on cobbles (Shane, Nov 24); troops +15% / +30% */else if(LAND==='peaks'&&deco[ti]!==23&&terrain[ti]!==6&&u.cat==='u'&&u.type!=='worker'&&!(U[u.type]&&U[u.type].fly))step*=RAIN.on&&RAIN.snow?.65:.85;else if(BIO&&BIO[ti]===4&&deco[ti]!==23&&!(U[u.type]&&U[u.type].fly))step*=.75}if(u.sick)step*=.55;/* a man down with the fever shuffles (Shane, Dec 21) *//* Ashvale's highland: everyone wades the snow off the roads (Dec 20) *//* deep snow: troops wade (roads are cleared); a snowstorm makes it worse */
+ let step=sp*dt*(BOON&&!PVP&&u.team===0&&u.type==='worker'?2:1);{const ti=idx(clamp(tileOf(u.x),0,MW-1),clamp(tileOf(u.y),0,MH-1));if(terrain[ti]===4&&!(U[u.type]&&U[u.type].fly))step*=.6;else if(deco&&(deco[ti]===10||deco[ti]===2)&&!(U[u.type]&&U[u.type].fly))step*=u.type==='worker'?(deco[ti]===10?1.6:1.3):deco[ti]===10?1.3:1.15;/* laborers and settlers: +30% on dirt, +60% on cobbles (Shane, Nov 24); troops +15% / +30% */else if(LAND==='peaks'&&deco[ti]!==23&&terrain[ti]!==6&&u.cat==='u'&&u.type!=='worker'&&!(U[u.type]&&U[u.type].fly))step*=RAIN.on&&RAIN.snow?.65:.85;else if(BIO&&BIO[ti]===4&&deco[ti]!==23&&!(U[u.type]&&U[u.type].fly))step*=.75}if(u.sick)step*=.55;if(u.chill)step*=.75;/* the cold slows a man (Shane, Dec 23) *//* a man down with the fever shuffles (Shane, Dec 21) *//* Ashvale's highland: everyone wades the snow off the roads (Dec 20) *//* deep snow: troops wade (roads are cleared); a snowstorm makes it worse */
  while(step>0&&u.pi<u.path.length){
   const p=u.path[u.pi],dx=p[0]-u.x,dy=p[1]-u.y,d=Math.hypot(dx,dy);
   if(d<=step){u.x=p[0];u.y=p[1];u.pi++;step-=d}
@@ -974,15 +974,15 @@ function mkWolf(x,y){const C=CR.wolf,tx=tileOf(x),ty=tileOf(y);if(!inMap(tx,ty)|
  addEnt({cat:'c',type:'wolf',team:-1,x,y,hp:C.hp,maxHp:C.hp,fa:rng()*TAU,anim:0,mv:false,wt:rng()*4,go:0,run:0,rest:0,sc:rng()*.5,hurt:0,cd:0,lunge:0,born:gameTime,den:WOLF.den,ox:(rng()-.5)*T*3,oy:(rng()-.5)*T*3})}
 function packCall(c,t){for(const e of ents)if(!e.dead&&e.type==='wolf'&&e!==c&&!e.tgt&&!(e.flee>0)&&(e.x-c.x)**2+(e.y-c.y)**2<(11*T)**2)e.tgt=t.id}
 function updWolf(c,dt){
- const C=CR.wolf,night=nightK()>.5,den=c.den||WOLF.den||{x:c.x,y:c.y};c.cd-=dt;if(c.lunge>0)c.lunge-=dt;
+ const C=CR.wolf,night=nightK()>.5,den=c.den||WOLF.den||{x:c.x,y:c.y},wW=night&&HK.wolfWinter&&HK.wolfWinter()?2.2:1;/* hungry winter wolves range down to the cabins (Shane, Dec 23) */c.cd-=dt;if(c.lunge>0)c.lunge-=dt;
  for(const o of ents){if(o===c||o.dead||o.type!=='wolf')continue;const dx=c.x-o.x,dy=c.y-o.y,d2=dx*dx+dy*dy,m=C.r*1.7;if(d2<m*m&&d2>.01){const d=Math.sqrt(d2),p=(m-d)*.5;const nx=c.x+dx/d*p,ny=c.y+dy/d*p;if(walk(tileOf(nx),tileOf(ny))){c.x=nx;c.y=ny}}}// packmates don't stand on top of each other
  c.fs=(c.fs||0)-dt;if(c.fs<=0){c.fs=.4;for(const e of ents)if(bearFears(e)&&(e.x-c.x)**2+(e.y-c.y)**2<(7*T)**2){c.flee=2.5+Math.random();c.fx=e.x;c.fy=e.y;c.tgt=0;break}}
  if(c.flee>0){c.flee-=dt;const a=Math.atan2(c.y-c.fy,c.x-c.fx)+(Math.random()-.5)*.5;if(!critStep(c,a,C.run,dt))critStep(c,a+(Math.random()<.5?1.2:-1.2),C.run,dt);return}
  {const L=night&&inLight(c.x,c.y,0);if(L){c.tgt=0;const a=Math.atan2(c.y-L[1],c.x-L[0]);if(!critStep(c,a,C.run,dt))critStep(c,a+(rng()<.5?1.6:-1.6),C.run,dt);return}}/* caught in firelight (a torch lit beside it, or it chased prey in): it runs straight out, rather than freezing because every step is into the light (Shane, Nov 27) */
  let t=c.tgt&&byId.get(c.tgt);
  // break off: target gone, ran too far from the den, or the prey reached firelight
- if(t&&(t.dead||t.hidden||Math.hypot(c.x-den.x,c.y-den.y)>C.leash*T*(night?1.5:.6)||inLight(t.x,t.y,4))){t=null;c.tgt=0;c.back=night?0:1}
- if(!t){c.sc-=dt;if(c.sc<=0){c.sc=.45;let bd=((night?C.aggro:2.6)*T)**2;
+ if(t&&(t.dead||t.hidden||Math.hypot(c.x-den.x,c.y-den.y)>C.leash*T*(night?1.5*wW:.6)||inLight(t.x,t.y,4))){t=null;c.tgt=0;c.back=night?0:1}
+ if(!t){c.sc-=dt;if(c.sc<=0){c.sc=.45;let bd=((night?C.aggro*wW:2.6)*T)**2;
   for(const e of ents){if(e.dead||e.cat!=='u'||e.team<0||e.hidden||U[e.type].fly||e.type==='giant')continue;const d=(e.x-c.x)**2+(e.y-c.y)**2;if(d<bd&&!inLight(e.x,e.y,4)){bd=d;t=e}}
   if(t){c.tgt=t.id;packCall(c,t);HK.sfxAt('wolf_growl',c.x,c.y)}}}
  if(t){const d=Math.hypot(t.x-c.x,t.y-c.y),reach=C.r+U[t.type].r+5;
@@ -1299,7 +1299,7 @@ function doGather(u,o,d,dt){
   if(o.res==='w'&&o.at==null)o.at=i;/* where thou sent him: he stays near there */
    if(terrain[i]!==kind){const k=o.res==='w'&&(wagonFor(u,null)&&Math.hypot(wagonFor(u,null).x-(o.at%MW+.5)*T,wagonFor(u,null).y-(((o.at/MW)|0)+.5)*T)<WG_NEAR?wagonFor(u,null):nearestKeep(u)),ni=k?homeTree(o.at%MW,(o.at/MW)|0,8,tileOf(k.x),tileOf(k.y)):-1,n2=ni>=0?ni:nearestTree(i%MW,(i/MW)|0,o.res==='t'?6:10,kind);if(ni<0&&o.res==='w'&&n2>=0)o.at=n2;if(n2<0){u.order={k:'idle'};return}o.tile=i=n2;o.ph=null;u.path=null}
   if(o.ph==='work'){
-   u.fa=Math.atan2(((i/MW|0)+.5)*T-u.y,(i%MW+.5)*T-u.x);u.chop=(u.chop||0)+dt;o.tm-=dt*(u.team===0&&!u.settler&&HK.workK?HK.workK()*(HK.gatherK?HK.gatherK():1):1)*(u.sick?.5:1);/* axes and picks from the wagon (Dec 21) *//* well-paid men work faster (Dec 20) */
+   u.fa=Math.atan2(((i/MW|0)+.5)*T-u.y,(i%MW+.5)*T-u.x);u.chop=(u.chop||0)+dt;o.tm-=dt*(u.team===0&&!u.settler&&HK.workK?HK.workK()*(HK.gatherK?HK.gatherK():1):1)*(u.sick?.5:1)*(u.chill?.5:1);/* axes and picks from the wagon (Dec 21) *//* well-paid men work faster (Dec 20) */
    u.pk=(u.pk||0)+dt;if(u.pk>=.9){u.pk=0;HK.sfxAt(o.res==='s'?'pick':'chop',(i%MW+.5)*T,((i/MW|0)+.5)*T,u.team)}
    if(o.tm<=0){if(o.res==='t'){clearThicket(i);u.carry={r:'w',n:Math.round(5*wm(u.team)*(LP().woodMul||1))}}else{treeWood[i]=Math.max(0,treeWood[i]-10);if(treeWood[i]<=0)fellTree(i);
     u.carry={r:o.res,b:BIO?BIO[i]:-1,n:Math.round(10*gm(u.team)*wm(u.team)*(o.res==='s'&&LP().stoneMul||o.res==='w'&&LP().woodMul||1)*(o.res==='s'&&BIO&&BIO[i]===4?1.3:1))}/* highland stone is worth a third more */}u.chop=0;u.order={k:'return',next:{k:'gather',res:o.res,tile:i,at:o.at}};u.path=null}
