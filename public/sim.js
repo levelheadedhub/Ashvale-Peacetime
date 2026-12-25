@@ -1040,7 +1040,7 @@ for(const k of ['bear','walker','spider','wight'])CR[k].cd=Math.round(CR[k].cd*1
 // how far a building's fire reaches (the phone draws exactly this)
 function lightR(b){return(b.type==='torch'||(b.type==='cabin'&&b.complete)?B.torch.light:/* every home has a torch by its door (Shane, Nov 30) */b.type==='keep'?5:Math.max(b.w,b.h)/2+1.9)*T}
 let litAt=-1,lit=[];
-function inLight(x,y,pad){if(litAt!==gameTime){litAt=gameTime;lit=[];for(const b of ents)if(!b.dead&&b.cat==='b'&&(b.complete||b.type==='cabin')&&b.team>=0)lit.push([b.x,b.type==='torch'?b.y-6:b.y,lightR(b)*.85]);if(peaceOn(0)&&nightK()>.05)for(const u of ents)if(!u.dead&&u.team===0&&u.type==='guard'&&!u.hidden)lit.push([u.x,u.y,T*2.6])}/* in peace the guards carry torches at night: the beasts keep clear of them (Shane, Nov 30) */
+function inLight(x,y,pad){if(litAt!==gameTime){litAt=gameTime;lit=[];for(const b of ents)if(!b.dead&&b.cat==='b'&&(b.complete||b.type==='cabin')&&b.team>=0)lit.push([b.x,b.type==='torch'?b.y-6:b.y,lightR(b)*.85]);if(peaceOn(0)&&nightK()>.05)for(const u of ents)if(!u.dead&&u.team===0&&u.type==='guard'&&!u.hidden)lit.push([u.x,u.y,u.capt&&u.bwatch?T*6:T*2.6]);/* Bram on his night watch: the beasts keep well clear (Shane, Dec 25) */if(HK.bellOn&&HK.bellOn()&&nightK()>.05)for(const b of ents)if(!b.dead&&b.team===0&&b.type==='tower'&&b.complete)lit.push([b.x,b.y,T*6])}/* the Bell Tower rings them off *//* in peace the guards carry torches at night: the beasts keep clear of them (Shane, Nov 30) */
  for(const l of lit)if((l[0]-x)**2+(l[1]-y)**2<(l[2]+(pad||0))**2)return l;return null}
 let monT=0;
 function monTick(dt){monT-=dt;if(monT>0)return;monT=18+Math.random()*12;if(nightK()<.6)return;
@@ -1299,7 +1299,7 @@ function doGather(u,o,d,dt){
   if(o.res==='w'&&o.at==null)o.at=i;/* where thou sent him: he stays near there */
    if(terrain[i]!==kind){const k=o.res==='w'&&(wagonFor(u,null)&&Math.hypot(wagonFor(u,null).x-(o.at%MW+.5)*T,wagonFor(u,null).y-(((o.at/MW)|0)+.5)*T)<WG_NEAR?wagonFor(u,null):nearestKeep(u)),ni=k?homeTree(o.at%MW,(o.at/MW)|0,8,tileOf(k.x),tileOf(k.y)):-1,n2=ni>=0?ni:nearestTree(i%MW,(i/MW)|0,o.res==='t'?6:10,kind);if(ni<0&&o.res==='w'&&n2>=0)o.at=n2;if(n2<0){u.order={k:'idle'};return}o.tile=i=n2;o.ph=null;u.path=null}
   if(o.ph==='work'){
-   u.fa=Math.atan2(((i/MW|0)+.5)*T-u.y,(i%MW+.5)*T-u.x);u.chop=(u.chop||0)+dt;o.tm-=dt*(u.team===0&&!u.settler&&HK.workK?HK.workK()*(HK.gatherK?HK.gatherK():1):1)*(u.sick?.5:1)*(u.chill?.5:1);/* axes and picks from the wagon (Dec 21) *//* well-paid men work faster (Dec 20) */
+   u.fa=Math.atan2(((i/MW|0)+.5)*T-u.y,(i%MW+.5)*T-u.x);u.chop=(u.chop||0)+dt;o.tm-=dt*(u.team===0&&!u.settler&&HK.workK?HK.workK()*(HK.gatherK?HK.gatherK():1):1)*(u.sick?.5:1)*(u.chill?.5:1)*(u.fore?1.25:1);/* Bram watching: +25% (Dec 25) *//* axes and picks from the wagon (Dec 21) *//* well-paid men work faster (Dec 20) */
    u.pk=(u.pk||0)+dt;if(u.pk>=.9){u.pk=0;HK.sfxAt(o.res==='s'?'pick':'chop',(i%MW+.5)*T,((i/MW|0)+.5)*T,u.team)}
    if(o.tm<=0){if(o.res==='t'){clearThicket(i);u.carry={r:'w',n:Math.round(5*wm(u.team)*(LP().woodMul||1))}}else{treeWood[i]=Math.max(0,treeWood[i]-10);if(treeWood[i]<=0)fellTree(i);
     u.carry={r:o.res,b:BIO?BIO[i]:-1,n:Math.round(10*gm(u.team)*wm(u.team)*(o.res==='s'&&LP().stoneMul||o.res==='w'&&LP().woodMul||1)*(o.res==='s'&&BIO&&BIO[i]===4?1.3:1))}/* highland stone is worth a third more */}u.chop=0;u.order={k:'return',next:{k:'gather',res:o.res,tile:i,at:o.at}};u.path=null}
@@ -1395,7 +1395,7 @@ function doBuild(u,o,d,dt){
  if((stepPath(u,dt,d.speed)&&!creep(u,r,dt,d.speed))){u.path=null;o.f=(o.f||0)+1;if(o.f>4){if(!(o.queue&&o.queue.length)&&!selfRun(u))note(u.team,"Can't reach that spot");nextBuild(u,o)}}
 }
 // construction: the builder inside and every laborer helping from outside each add the same progress
-function buildTick(b,dt){const bt2=(b.btime||B[b.type].time)/bm(b.team)/(b.team===0&&HK.workK?HK.workK()*(HK.buildK?HK.buildK():1):1);b.prog+=dt/bt2;/* the Master Builder (Dec 21) */b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.9*dt/bt2)}
+function buildTick(b,dt){const bt2=(b.btime||B[b.type].time)/bm(b.team)/(b.team===0&&HK.workK?HK.workK()*(HK.buildK?HK.buildK():1)*(HK.foreB?HK.foreB(b):1):1);b.prog+=dt/bt2;/* the Master Builder (Dec 21) */b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.9*dt/bt2)}
 /* a moved building: the fee is a share of what it cost, the work half a new build */
 const MOVE_SKIP=new Set(['id','tx','ty','x','y','w','h','prog','complete','builder','moveOf','dead','hurt','blaze','cracked','hp','maxHp','btime','hamT','demoT','demoQ','seen','queue','qt','rally']);
 function moveFee(b){const c=costOf(b.type,b.team)||{};return{g:Math.max(20,Math.round((c.g||0)*.15)),w:0,s:0}}
