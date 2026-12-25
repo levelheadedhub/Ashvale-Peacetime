@@ -1610,7 +1610,7 @@ function settlerTick(u,dt){const S=u.settler;if(u.shel)return false;/* running f
  if(r<.3){const prey=ents.filter(e=>!e.dead&&e.cat==='c'&&(e.type==='deer'||e.type==='rabbit'||(e.type==='bear'&&Math.random()<.05))&&Math.hypot(e.x-u.x,e.y-u.y)<12*T);
   const kp=ents.find(e=>!e.dead&&e.team===u.team&&e.type==='keep'),bears=ents.filter(e=>!e.dead&&e.type==='bear'),far=e=>(!kp||Math.hypot(e.x-kp.x,e.y-kp.y)>18*T)&&(e.type==='bear'||!bears.some(b=>Math.hypot(b.x-e.x,b.y-e.y)<8*T));
   if(prey.length&&prey.some(far)){const pp=prey.filter(far),t=pp[(Math.random()*pp.length)|0];u.order={k:'attack',t:t.id};u.path=null;return false}}
- if(r<.55){let best=-1,bd=1e9;const hx=tileOf(home.x),hy=tileOf(home.y);for(let y=hy-10;y<=hy+10;y++)for(let x=hx-10;x<=hx+10;x++){if(!inMap(x,y)||terrain[idx(x,y)]!==2)continue;const d=Math.hypot(x-hx,y-hy);if(d<bd){bd=d;best=idx(x,y)}}
+ if(r<.55){let best=-1,bd=1e9;const hx=tileOf(home.x),hy=tileOf(home.y);for(let y=hy-10;y<=hy+10;y++)for(let x=hx-10;x<=hx+10;x++){if(!inMap(x,y)||terrain[idx(x,y)]!==2||(HK.isDitch&&HK.isDitch(idx(x,y))))continue;const d=Math.hypot(x-hx,y-hy);if(d<bd){bd=d;best=idx(x,y)}}
   if(best>=0){const wx=best%MW,wy=(best/MW)|0,n=nearestWalk(wx,wy);if(n){S.fish=0;u.order={k:'move',dest:{x:(n[0]+.5)*T,y:(n[1]+.5)*T},fish:{x:(wx+.5)*T,y:(wy+.5)*T}};u.path=null;return false}}}
  const a=Math.random()*TAU,rr=(1.5+Math.random()*5)*T;u.order={k:'move',dest:{x:clamp(home.x+Math.cos(a)*rr,T,MW*T-T),y:clamp(home.y+Math.sin(a)*rr,T,MH*T-T)}};u.path=null;return false}
 // arriving at the water's edge to fish: face the water and stand a while
