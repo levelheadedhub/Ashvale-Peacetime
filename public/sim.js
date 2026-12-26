@@ -466,12 +466,16 @@ function makeThickets(){THORNS=!!LP().thorn&&!CLASSIC;REGROW=[];thornT=5;if(!THO
    const blob=[idx(x,y)];for(let n=0;n<30&&blob.length<7;n++){const b=blob[(rng()*blob.length)|0],d=[[1,0],[-1,0],[0,1],[0,-1]][(rng()*4)|0],nx=b%MW+d[0],ny=((b/MW)|0)+d[1];if(!inMap(nx,ny))continue;const j=idx(nx,ny);
     if(terrain[j]===0&&Math.hypot(nx-kx,ny-ky)>=4&&!mines.some(m=>Math.hypot(m.x/T-nx,m.y/T-ny)<4)&&!blob.includes(j))blob.push(j)}
    if(blob.length<4)continue;for(const j of blob){terrain[j]=7;deco[j]=0}done=true}}}
-function thornTick(dt){if(!THORNS)return;
+function thornTick(dt){if(!THORNS){if(HK.fresh&&HK.fresh())regrowTick();return}regrowTick();
+ if(gameTime<150)return;thornT-=dt;if(thornT>0)return;thornT=4;THORN2(dt)}
+/* felled trees grow back: in Ashvale too, so the forest can keep up with the firewood (Shane, Dec 25) */
+function regrowTick(){const fr=HK.fresh&&HK.fresh();
  for(let k=REGROW.length-1;k>=0;k--){const r=REGROW[k];if(gameTime<r[1])continue;const i=r[0],x=i%MW,y=(i/MW)|0;
-  if(terrain[i]!==0||deco[i]===10||deco[i]===2||occ[i]!==0){REGROW.splice(k,1);continue}
+  if(fr&&HK.winterOn&&HK.winterOn()){r[1]=gameTime+30;continue}/* nothing grows under the snow */
+  if(terrain[i]!==0||deco[i]===10||deco[i]===2||occ[i]!==0||(HK.noRegrow&&HK.noRegrow(i))){REGROW.splice(k,1);continue}
   if(ents.some(e=>!e.dead&&((e.cat==='u'&&!U[e.type].fly&&Math.abs(e.x/T-x-.5)<1&&Math.abs(e.y/T-y-.5)<1)||((e.cat==='b'||e.cat==='m')&&rectDist((x+.5)*T,(y+.5)*T,e)<3.5*T)))){if(ents.some(e=>!e.dead&&(e.cat==='b'||e.cat==='m')&&rectDist((x+.5)*T,(y+.5)*T,e)<3.5*T)){REGROW.splice(k,1);continue}r[1]=gameTime+20;continue}/* never regrow within 3 tiles of a building or mine, so no one gets walled in by new forest */
-  terrain[i]=1;treeWood[i]=50;deco[i]=0;HK.tile(x,y,i);REGROW.splice(k,1)}
- if(gameTime<150)return;thornT-=dt;if(thornT>0)return;thornT=4;
+  terrain[i]=1;treeWood[i]=50;deco[i]=0;HK.tile(x,y,i);REGROW.splice(k,1)}}
+function THORN2(dt){
  const th=[];let open=0;for(let i=0;i<N;i++){if(terrain[i]===7)th.push(i);else if(terrain[i]===0)open++}
  if(!th.length||th.length>open*.14)return;
  const keeps=ents.filter(e=>!e.dead&&e.type==='keep'),near=(x,y)=>{let b=1e9;for(const k of keeps)b=Math.min(b,Math.hypot(k.x/T-x,k.y/T-y));return b};
@@ -482,7 +486,7 @@ function thornTick(dt){if(!THORNS)return;
   const c=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[bx+dx,by+dy]).filter(([x,y])=>inMap(x,y)&&thornOk(idx(x,y)));if(!c.length)continue;
   if(rng()<(push?.8:.4))c.sort((a,b2)=>near(a[0],a[1])-near(b2[0],b2[1]));else c.sort(()=>rng()-.5);// creep toward the kingdoms
   const [x,y]=c[0],j=idx(x,y);terrain[j]=7;deco[j]=0;HK.tile(x,y,j)}}
-function fellTree(i){terrain[i]=0;if(deco)deco[i]=0;treeWood[i]=0;HK.tile(i%MW,(i/MW)|0,i);if(LP().regrow&&!CLASSIC)REGROW.push([i,gameTime+150+rng()*120])}
+function fellTree(i){terrain[i]=0;if(deco)deco[i]=0;treeWood[i]=0;HK.tile(i%MW,(i/MW)|0,i);if(LP().regrow&&!CLASSIC)REGROW.push([i,gameTime+150+rng()*120]);else if(HK.fresh&&HK.fresh())REGROW.push([i,gameTime+240+Math.random()*180])}
 /* ---------- entities ---------- */
 function addEnt(e){e.id=nextId++;ents.push(e);byId.set(e.id,e);return e}
 function setOcc(e,v){const gate=v&&e.type==='toll'&&HK.fresh&&HK.fresh();for(let y=e.ty;y<e.ty+e.h;y++)for(let x=e.tx;x<e.tx+e.w;x++){if(gate&&x===e.tx+1)continue;occ[idx(x,y)]=v}}/* Peacetime: the Toll Gate's opening stays open, so people walk through it (Shane, Dec 20) */
