@@ -96,7 +96,7 @@ const B={
 for(const k in B)B[k].time=Math.round(B[k].time*1.25);// buildings take a bit longer to raise
 const ATK_K=1.6;// troops strike this much more often, each blow this much lighter (same damage over time, armour included): busier fights
 for(const k in U)if(!U[k].siege&&!U[k].bOnly&&U[k].cd)U[k].cd=Math.round(U[k].cd*1.8/ATK_K*100)/100;// swings and shots come 1.8x slower: fights last longer when armies meet
-const BUILDS=['board','field','pen','ditch','farm','barracks','stable','tower','torch','wall','road','bridge','forge','chapel','workshop','keep','roost','tavern','market','statue','sages','well','school','flowers','granary','mill','guild','alms','tilt','taxhouse','dungeon','hunt','toll','hlodge','healer'];// the last three are legacy builds, only offered in peace after victory
+const BUILDS=['board','field','pen','ditch','farm','barracks','stable','tower','torch','wall','road','bridge','forge','chapel','workshop','keep','roost','tavern','market','statue','sages','well','school','flowers','granary','mill','guild','alms','tilt','taxhouse','dungeon','hunt','toll','hlodge','healer','cabin'];// the last three are legacy builds, only offered in peace after victory
 const DIFFS={
  easy:{pushAt:1200,pushGap:300,pushMin:18,label:'Recruit',popCap:80,scout0:160,sGap:110,sGrow:420,sMax:2,dragons:1,forgeAt:560,citAt:900,mult:.75,workers:8,arch:.3,stableAt:620,towerAt:420,towers:1,bar2:99999,firstWave:400,wave0:4,grow:2,gap:160},
  normal:{pushAt:960,pushGap:270,pushMin:22,label:'Veteran',popCap:80,scout0:105,sGap:85,sGrow:300,sMax:4,dragons:2,forgeAt:380,citAt:660,mult:1,workers:11,arch:.4,stableAt:420,towerAt:300,towers:1,bar2:620,firstWave:270,wave0:6,grow:2,gap:105},
@@ -2056,7 +2056,7 @@ function spawnWyrm(){
 function newState(d,side,opts){
  opts=opts||{};RUINS=[];CLASSIC=!!opts.classic;LAND=!CLASSIC&&!opts.peace&&LANDS[opts.land]?opts.land:'low';FISS=[];HOT=null;fissT=150+Math.random()*60;BANE={};critT=1;bearT=0;monT=5;WOLF={den:null,wiped:-999,pup:0,rx:0,ry:0,rt:0,howl:0,chk:2};TORN=null;tornT=720;RAIN={on:false,next:240+Math.random()*420,end:0,storm:false,bt:0};FIRES=[];WW={at:240+Math.random()*600,done:false};PVP=!!opts.pvp;QUAD=PVP&&!!opts.quad;COOP=PVP&&(!!opts.coop||QUAD);AIOFF=PVP&&(!COOP||QUAD);BOON=!PVP&&!!opts.boon;DN=true;
  diff=d;cfg=PVP&&!COOP?{...DIFFS.normal,label:'Multiplayer'}:{...DIFFS[d]||DIFFS.normal,label:COOP?'Allies':(DIFFS[d]||DIFFS.normal).label};
- seedBase=(Math.random()*1e9)|0;seed=seedBase;seedPhase=rng()*TAU;
+ seedBase=(HK.daySeed&&HK.daySeed())||((Math.random()*1e9)|0);seed=seedBase;seedPhase=rng()*TAU;
  setFactions(side,PVP?opts.side2:null);setKingdoms(PVP&&!COOP?null:opts.bots,!!opts.ffa);if(COOP)setAllies();
  const nK=KINGS.length;setMapSize(opts.peace?116:opts.mw||(CLASSIC?(nK>3?[104,108][(Math.random()*2)|0]:nK>2?[94,96,98][(Math.random()*3)|0]:[68,72,76][(Math.random()*3)|0]):nK>3?[112,116][(Math.random()*2)|0]:nK>2?[104,106,108][(Math.random()*3)|0]:[80,82,84,86][(Math.random()*4)|0]));
  terrain=new Uint8Array(N);treeWood=new Uint8Array(N);occ=new Int32Array(N);vis=new Uint8Array(N);explored=new Uint8Array(N);deco=new Uint8Array(N);
