@@ -977,7 +977,13 @@ function wolfTick(dt){if(WOLF.chk>0){WOLF.chk-=dt;return}WOLF.chk=20;
 function mkWolf(x,y){const C=CR.wolf,tx=tileOf(x),ty=tileOf(y);if(!inMap(tx,ty)||!walk(tx,ty)){x=WOLF.den.x;y=WOLF.den.y}
  addEnt({cat:'c',type:'wolf',team:-1,x,y,hp:C.hp,maxHp:C.hp,fa:rng()*TAU,anim:0,mv:false,wt:rng()*4,go:0,run:0,rest:0,sc:rng()*.5,hurt:0,cd:0,lunge:0,born:gameTime,den:WOLF.den,ox:(rng()-.5)*T*3,oy:(rng()-.5)*T*3})}
 function packCall(c,t){for(const e of ents)if(!e.dead&&e.type==='wolf'&&e!==c&&!e.tgt&&!(e.flee>0)&&(e.x-c.x)**2+(e.y-c.y)**2<(11*T)**2)e.tgt=t.id}
-function updWolf(c,dt){
+/* Ashvale (Shane, Dec 26): a beast shies from a guard's torch until he goes for it; then it turns and fights him, torch or no torch, and so does any packmate already after him */
+function brawl(c,dt){if(!(HK.fresh&&HK.fresh()))return false;const C=CR[c.type];if(C.mon&&(c.fade||nightK()<.25)||c.flee>0)return false;
+ let t=null,bd=(5*T)**2;for(const e of ents){if(e.dead||e.cat!=='u'||e.team!==0||e.type!=='guard'||e.hidden||!e.order||e.order.k!=='attack')continue;if(e.order.t!==c.id){if(c.tgt!==e.id)continue;const o=byId.get(e.order.t);if(!o||o.cat!=='c')continue}
+  const d=(e.x-c.x)**2+(e.y-c.y)**2;if(d<bd){bd=d;t=e}}
+ if(!t)return false;c.tgt=t.id;c.cd-=dt;if(c.lunge>0)c.lunge-=dt;const d=Math.sqrt(bd),a=Math.atan2(t.y-c.y,t.x-c.x);
+ if(d<=C.r+U[t.type].r+6){c.fa=a;c.mv=false;if(c.cd<=0){c.cd=C.cd;c.lunge=.3;hit(c,t,C.dmg);HK.sfxAt('hit',c.x,c.y)}}else critStep(c,a,C.run,dt);return true}
+function updWolf(c,dt){if(brawl(c,dt))return;
  const C=CR.wolf,night=nightK()>.5,den=c.den||WOLF.den||{x:c.x,y:c.y},wW=night&&HK.wolfWinter&&HK.wolfWinter()?2.2:1;/* hungry winter wolves range down to the cabins (Shane, Dec 23) */c.cd-=dt;if(c.lunge>0)c.lunge-=dt;
  for(const o of ents){if(o===c||o.dead||o.type!=='wolf')continue;const dx=c.x-o.x,dy=c.y-o.y,d2=dx*dx+dy*dy,m=C.r*1.7;if(d2<m*m&&d2>.01){const d=Math.sqrt(d2),p=(m-d)*.5;const nx=c.x+dx/d*p,ny=c.y+dy/d*p;if(walk(tileOf(nx),tileOf(ny))){c.x=nx;c.y=ny}}}// packmates don't stand on top of each other
  c.fs=(c.fs||0)-dt;if(c.fs<=0){c.fs=.4;for(const e of ents)if(bearFears(e)&&(e.x-c.x)**2+(e.y-c.y)**2<(7*T)**2){c.flee=2.5+Math.random();c.fx=e.x;c.fy=e.y;c.tgt=0;break}}
@@ -1011,7 +1017,7 @@ const bearFears=e=>e&&!e.dead&&e.cat==='u'&&(e.type==='giant'||e.type==='dragon'
 /* a bear that wanders into your town, or mauls one of your people, is fair game for anyone standing guard nearby */
 function bearIntruder(u,rad){let best=null,bd=rad*rad;for(const b of ents){if(b.dead||b.type!=='bear'||b.flee>0)continue;const d=(b.x-u.x)**2+(b.y-u.y)**2;if(d>bd)continue;
  const v=b.tgt&&byId.get(b.tgt);if((v&&!v.dead&&v.team>=0&&!hostile(u.team,v.team))||ents.some(e=>!e.dead&&e.cat==='b'&&e.team>=0&&!hostile(u.team,e.team)&&rectDist(b.x,b.y,e)<6*T)){bd=d;best=b}}return best}
-function updBear(c,dt){
+function updBear(c,dt){if(brawl(c,dt))return;
  const C=CR.bear;c.cd-=dt;if(c.lunge>0)c.lunge-=dt;
  c.fs=(c.fs||0)-dt;if(c.fs<=0){c.fs=.4;for(const e of ents)if(bearFears(e)&&(e.x-c.x)**2+(e.y-c.y)**2<(6*T)**2){c.flee=2+Math.random();c.fx=e.x;c.fy=e.y;c.tgt=0;break}}
  if(c.flee>0){c.flee-=dt;const a=Math.atan2(c.y-c.fy,c.x-c.fx)+(Math.random()-.5)*.4;if(!critStep(c,a,C.run,dt))critStep(c,a+(Math.random()<.5?1.2:-1.2),C.run,dt);if(c.flee<=0)c.home=true;return}
@@ -1065,7 +1071,7 @@ function monTick(dt){monT-=dt;if(monT>0)return;monT=18+Math.random()*12;if(night
   spawn(px,py);return}}
 function monStep(c,a,sp,dt){for(const off of [0,.5,-.5,1.1,-1.1,1.8,-1.8]){const b=a+off,nx=c.x+Math.cos(b)*sp*dt,ny=c.y+Math.sin(b)*sp*dt;
   if(critOk(nx,ny)&&!inLight(nx,ny)){c.x=nx;c.y=ny;c.fa=b;c.mv=true;c.anim+=dt*(sp/30);return true}}return false}
-function updMonster(c,dt){
+function updMonster(c,dt){if(brawl(c,dt))return;
  const C=CR[c.type];c.cd-=dt;if(c.lunge>0)c.lunge-=dt;
  if(c.fade||nightK()<.25){c.fade=(c.fade||0)+dt;if(c.fade>=1.5)c.dead=true;return}// dawn: they crumble away
  const L=inLight(c.x,c.y);if(L){critStep(c,Math.atan2(c.y-L[1],c.x-L[0]),C.run,dt);c.tgt=0;return}// caught in firelight: flee it
@@ -1187,7 +1193,7 @@ function updUnit(u,dt){
  if(u.order&&u.order.flee)d={...d,speed:Math.max(d.speed,U.worker.speed)*1.25};/* running for their lives */
  if(u.shel)d={...d,speed:d.speed*(u.settler?2.4:1.5)};/* they run for shelter */
  if(u.twFast)d={...d,speed:d.speed*1.7,cd:d.cd/1.7};/* the invaders after a Golden Age march and strike fast, so watching it burn doesn't drag (Shane, Nov 27) */
- if(u.charged)d={...d,speed:d.speed*2,cd:d.cd/2};if(u.patrol)d={...d,speed:d.speed*.6};/* a guard on patrol walks his rounds slowly */// storm-charged Colossus
+ if(u.charged)d={...d,speed:d.speed*2,cd:d.cd/2};if(u.patrol&&u.order.k!=='attack')d={...d,speed:d.speed*.6};/* a guard on patrol walks his rounds slowly */// storm-charged Colossus
  const o=u.order;
  if(u.type==='cart'){wagonTick(u,o,d,dt);return}
  if(u.esc&&u.type==='guard')escortTick(u,o,dt);
