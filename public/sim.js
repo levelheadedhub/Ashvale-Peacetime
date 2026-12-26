@@ -1158,7 +1158,7 @@ function wgHome(w,W){const k=nearestKeep(w);if(!k){W.st='park';return}W.st='home
  w.order={k:'move',dest:{x:k.x,y:k.y+(B[k.type].h/2+1.2)*T},wgAuto:1};w.path=null}
 function wagonTick(w,o,d,dt){const W=wgOf(w);for(const e of ents){if(e===w||e.dead||e.type!=='cart')continue;const dx=w.x-e.x,dy=w.y-e.y,dd=Math.hypot(dx,dy)||.1;if(dd<2*T){const k=Math.min(1,(2*T-dd)*dt*3)/dd,nx=w.x+dx*k,ny=w.y+dy*k;if(walk(tileOf(nx),tileOf(ny))){w.x=nx;w.y=ny}}}/* two wagons never sit on top of each other */if(o.amove)o.amove=false;if(o.k==='attack'){w.order={k:'idle'};w.path=null;return}
  if(o.k==='move'){if(!o.wgAuto&&W.st!=='out'){W.st='out';W.px=null}doMove(w,o,d,dt);
-  if(W.st==='home'&&W.robT&&gameTime>=W.robT){W.robT=null;if(nightK()>.5&&wgLoad(w)>=40){if(!wgGuarded(w)){const lw=Math.floor((W.load.w||0)/2),ls=Math.floor((W.load.s||0)/2);W.load.w-=lw;W.load.s-=ls;if(HK.wagonRob)HK.wagonRob(w,lw,ls,false)}else if(HK.wagonRob)HK.wagonRob(w,0,0,true)}}
+  if(W.st==='home'&&W.robT&&gameTime>=W.robT){W.robT=null;if(!(HK.fresh&&HK.fresh())&&nightK()>.5&&wgLoad(w)>=40){if(!wgGuarded(w)){const lw=Math.floor((W.load.w||0)/2),ls=Math.floor((W.load.s||0)/2);W.load.w-=lw;W.load.s-=ls;if(HK.wagonRob)HK.wagonRob(w,lw,ls,false)}else if(HK.wagonRob)HK.wagonRob(w,0,0,true)}}
   return}
  if(W.st==='out'||W.st==='back'){W.st='park';if(W.px==null){W.px=w.x;W.py=w.y}W.idleT=0;return}
  if(W.st==='home'){const k=nearestKeep(w);if(k&&Math.hypot(k.x-w.x,k.y-w.y)<(B[k.type].w/2+2.6)*T){const lw=W.load.w||0,ls=W.load.s||0;R[w.team].w=(R[w.team].w||0)+lw;R[w.team].s=(R[w.team].s||0)+ls;
@@ -1323,13 +1323,13 @@ function doReturn(u,o,d,dt){
  if(o.wid==null&&u.team===0&&(u.carry.r==='w'||u.carry.r==='s')){const w=wagonFor(u,nearestKeep(u));o.wid=w?w.id:0}
  if(o.wid){const w=byId.get(o.wid);if(!w||w.dead||!w.wg||w.wg.st!=='park'||wgLoad(w)>=WGC()){o.wid=0;u.path=null}
   else{if(Math.hypot(w.x-u.x,w.y-u.y)<1.7*T){const W=w.wg;W.load[u.carry.r]=(W.load[u.carry.r]||0)+u.carry.n;
-    if(u.carry.r==='s'&&HK.fresh&&HK.fresh()&&Math.random()<(u.carry.b===2?.3:u.carry.b===4?.15:u.carry.b>=0?.08:.18)){const g=6+((Math.random()*7)|0);R[0].g+=g;HK.fx({k:'gold',x:u.x,y:u.y-12,n:g,team:0,t:0,d:1.6});if(HK.vein)HK.vein(g)}
+    
     u.carry=null;u.order=o.next?{...o.next,ph:null}:{k:'idle'};u.path=null;return}
    if(!u.path)goTo(u,{x:w.x,y:w.y});if(stepPath(u,dt,d.speed)){u.path=null;o.f=(o.f||0)+1;if(o.f>4){o.wid=0;o.f=0}}return}}/* a parked Supply Wagon nearer than home takes the load (Dec 20) */
  let k=byId.get(o.k2);
  if(!k||k.dead||!k.complete){k=nearestKeep(u);if(!k){u.order={k:'idle'};note(u.team,'Build a '+bName('keep',u.team)+' to deliver goods');return}o.k2=k.id;u.path=null}
  if(adjRect(u,k)){
-  R[u.team][u.carry.r]=(R[u.team][u.carry.r]||0)+u.carry.n;if(u.carry.r==='s'&&u.team===0&&HK.fresh&&HK.fresh()&&Math.random()<(u.carry.b===2?.3:u.carry.b===4?.15:u.carry.b>=0?.08:.18)){/* the hills hold the veins (Dec 20) */const g=6+((Math.random()*7)|0);R[0].g+=g;HK.fx({k:'gold',x:u.x,y:u.y-12,n:g,team:0,t:0,d:1.6});if(HK.vein)HK.vein(g)}/* Peacetime: a little vein of gold in the quarry stone, now and then (Shane, Dec 20) */
+  R[u.team][u.carry.r]=(R[u.team][u.carry.r]||0)+u.carry.n;/* Peacetime: a little vein of gold in the quarry stone, now and then (Shane, Dec 20) */
   if(u.team===0)stats[u.carry.r==='g'?'gold':u.carry.r==='s'?'stone':'wood']=(stats[u.carry.r==='g'?'gold':u.carry.r==='s'?'stone':'wood']||0)+u.carry.n;
   u.carry=null;u.order=o.next?{...o.next,ph:null}:{k:'idle'};u.path=null;return;
  }
