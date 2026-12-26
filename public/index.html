@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- GAME_VERSION='0.999' : frozen on purpose. Copies older than 0.100 read the first version they find as a decimal number, so this tells them to update once; never change it --><script>window.GAME_VERSION='0.296'</script><!-- the version sits at the very top, so the update check only has to read the first few bytes -->
+<!-- GAME_VERSION='0.999' : frozen on purpose. Copies older than 0.100 read the first version they find as a decimal number, so this tells them to update once; never change it --><script>window.GAME_VERSION='0.297'</script><!-- the version sits at the very top, so the update check only has to read the first few bytes -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -940,7 +940,7 @@ html body #petPop{background:linear-gradient(#f6e9c8,#e7d3a4)!important;color:#2
   <button id="sndPill" hidden>🔊 Tap for sound</button>
 </div>
 
-<script src="sim.js?v=0.296"></script>
+<script src="sim.js?v=0.297"></script>
 <script>
 (()=>{
 'use strict';
@@ -7586,7 +7586,12 @@ function guardWatch(){if(!freshOn())return;bramHurt();const bz=ents.filter(night
    else{g.nf=0;if(o.k==='idle'||!o.k)gdBack(g,N)}}
   if(!g.nf&&onWatch(g)){let b=null,bd=T*WATCH_R;for(const c of bz){if(g.nfSkip&&g.nfSkip.id===c.id&&gameTime<g.nfSkip.until)continue;const d=Math.hypot(c.x-g.x,c.y-g.y);if(d<bd){bd=d;b=c}}
    if(b){const o=g.order||{},home=o.nfBack?o.dest:{x:g.x,y:g.y};g.nf={x:home.x,y:home.y,t:b.id,t0:gameTime};g.order={k:'attack',t:b.id};g.path=null}}
+  if(gdFlee(g,bz))continue;
   const foe=g.hidden?null:gdLosing(g,bz);if(foe){g.help2=gameTime;if(gameTime-(g.cried||-99)>15){g.cried=gameTime;gdHelp(g,foe)}}}}
+/* nearly dead, he breaks off (whoever came to help holds the beast) and goes home to rest, unless three or more beasts have him ringed in (Shane, Dec 26) */
+function gdFlee(g,bz){if(g.hidden||g.gRest||g.hp>g.maxHp*.25||!g.order||g.order.k!=='attack')return false;const c=byId.get(g.order.t);if(!c||c.dead||c.cat!=='c')return false;
+ const close=bz.filter(b=>Math.hypot(b.x-g.x,b.y-g.y)<T*2);if(close.length>=3)return false;
+ g.nf=0;g.help2=0;return restStart([g])>0}
 function gdBack(g,N){if(g.patrol){g.order={k:'idle'};g.path=null;return}if(Math.hypot(g.x-N.x,g.y-N.y)<T*1.2){g.order={k:'idle'};g.path=null;return}g.order={k:'move',dest:{x:N.x,y:N.y},nfBack:1};g.path=null}
 function gdHelp(g,foe){let n=0;for(const m of myGuards().filter(m=>m!==g&&onWatch(m)&&m.hp>m.maxHp*.4&&Math.hypot(m.x-g.x,m.y-g.y)<T*HELP_R).sort((a,b)=>Math.hypot(a.x-g.x,a.y-g.y)-Math.hypot(b.x-g.x,b.y-g.y)).slice(0,3)){const o=m.order||{};m.nf={x:o.nfBack?o.dest.x:m.x,y:o.nfBack?o.dest.y:m.y,t:foe.id,t0:gameTime,help:1};m.order={k:'attack',t:foe.id};m.path=null;n++}
  const c=capt();if(c&&!c.gRest&&!c.hidden&&!sel.includes(c)&&(!c.order||c.order.k==='idle'||c.order===c.bjO||c.order.auto||c.order.post)){c.order={k:'attack',t:foe.id};c.path=null;c.bjO=c.order;c.bj='bell';n++}
@@ -10257,6 +10262,7 @@ function startScreen(step){{const c=document.getElementById('twChip');if(c)c.hid
  
 // "What's new": tap the version number on the home screen. Newest first; short, player-facing.
 const NEWS=[/* Ashvale: Peacetime's own history (Shane, Dec 20): every update, dated, short and player-facing, so it can be posted */
+['0.297','Live to Fight Again',['A guard who’s nearly dead now breaks off and goes home to rest by himself. If three or more beasts have him ringed in, he can’t get away.']],
 ['0.296','On Watch',['Guards standing by or on patrol go for any wolf, bear or night creature within six tiles by themselves. They won’t be led more than nine tiles away, and a man under thy own order keeps to it.','The beasts used to run from a guard’s torch. Now one that a guard goes for turns and fights. A guard who’s losing calls for help. A red ! marks him, and the three nearest free guards and Bram come running. Tap the ! to send everyone, or to have him fall back home and rest.','Bram can’t be killed: badly hurt, he goes to the Town Center to heal, then comes back.']],
 ['0.295','Seed to Spare',['A ripe harvest gives back more seed than it took: every four ripe tiles give five seeds. It makes up for what deer, flood and snow take, and lets the fields grow. Wheat cut early gives back only its own seed.','Sacks and seeds are counted separately over the field as the men cut it, and in the wheat’s own panel before thou harvest.']],
 ['0.294','Seed and Stone',['Wheat takes seed now, one a tile. Stretch out a field and it shows what it takes against what thou hast, like 12/16 seeds. Go over, and it shows the sacks it will cost: one sack makes eight seeds.','Every tile cut gives its seed back, so replanting a full harvest costs nothing. Wheat lost to deer, flood or snow takes its seed with it.','Ditches cost 3 stone a tile.','Guards can Rest: a hurt guard walks home, heals indoors for about 20 seconds and comes back out. Going back to work no longer heals him for free.','Placing a well shows every tile it will water. Tap a well to see it again.','Every building’s info is rewritten: short, and only what thou need to know. The pen says how its beasts breed, and the well says all it does.','Call in is gone from the guard and Bram cards. Rest took its place.']],
