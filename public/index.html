@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- GAME_VERSION='0.999' : frozen on purpose. Copies older than 0.100 read the first version they find as a decimal number, so this tells them to update once; never change it --><script>window.GAME_VERSION='0.291'</script><!-- the version sits at the very top, so the update check only has to read the first few bytes -->
+<!-- GAME_VERSION='0.999' : frozen on purpose. Copies older than 0.100 read the first version they find as a decimal number, so this tells them to update once; never change it --><script>window.GAME_VERSION='0.292'</script><!-- the version sits at the very top, so the update check only has to read the first few bytes -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -915,7 +915,7 @@ html body #petPop{background:linear-gradient(#f6e9c8,#e7d3a4)!important;color:#2
   <button id="sndPill" hidden>🔊 Tap for sound</button>
 </div>
 
-<script src="sim.js?v=0.291"></script>
+<script src="sim.js?v=0.292"></script>
 <script>
 (()=>{
 'use strict';
@@ -5125,7 +5125,7 @@ const hasWork=u=>!!(u.dig||u.carry||u.settler&&u.settler.job||u.order&&['gather'
 function figSprite(u,dir,pose,frame){
  const [ga,gw]=gearOf(u);
  const t=u.type,d=U[t],tc=TEAM[u.team],H=isHorde(u.team),el=!!d.elite||t==='champion'||ga>=4,s=figS(t),mount=t==='knight'||t==='champion'||rides(u);
- const civ=!!(u.retire&&u.retire.civ),q=u.settler&&u.settler.consort?(u.settler.fem?'f':'m'):'',st=u.settler&&!q?u.id%3:-1,key=t+'|'+(H?1:0)+'|'+tc.c+'|'+dir+'|'+pose+'|'+frame+(rides(u)?'|h':'')+(civ?'|c':'')+(st>=0?'|s'+st:'')+(q?'|q'+q:'')+(u.dance?'|d':'')+(ga||gw?'|g'+ga+gw:'')+(u.capt?'|cap'+captStage():'')+(t==='worker'&&!hasWork(u)?'|nt':'');
+ const civ=!!(u.retire&&u.retire.civ),q=u.settler&&u.settler.consort?(u.settler.fem?'f':'m'):'',st=u.settler&&!q?u.id%3:-1,key=t+'|'+(H?1:0)+'|'+tc.c+'|'+dir+'|'+pose+'|'+frame+(rides(u)?'|h':'')+(civ?'|c':'')+(st>=0?'|s'+st:'')+(q?'|q'+q:'')+(u.dance?'|d':'')+(ga||gw?'|g'+ga+gw:'')+(u.capt?'|cap'+captStage():'')+(t==='worker'&&!hasWork(u)?'|nt':'')+(u.mar!=null?'|mar'+u.mar:'');
  let c=lruGet(figCache,key);if(c)return c;
  const big=t==='giant',K=s>30?2:4,W=s*(mount?4.6:big?4.6:3.4),Hh=s*(mount?4.4:big?5.2:3.9),ox=W/2,oy=big?s*4.4:Hh*.86;// the cyclops swings his trunk high overhead: give his sprite more headroom
  c=document.createElement('canvas');c.width=Math.ceil(W*K);c.height=Math.ceil(Hh*K);const g=c.getContext('2d');g.lineJoin='round';
@@ -5137,6 +5137,7 @@ function figSprite(u,dir,pose,frame){
   if(t==='knight'&&ga<3){L.armor=H?'#4c4c52':'#b8bcc4';if(ga>=2)L.head=H?'ironhelm':'greathelm'}
   if(ga===3)L.trim=null;
   if(ga>=5){L.armor=H?'#9a7a3a':'#d9b65a';L.trim='#fff0b0'}if(gw>=3)L.bigW=1}
+ if(u.mar!=null)marLook(L,u.mar);
  if(u.capt){const cs=captStage();if(cs<3){const B0=figLook(cs<2?'worker':'guard',H,tc,false,false,-1,'',false);for(const k of Object.keys(L))delete L[k];Object.assign(L,B0);
    if(cs===0){L.tunic='#7a6a52';L.apron=null;L.sash=null;L.head='hood';L.hood='#5a4a3a';L.cape='#4a3e30';L.weapon='staff';L.stick=1;L.bulk=.97}/* poor and tattered from the road: a faded tunic, a threadbare travelling cloak and hood, a walking staff */
    else if(cs===1){L.tunic='#6a5a40';L.apron=null;L.sash=tc.c;L.armor='#6b4a2a';L.head='hair';L.weapon='axe';L.cape=null}/* a working man: a leather jerkin over his shirt, an axe */
@@ -5157,6 +5158,11 @@ function drawWoman(g,x,fy,k,dir,ph,mv,col,kids){g.save();g.translate(x,fy);g.sca
  g.strokeStyle='#efe8da';g.lineWidth=.7;g.beginPath();g.moveTo(-2.6,-17.4);g.lineTo(-1.6,-15.4);g.stroke();
  for(let i=0;i<(kids||0);i++){const kx=-9-i*4.6,b=mv?Math.abs(Math.sin(ph+i))*1:0;ell(g,kx,0,2.6,1,0,'rgba(0,0,0,.25)');poly(g,[kx-1.8,-6-b,kx+1.8,-6-b,kx+2.4,-.5,kx-2.4,-.5],i%2?DRESS[(i+2)%5]:'#7a5a3a',OL,.4);circ(g,kx,-7.6-b,1.8,'#ecc6a0',OL,.4);if(i%2){g.fillStyle='#8a6a3a';g.fillRect(kx-1.8,-9.4-b,3.6,1)}}/* her little ones trail behind */
  g.restore()}
+/* the leader's torch, and the sack of stolen grain over each man's shoulder on the way out */
+function marExtras(g,u,x,fy,s,dir,frame){const bob=u.mv?Math.abs(Math.sin(frame/4*TAU))*s*.06:0;
+ if(u.sack){const sx=x+(dir==='E'?-s*.42:dir==='W'?s*.42:dir==='N'?0:-s*.5),sy=fy-s*1.12-bob;g.fillStyle='#c9a868';g.strokeStyle=OL;g.lineWidth=1;g.beginPath();g.moveTo(sx-s*.1,sy-s*.4);g.quadraticCurveTo(sx-s*.48,sy-s*.1,sx-s*.36,sy+s*.28);g.quadraticCurveTo(sx,sy+s*.44,sx+s*.36,sy+s*.28);g.quadraticCurveTo(sx+s*.48,sy-s*.1,sx+s*.1,sy-s*.4);g.closePath();g.fill();g.stroke();
+  g.strokeStyle='#6b4a20';g.lineWidth=s*.1;g.beginPath();g.moveTo(sx-s*.13,sy-s*.36);g.lineTo(sx+s*.13,sy-s*.36);g.stroke();g.fillStyle='rgba(255,255,255,.2)';g.fillRect(sx-s*.22,sy-s*.12,s*.1,s*.26)}
+ else if(u.mar===0){const tx=x+(dir==='E'?-s*.16:dir==='W'?s*.16:dir==='N'?s*.56:-s*.56),ty=fy-s*.72-bob;g.lineCap='round';g.strokeStyle=OL;g.lineWidth=s*.11+1.4;g.beginPath();g.moveTo(tx,ty);g.lineTo(tx,ty-s*1.25);g.stroke();g.strokeStyle='#6a4a2a';g.lineWidth=s*.11;g.stroke();g.lineCap='butt';drawFireAt(g,tx,ty-s*1.25,3.2,u.id,true)}}
 function drawFigure(g,u){
  const d=U[u.type],s=figS(u.type),mount=u.type==='knight'||u.type==='champion'||rides(u);
  if(u.settler&&u.settler.fem){drawWoman(g,u.x,u.y+s*.55,s/8,Math.cos(u.fa)<0?-1:1,(u.anim||0)*2,u.mv,DRESS[u.id%5],u.settler.widow&&u.settler.kids?2:0);return}
@@ -5166,12 +5172,13 @@ function drawFigure(g,u){
  const c=figSprite(u,dir,pose,frame),fy=y+s*.55;
  ell(g,x,fy,s*(mount?1.25:.72),s*(mount?.36:.26),0,'rgba(0,0,0,.32)');
  if(u.capt){const k=1.3;g.drawImage(c,x-c.ox*k,fy-c.oy*k,c.ww*k,c.hh*k)}else g.drawImage(c,x-c.ox,fy-c.oy,c.ww,c.hh);/* thy Captain stands a head taller than his guard */
- if(PEACE&&u.type==='guard'&&nightK()>.05&&!u.hidden)drawFireAt(g,x+(Math.cos(u.fa)<0?-7:7),fy-s*1.9,3.2,u.id,true);/* his torch */
+ if(PEACE&&u.type==='guard'&&u.mar==null&&nightK()>.05&&!u.hidden)drawFireAt(g,x+(Math.cos(u.fa)<0?-7:7),fy-s*1.9,3.2,u.id,true);/* his torch */
  if(u.settler&&u.settler.consort){const cy=fy-s*2.12,cw=s*.42;poly(g,[x-cw,cy,x-cw,cy-s*.3,x-cw*.5,cy-s*.15,x,cy-s*.38,x+cw*.5,cy-s*.15,x+cw,cy-s*.3,x+cw,cy],'#f2c94c',OL,.7);circ(g,x,cy-s*.1,s*.06,'#c0202a')}// a little gold crown
  if(u.type==='worker'&&u.carry){const bx=x+(dir==='E'?-s*.32:dir==='W'?s*.32:s*.3),by=fy-s*1.55;
   if(u.carry.r==='g'){circ(g,bx,by,s*.36,'#8a6a3a',OL,.8);circ(g,bx-1,by-1.5,s*.18,'#f0c24a')}
   else if(u.carry.r==='egg')eggShape(g,bx,by-2,4.5);else if(u.carry.r==='s'){poly(g,[bx-5,by+2,bx-4,by-3,bx+1,by-5,bx+5,by-2,bx+4,by+3],'#9a958a',OL,.8)}
   else{g.save();g.translate(bx,by);g.rotate(-.5);g.fillStyle='#9a6a3a';g.fillRect(-s*.7,-2.2,s*1.4,4.4);g.strokeStyle=OL;g.lineWidth=.7;g.strokeRect(-s*.7,-2.2,s*1.4,4.4);g.fillStyle='#e0b580';g.fillRect(s*.7-2,-2.2,2,4.4);g.restore()}}
+ if(u.mar!=null)marExtras(g,u,x,fy,s,dir,frame);
  if(u.hurt>0){const k=u.capt?1.3:1;g.save();g.globalAlpha=Math.min(.45,u.hurt*2);g.globalCompositeOperation='lighter';g.drawImage(c,x-c.ox*k,fy-c.oy*k,c.ww*k,c.hh*k);g.restore()}
 }
 const VS={};const vsOf=t=>VS[t]||1;const vr=t=>U[t].r*vsOf(t);let inVS=false;// sizes now live in the unit rules (giant 2x, dragon 1.3x, Elder Dragon 1.5x)
@@ -5205,6 +5212,12 @@ function orcHead(g,x,y,R,fw,fh,side,sk,skD){const top=y-fh/2,bot=y+fh/2+R*.26;g.
   g.strokeStyle=skD;g.lineWidth=R*.16;g.lineCap='round';g.beginPath();g.moveTo(x-R*.62,y-R*.36);g.lineTo(x-R*.08,y-R*.2);g.moveTo(x+R*.62,y-R*.36);g.lineTo(x+R*.08,y-R*.2);g.stroke();// scowling brow
   g.strokeStyle='rgba(50,25,15,.7)';g.lineWidth=R*.08;g.beginPath();g.moveTo(x-R*.48,y+R*.62);g.quadraticCurveTo(x,y+R*.46,x+R*.48,y+R*.62);g.stroke()}// grim mouth
  g.lineCap='butt'}
+/* marauders: ragged men in hides and dark hoods, none of them quite alike (Shane, Dec 26: real figures that walk, swing and fall like everyone else) */
+function marLook(L,v){L.trim=null;L.shield=null;L.armor=null;L.apron=null;L.sash=null;L.tc='#7a1f18';L.tc2='#3a1410';L.pants='#2e2822';L.boot='#1c1511';L.belt='#6b4a2a';L.mask=1;L.head='hood';
+ if(v===0){L.tunic='#4a3226';L.armor='#3b2b20';L.cape='#5e1f1a';L.hood='#2c211b';L.weapon='axe';L.bulk=1.12}/* the leader: a hide coat and a blood-red cloak */
+ else if(v===1){L.tunic='#5b4a34';L.cape='#33291f';L.hood='#3f3324';L.weapon='club';L.bulk=1.05}
+ else if(v===2){L.tunic='#3d4238';L.armor='#57432e';L.hood='#2a2f27';L.weapon='sword';L.shield='round';L.bulk=1}
+ else{L.tunic='#54402f';L.sash='#7a1f18';L.head='mohawk';L.mask=0;L.cape='#2a221c';L.weapon='axe';L.bulk=1.08}}
 let inLunge=false;
 /* the Colossus's blow: he winds the hammer back while the next swing gathers, slams it onto the target as he lurches in, then eases back to rest. a: hammer angle off his facing; p: how far he leans toward the target (looks only) */
 function giantSwing(u){
@@ -5289,7 +5302,7 @@ function drawFallen(g,d){const t=d.t,life=d.life||8,a=t>life-3?Math.max(0,(life-
  const big=d.type==='giant'||d.type==='dragon',pr=Math.min(1,t/1.6),R=(big?30:13)*(.35+.65*pr),sd=((d.id||1)*7)|0,fs=FIG_TYPES[d.type]?figS(d.type):10,mnt=d.type==='knight'||d.type==='champion',px=!FIG_TYPES[d.type]?d.x+d.a*(big?26:10):mnt?d.x-d.a*fs*.6:d.x+d.a*fs*.2,py=!FIG_TYPES[d.type]?d.y+4:mnt?d.y+2-fs*.9:d.y+2-fs*.5,R2=mnt?R*1.5:R;
  g.fillStyle='rgba(138,18,14,.8)';g.beginPath();g.ellipse(px,py,R2,R2*.5,0,0,TAU);g.fill();g.fillStyle='rgba(96,10,8,.55)';g.beginPath();g.ellipse(px-R*.15,py+1,R*.6,R*.28,0,0,TAU);g.fill();
  g.fillStyle='rgba(120,14,10,.75)';for(let i=0;i<6;i++){const h=hash(sd+i,3),h2=hash(i,sd);g.beginPath();g.arc(px+(h-.5)*R*3,py+(h2-.5)*R*1.4,1.2+h*1.8*(big?2:1),0,TAU);g.fill()}
- if(FIG_TYPES[d.type]){const c=figSprite({type:d.type,team:d.team,id:d.id},d.a>0?'E':'W','dead',0);g.drawImage(c,d.x-c.ox,d.y+2-c.oy,c.ww,c.hh)}
+ if(FIG_TYPES[d.type]){const c=figSprite({type:d.type,team:d.team,id:d.id,mar:d.mar},d.a>0?'E':'W','dead',0);g.drawImage(c,d.x-c.ox,d.y+2-c.oy,c.ww,c.hh)}
  else if(FIG_TYPES[d.type]){const c=figSprite({type:d.type,team:d.team,id:d.id},'E','idle',0);g.save();g.translate(d.x,d.y+2);g.rotate(d.a*Math.PI/2*.92);g.drawImage(c,-c.ox*.95,-c.oy*.62,c.ww,c.hh);g.restore()}
  else{g.save();g.translate(d.x,d.y);g.scale(1,.55);drawUnitBody(g,d);g.restore()}
  g.globalAlpha=1}
@@ -6014,7 +6027,7 @@ function render(){
  const sx=clamp(Math.floor(cam.x),0,MW*T),sy=clamp(Math.floor(cam.y),0,MH*T),ex=clamp(Math.ceil(cam.x+vw),0,MW*T),ey=clamp(Math.ceil(cam.y+vh),0,MH*T);
  if(ex>sx&&ey>sy){ctx.drawImage(terrC,sx,sy,ex-sx,ey-sy,sx,sy,ex-sx,ey-sy);if(PEACE&&PEACE.fresh)try{seasDraw(sx,sy,ex,ey)}catch(e){}}
  const inV=(x,y,m)=>x>cam.x-m&&x<cam.x+vw+m&&y>cam.y-m&&y<cam.y+vh+m;
- drawHaz(ctx);if(PEACE&&PEACE.fresh){fieldDraw(ctx,cam.x,cam.y,vw,vh);try{drawFieldSnow(ctx,cam.x,cam.y,vw,vh);drawGraves(ctx);drawMar(ctx);drawCases(ctx)}catch(e){}drawPets(ctx);drawLoose(ctx)}
+ drawHaz(ctx);if(PEACE&&PEACE.fresh){fieldDraw(ctx,cam.x,cam.y,vw,vh);try{drawFieldSnow(ctx,cam.x,cam.y,vw,vh);drawGraves(ctx);drawCases(ctx)}catch(e){}drawPets(ctx);drawLoose(ctx)}
  for(const d of decals)if(inV(d.x??d.tx*T,d.y??d.ty*T,120)){try{drawDecal(ctx,d)}catch(e){d.t=d.life;ctx.globalAlpha=1;if(!window.__decErr){window.__decErr=1;try{track('js_error',{msg:'decal '+d.k+': '+String(e.message).slice(0,100),line:0})}catch(x){}}}}// one bad mark must never blank the map
  markTick();
  drawFights(ctx);
@@ -6036,7 +6049,7 @@ function render(){
  {const cr=ents.filter(e=>e.cat==='c'&&shown(e)&&inV(e.x,e.y,40)).sort((a,b)=>a.y-b.y);for(const c of cr){drawCritterL(ctx,c);if(c.hp<c.maxHp)hpLine(ctx,c.x,c.y-CR[c.type].r*2-6,CR[c.type].r*2.2,c)}}
  const units=ents.filter(e=>e.cat==='u'&&shown(e)&&inV(e.x,e.y,40));
  for(const u of units)if(selSet.has(u)){const r=vr(u.type);ctx.strokeStyle=u.team===0?'#8fe07a':friend(u.team)?'#7ab8ff':'#ff6a55';ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(u.x,u.y+r*.45,r*1.25,r*.65,0,0,TAU);ctx.stroke()}
- units.sort((a,b)=>a.y-b.y);for(const u of units)if(!U[u.type].fly&&!(u.type==='wyrm'&&u.raidCtl)){drawUnit(ctx,u);if(u.charged&&!u.hidden)drawCharge(ctx,u);if(u.striking)drawStrikeSign(ctx,u)}
+ units.sort((a,b)=>a.y-b.y);const folkY=PEACE&&(PEACE.mar||PEACE.marRun&&PEACE.marRun.length)?[...units,...marMen().filter(m=>inV(m.x,m.y,40))].sort((a,b)=>a.y-b.y):units;/* marauders walk among the people, in front of and behind them */for(const u of folkY)if(!U[u.type].fly&&!(u.type==='wyrm'&&u.raidCtl)){drawUnit(ctx,u);if(u.charged&&!u.hidden)drawCharge(ctx,u);if(u.striking)drawStrikeSign(ctx,u)}
  drawFires(ctx,inV);
  ctx.lineCap='round';
  for(const p of projs){if(p.rock){const hh=Math.sin(Math.min(1,p.k)*Math.PI)*p.h;ell(ctx,p.x,p.y+2,5,2.5,0,'rgba(0,0,0,.3)');circ(ctx,p.x,p.y-hh,5,'#8b8478',OL,1);continue}const a=Math.atan2(p.ty-p.y,p.tx-p.x);ctx.strokeStyle='#e9dfc8';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(p.x-Math.cos(a)*9,p.y-Math.sin(a)*9);ctx.lineTo(p.x,p.y);ctx.stroke()}
@@ -7045,7 +7058,7 @@ function paintHLodge(g,tc,H){const out=paintCabin(g,tc,H);
 /* ---------- marauders (Shane, Dec 22): from the second year, on autumn and winter nights, a band comes for the grain ----------
  They walk in from a map edge toward the Town Center. A watchtower within 6 tiles drops one every 4 s, a guard beside them one every 2 s.
  If walls shut them out they give up. Those who reach the stores carry off 3 sacks each and run for the edge; any cut down on the way out drop theirs. */
-function marTick(dt){const P=PEACE,S=seasNow();if(!S)return;const k=myB('keep')[0];if(!k)return;let M=P.mar;
+function marTick(dt){const P=PEACE,S=seasNow();if(!S)return;marRunTick(dt);const k=myB('keep')[0];if(!k)return;let M=P.mar;
  if(!M){if(freshOn()){if(S.s!==3)return;const W=winterThreat(S.y),dn=(P.marDone||(P.marDone={}))[S.y]||0;if(dn>=W.bands||S.f<(dn+1)/(W.bands+1))return;P.marDone[S.y]=dn+1;P.marN=W.size}/* Dec 25 reset: marauders come in winter, as many as Bram said they would */
   else{if(S.y<1||(S.s!==2&&S.s!==3)||nightK()<.45||P.marNight===Math.floor(gameTime/CYCLE))return;P.marNight=Math.floor(gameTime/CYCLE);if(Math.random()>.6)return}
   const edges=[[k.tx+1,2],[k.tx+1,MH-3],[2,k.ty+1],[MW-3,k.ty+1]],e=edges[(Math.random()*4)|0],st=nearestWalk(e[0],e[1],8);if(!st)return;
@@ -7057,22 +7070,35 @@ function marTick(dt){const P=PEACE,S=seasNow();if(!S)return;const k=myB('keep')[
  // defences
  const tw=myB('tower').filter(b=>b.complete&&Math.hypot(b.x-M.x,b.y-M.y)<T*6).length,gd=myGuards().filter(g=>Math.hypot(g.x-M.x,g.y-M.y)<T*2.2),bc=freshOn()&&capt()&&Math.hypot(capt().x-M.x,capt().y-M.y)<T*2.2?1:0;
  if(gameTime-(M.gT||0)>=1){M.gT=gameTime;const bellM=freshOn()&&bellRing(M.x,M.y,12);if(bellM)bramTo(M.x,M.y,'bell');for(const g of myGuards())if(g.order&&g.order.k==='idle'&&(!freshOn()||bellM)&&Math.hypot(g.x-M.x,g.y-M.y)<T*(bellM?20:8)){g.order={k:'move',dest:{x:M.x,y:M.y}};g.path=null}}
- M.kT+=((freshOn()?0:tw*.25)+gd.length*.5+bc*.6)*dt;while(M.kT>=1&&M.n>0){M.kT-=1;const drop=M.n?M.loot/M.n:0;M.n--;M.loot-=drop;storeAdd(drop);fx.push({k:'puff',x:M.x,y:M.y,t:0,d:.6})}
- if(M.n<=0){P.mar=null;if(freshOn())(P.marCaught=(P.marCaught||0)+1);sbS().mods.push({n:'Marauders driven off',v:4,until:gameTime+300});bramNote(`The marauders are driven off, ${sire()}`+(M.ph==='out'?', and the grain they carried is back in the stores.':'.'));return}
+ const near=bc?[...gd,capt()]:gd;marBand(M,dt,near);const foes=marClose(M,near),gN=foes.filter(g=>!g.capt).length,bN=foes.length-gN;/* only those close enough to strike count */
+ M.kT+=((freshOn()?0:tw*.25)+gN*.5+bN*.6)*dt;while(M.kT>=1&&M.n>0){M.kT-=1;const drop=M.n?M.loot/M.n:0;M.n--;M.loot-=drop;storeAdd(drop);const flee=!gN||M.n===0&&(M.fell||0)>0;/* Bram alone scares them off; guards cut them down, and the last man runs for it */if(flee)M.fled=(M.fled||0)+1;else M.fell=(M.fell||0)+1;marBand(M,0,foes,flee)}
+ if(M.n<=0){P.mar=null;if(freshOn())(P.marCaught=(P.marCaught||0)+1);sbS().mods.push({n:'Marauders driven off',v:4,until:gameTime+300});bramNoteT=-99;bramNote((M.fell?`We cut down ${M.fell} of them, ${sire()}${M.fled?', and the last one’s running for his life':''}`:`They’ve lost their nerve, ${sire()}! Look at them run`)+(M.ph==='out'?'. The grain they carried is back in the stores.':'.'));return}
  // walk
  const sp=T*(freshOn()?(M.ph==='out'?.8:.9):M.first?.8:1.3)*dt;/* Ashvale: they walk slower than a guard (Shane, Dec 26) */let left=sp;while(left>0&&M.i<M.pts.length-1){const [ax,ay]=M.pts[M.i+1],dx=ax-M.x,dy=ay-M.y,d=Math.hypot(dx,dy);if(d<=left){M.x=ax;M.y=ay;M.i++;left-=d}else{M.x+=dx/d*left;M.y+=dy/d*left;left=0}}
- if(M.i>=M.pts.length-1){if(M.ph==='in'){if(M.part||Math.hypot(M.x-k.x,M.y-k.y)>T*4){P.mar=null;herald('Captain',`The walls held, ${sire()}. The marauders turned back with nothing.`);sbS().mods.push({n:'The walls held',v:2,until:gameTime+300});return}
+ if(M.i>=M.pts.length-1){if(M.ph==='in'){if(M.part||Math.hypot(M.x-k.x,M.y-k.y)>T*4){for(const m of M.men||[])marFlee(M,m);P.mar=null;herald('Captain',`The walls held, ${sire()}. The marauders turned back with nothing.`);sbS().mods.push({n:'The walls held',v:2,until:gameTime+300});return}
    let caught='';if(M.first&&M.n>1){M.n--;caught=`Bram caught one of them at the stores, ${sire()}, but the other got away. `;fx.push({k:'ring',x:M.x,y:M.y,t:0,d:.6,c:'#e8c45a'})}
    const take=Math.min(Math.floor(P.store||0),M.n*3);P.store=Math.max(0,(P.store||0)-take);M.loot=take;M.ph='out';M.pts=M.pts.slice().reverse();M.i=0;sbS().mods.push({n:'Marauders robbed the stores',v:-5,until:gameTime+400});
    herald('Captain',take&&caught?caught+`He took ${take} sacks of grain toward the ${M.dir} edge. Catch him and we get it back.`:take?`Marauders have taken ${take} sacks of grain, ${sire()}! Catch them before they reach the ${M.dir} edge and we get it back.`:`The marauders found the stores empty, ${sire()}, and are running back ${M.dir}.`)}
   else{P.mar=null;if(M.loot)logMsg(`The marauders got away with ${Math.round(M.loot)} sacks.`,'hr')}}}
-function drawMar(g){const M=PEACE&&PEACE.mar;if(!M)return;const t=performance.now()/1000;
- for(let i=0;i<M.n;i++){const ox=(i%3-1)*9+Math.sin(t*3+i)*1.5,oy=((i/3)|0)*8+(i%2)*3,x=M.x+ox,y=M.y+oy,b=Math.abs(Math.sin(t*8+i))*1.5;
-  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y+7,5,2,0,0,TAU);g.fill();
-  g.fillStyle='#2a2420';g.beginPath();g.moveTo(x-5,y+6-b);g.lineTo(x-4,y-4-b);g.quadraticCurveTo(x,y-11-b,x+4,y-4-b);g.lineTo(x+5,y+6-b);g.closePath();g.fill();g.strokeStyle='#0c0a08';g.lineWidth=1;g.stroke();
-  g.fillStyle='#c8a080';g.fillRect(x-1.5,y-6-b,3,2);
-  if(i===0){g.strokeStyle='#5a3d22';g.lineWidth=1.5;g.beginPath();g.moveTo(x+5,y-1-b);g.lineTo(x+8,y-9-b);g.stroke();const f=.7+.3*Math.sin(t*14);g.fillStyle=`rgba(255,${150+60*f|0},60,.95)`;g.beginPath();g.ellipse(x+8.5,y-11-b,2.4,3.6*f,0,0,TAU);g.fill();g.fillStyle='rgba(255,180,80,.18)';g.beginPath();g.arc(x+8,y-10,16,0,TAU);g.fill()}
-  if(M.ph==='out'&&M.loot>0){g.fillStyle='#c8a868';g.strokeStyle='#5a4020';g.beginPath();g.ellipse(x-5,y-2-b,3.4,4,0,0,TAU);g.fill();g.stroke()}}}
+/* each marauder is his own figure: he keeps his place in the band, walks, turns, swings when a guard is on him, and falls where he's cut down (Shane, Dec 26) */
+function marMen(){const M=PEACE&&PEACE.mar,L=[...(M&&M.men||[]),...(PEACE&&PEACE.marRun||[])];return L.filter(m=>{const x=tileOf(m.x),y=tileOf(m.y);return inMap(x,y)&&explored[idx(x,y)]})}
+/* nerve gone: he drops the grain and runs back the way the band came (Shane, Dec 26: Bram walked up and they simply vanished) */
+function marFlee(M,m){const back=M.ph==='in'?M.pts.slice(0,M.i+1).reverse():M.pts.slice(M.i+1);m.sack=0;m.run=back.map(p=>[p[0]+(Math.random()-.5)*T*.5,p[1]+(Math.random()-.5)*T*.5]);m.ri=0;m.sp=2.1+Math.random()*.4;m.lunge=0;m.mv=true;(PEACE.marRun=PEACE.marRun||[]).push(m)}
+function marRunTick(dt){const L=PEACE.marRun;if(!L||!L.length)return;PEACE.marRun=L.filter(m=>{let left=m.sp*T*dt;m.hurt=Math.max(0,(m.hurt||0)-dt);m.anim+=dt*1.5;while(left>0&&m.ri<m.run.length){const [ax,ay]=m.run[m.ri],dx=ax-m.x,dy=ay-m.y,d=Math.hypot(dx,dy);if(d>.5)m.fa=Math.atan2(dy,dx);if(d<=left){m.x=ax;m.y=ay;m.ri++;left-=d}else{m.x+=dx/d*left;m.y+=dy/d*left;left=0}}return m.ri<m.run.length})}
+/* whoever is on them closes in and keeps after them, rather than swinging from across the field */
+function marClose(M,foes){const men=M.men||[];for(const g of foes){let m=null,bd=1e9;for(const q of men){const d=Math.hypot(q.x-g.x,q.y-g.y);if(d<bd){bd=d;m=q}}if(!m)continue;const o=g.order||{};if(bd>T*1.05&&gameTime>=(g.marCh||0)&&(o.k==='idle'||!o.k||o.k==='move'&&o.dest&&Math.hypot(o.dest.x-M.x,o.dest.y-M.y)<T*5)){g.marCh=gameTime+.4;g.order={k:'move',dest:{x:m.x,y:m.y}};g.path=null}else if(bd<=T*1.05&&o.k==='move'&&o.dest&&Math.hypot(o.dest.x-M.x,o.dest.y-M.y)<T*5){g.order={k:'idle'};g.path=null}}
+ return foes.filter(g=>men.some(q=>Math.hypot(q.x-g.x,q.y-g.y)<T*1.5))}
+function marBand(M,dt,foes,flee){const L=M.men||(M.men=[]);while(L.length<M.n){const i=M.mk=(M.mk||0)+1;L.push({cat:'u',type:'guard',team:0,mar:(i-1)%4,id:900000+i,x:M.x-(i-1)*6,y:M.y+(i%2)*6,fa:M.fa||0,anim:i*.13,lunge:0,hurt:0,cd:i*.35,mv:false,order:{k:'move'}})}
+ while(L.length>M.n){const f=foes[0];let j=L.length-1;if(f)for(let k=0;k<L.length;k++)if(Math.hypot(L[k].x-f.x,L[k].y-f.y)<Math.hypot(L[j].x-f.x,L[j].y-f.y))j=k;const m=L.splice(j,1)[0];if(flee){marFlee(M,m);continue}decals.push({k:'corpse',type:m.type,team:0,mar:m.mar,id:m.id,x:m.x,y:m.y,a:Math.cos(m.fa)<0?-1:1,t:0,life:9});HK.sfxAt&&HK.sfxAt('hit',m.x,m.y)}
+ const px=M.lx==null?M.x:M.lx,py=M.ly==null?M.y:M.ly,mx=M.x-px,my=M.y-py;M.lx=M.x;M.ly=M.y;if(Math.hypot(mx,my)>.01){const want=Math.atan2(my,mx),d=Math.atan2(Math.sin(want-(M.fa||0)),Math.cos(want-(M.fa||0)));M.fa=(M.fa||0)+d*Math.min(1,dt*4)}
+ const ca=Math.cos(M.fa||0),sa=Math.sin(M.fa||0),band=Math.hypot(mx,my)/Math.max(dt,.001);
+ L.forEach((m,i)=>{if(m.lunge>0)m.lunge-=dt;if(m.hurt>0)m.hurt-=dt;m.cd-=dt;m.sack=M.ph==='out'&&M.loot>0?1:0;
+  const row=Math.floor(i/2),side=L.length===1?0:(i%2?1:-1)*T*.42+(row%2?T*.16:0),bk=row*T*.8+(i%2)*T*.3,tx=M.x-ca*bk-sa*side,ty=M.y-sa*bk+ca*side,dx=tx-m.x,dy=ty-m.y,d=Math.hypot(dx,dy);
+  const st=Math.min(d,Math.max(band*1.7,T*.9)*dt);if(d>1){m.x+=dx/d*st;m.y+=dy/d*st;m.anim+=dt*.8;m.mv=true;if(d>3||band<1)m.fa=Math.atan2(dy,dx);else m.fa=M.fa||0}else m.mv=band>1;
+  if(m.mv&&d<=1)m.anim+=dt*.8;
+  const f=foes.slice().sort((p,q)=>Math.hypot(p.x-m.x,p.y-m.y)-Math.hypot(q.x-m.x,q.y-m.y))[0];
+  if(f&&Math.hypot(f.x-m.x,f.y-m.y)<T*2.2){m.fa=Math.atan2(f.y-m.y,f.x-m.x);if(m.cd<=0){m.cd=.75+Math.random()*.4;m.lunge=.18}}});
+ for(const g of foes){const m=L.slice().sort((p,q)=>Math.hypot(p.x-g.x,p.y-g.y)-Math.hypot(q.x-g.x,q.y-g.y))[0];if(!m||Math.hypot(m.x-g.x,m.y-g.y)>T*1.5)continue;g.fa=Math.atan2(m.y-g.y,m.x-g.x);if(gameTime>=(g.marSw||0)){g.marSw=gameTime+.7+Math.random()*.3;g.lunge=.18;m.hurt=.18;HK.sfxAt&&HK.sfxAt('hit',m.x,m.y)}}}
 
 /* ---------- favour follows the winters (Shane, Dec 22) ---------- */
 function winFavour(dead){const P=PEACE,S=seasNow();if(!S)return;const y=S.y;P.deadY=P.deadY||{};
@@ -10073,6 +10099,7 @@ function startScreen(step){{const c=document.getElementById('twChip');if(c)c.hid
  
 // "What's new": tap the version number on the home screen. Newest first; short, player-facing.
 const NEWS=[/* Ashvale: Peacetime's own history (Shane, Dec 20): every update, dated, short and player-facing, so it can be posted */
+['0.292','Marauders in the Flesh',['Marauders are real figures now, drawn like everyone else in Ashvale: a leader in a red cloak with a torch and an axe, and men with clubs, swords and shields in hides and hoods.','They walk and turn, swing when a guard or Bram is on them, and fall where they’re cut down. Thy guards swing back.','When Bram faces them alone they break and run back the way they came, instead of vanishing. Guards cut them down, and the last man runs for it.','On the way out each one carries a sack of thy grain over his shoulder.']],
 ['0.291','Leftovers Cleared',['The restless veterans, the runaway steward, thieves and collapsing buildings from the old game never come now. A fire can still break out.','No more gold anywhere: quarrymen don’t strike gold veins, and fields and ditches no longer show a gold price.','The 🛡 opens a card of thy guard force: how each guard fares and what he’s doing, with Show, To work, Add a guard, Select all and Call in.','Bram no longer has a “Back to work” button that would make him a laborer.','The Codex lists only what can be built now.','Nobody grumbles over the people’s mood, and hungry men work slower instead of walking off to farm.','Thieves no longer rob the wagon on the road. Marauders in winter are the ones to watch.','The wheat panel and How to play give the right numbers: about eight ripe tiles make a sack.']],
 ['0.290','No Garden Plots',['Families no longer plant a garden plot by their cabin: the town feeds them. Old plots are cleared.','No “Welcome back” note when thou continue a reign.','Wives and children stay indoors in winter too.','In winter, tap the 🛡 to call a laborer out of doors to stand guard.']],
 ['0.289','Tidier Town Center',['The Town Center no longer offers “Hire the next arrival”, Gifts for the people or a healer: more men come only with more cabins. A second Supply Wagon costs timber only.']],
