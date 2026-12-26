@@ -1557,7 +1557,7 @@ function settlerTick(u,dt){const S=u.settler;if(u.shel)return false;/* running f
  let home=S.home!=null?byId.get(S.home):null;if(home&&home.dead){home=null;S.home=null}
  if(S.home==null&&S.site){const b=ents.find(e=>!e.dead&&e.type==='cabin'&&e.team===u.team&&e.tx===S.site[0]&&e.ty===S.site[1]);if(b){S.home=b.id;home=b}S.site=null}
  const night=nightK()>.3;// head in at dusk, before the night creatures come out
- if(u.hidden&&!u.horse&&(S.gold||0)>=HORSE_G&&home){S.gold-=HORSE_G;u.horse=true}
+ if(!(HK.fresh&&HK.fresh())&&u.hidden&&!u.horse&&(S.gold||0)>=HORSE_G&&home){S.gold-=HORSE_G;u.horse=true}
  if(u.hidden){if(!night){u.hidden=false;placeOutRect(u,home||{tx:tileOf(u.x),ty:tileOf(u.y),w:1,h:1});u.order={k:'idle'}}return true}
  if(night&&home&&home.complete){if(adjRect(u,home)){u.hidden=true;S.ride=false;u.x=home.x;u.y=home.y;u.order={k:'idle'};u.path=null;return true}
   S.job=null;if(!(o.k==='move'&&o.home)){u.order={k:'move',dest:{x:home.x,y:home.y+T*1.4},home:true};u.path=null}return false}
@@ -1597,7 +1597,7 @@ function settlerTick(u,dt){const S=u.settler;if(u.shel)return false;/* running f
    u.order={k:'build',type:'plot',tx:sp[0],ty:sp[1]};u.path=null;return false}}}
  // by day he mends his own cabin, fields and horse pen first, with timber he chops himself (1 load per 100 of damage)
  {const mine=[home,...plotsBy(home),penBy(home)].filter(b=>b&&!b.dead&&b.complete&&b.hp<b.maxHp&&!b.blaze);if(mine.length&&nightK()<.12){if((S.wood||0)<1&&chopNear(u,home.x,home.y))return false;u.order={k:'repair',b:mine[0].id,quiet:true,free:(S.wood||0)<1?1:0};u.path=null;return false}}/* he always mends his own: no trees about, he makes do (Shane, Nov 30) */
- if(!u.horse&&(S.gold||0)>=HORSE_G){S.gold-=HORSE_G;u.horse=true}
+ if(!(HK.fresh&&HK.fresh())&&!u.horse&&(S.gold||0)>=HORSE_G){/* Ashvale has no gold: nobody buys a horse, so nobody builds a paddock (Shane, Dec 26) */S.gold-=HORSE_G;u.horse=true}
  if(u.horse&&nearHome&&!penBy(home)&&(S.wood||0)>=2){const sp=penSpot(home);if(sp){S.wood-=2;u.order={k:'build',type:'paddock',tx:sp[0],ty:sp[1]};u.path=null;return false}}
  if(u.horse&&nearHome&&Math.random()<.15){const others=ents.filter(e=>!e.dead&&e.type==='cabin'&&e.team===u.team&&e.complete&&e.id!==home.id);if(others.length){const c=others[(Math.random()*others.length)|0];S.ride=true;u.order={k:'move',dest:openDest(c.x+T*1.2,c.y+T*1.6),job:{k:'visit',t:20+Math.random()*25,fx:c.x,fy:c.y}};u.path=null;return false}}
  // dusk: sit by his fire pit until it's time to go in
