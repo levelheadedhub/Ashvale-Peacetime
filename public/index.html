@@ -1744,7 +1744,8 @@ const toastEl=$('#toast');
 toastEl.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();clearTimeout(toastTimer);toastEl.classList.remove('show');if(typeof herald!=='undefined')herald.until=0});/* tap a notice and it goes (Shane, Nov 30) */let toastTimer=0,lastToast='',lastToastT=0;
 // every message the game shows is kept for this battle; tap the clock to read them again
 let LOG=[];const fmtClock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-function logMsg(m,cls){if(!running)return;m=capTx(m);const last=LOG[LOG.length-1];if(last&&last.m===m&&gameTime-last.t<3)return;LOG.push({t:gameTime,m,cls});if(LOG.length>300)LOG.shift();
+const LOG_SKIP=/^(Drag to |Long press|Pinch|Tap where|Tap a |Tap the map|Select |Nothing selected|No idle laborers)/;/* how-to hints are not news: they never go in the list (Shane, Dec 25) */
+function logMsg(m,cls){if(!running)return;m=capTx(m);if(LOG_SKIP.test(m))return;const last=LOG[LOG.length-1];if(last&&last.m===m&&gameTime-last.t<3)return;LOG.push({t:gameTime,m,cls});if(LOG.length>300)LOG.shift();
  const pop=$('#logPop');if(pop&&!pop.hidden)renderLog();else if(typeof freshOn==='function'&&freshOn()){LOGN++;bellN()}}
 let LOGN=0;function bellN(){const b=$('#logBtn');if(!b)return;let i=b.querySelector('.bn');if(!i){i=document.createElement('b');i.className='bn';b.appendChild(i)}i.textContent=LOGN>99?'99+':LOGN;i.hidden=!LOGN}/* the bell counts what thou hast not read (Shane, Dec 25) */
 function renderLog(){const el=$('#logList');if(!el)return;el.innerHTML=LOG.length?LOG.slice().reverse().map(e=>`<p class="${e.cls||''}"><i>${fmtClock(e.t)}</i><span>${escH(e.m)}${/Woodwose.*painter/.test(e.m)?' <button class="seep" data-p="ww">See painting</button>':/Nessa.*painter/.test(e.m)?' <button class="seep" data-p="nessa">See painting</button>':/strange light/.test(e.m)?' <button class="seep" data-p="ufo">See painting</button>':''}</span></p>`).join(''):'<p class="none">Nothing yet this battle</p>'}
@@ -7651,7 +7652,7 @@ function caseJudge(C,a){const P=PEACE;let msg='';
  else if(a==='off'){P.lenient=(P.lenient||0)+2;msg='Let off with a warning. He thanks thee, but others will try their luck.'}
  else if(a==='a'||a==='b'){petMod('Took sides in a quarrel',-1,300);msg='Thou hast ruled for the '+(a==='a'?C.an:C.bn)+' family. The other goes home muttering.'}
  else if(a==='split'){if(!afford(0,{g:30,w:0,s:0})){toast('Thou need 30 gold to soothe them.');return}spend(0,{g:30,w:0,s:0});petMod('A fair ruling',3,300);msg='Split down the middle, with 30 gold for the trouble. They shake hands.'}
- caseEnd(C);sfx('sel');logMsg((C.kind==='feud'?'Quarrel settled: ':'Judged: ')+msg,'hr');bramNote(msg);updateUI()}
+ caseEnd(C);sfx('sel');bramNote(msg);updateUI()}/* one line in the list, not two */
 function drawCases(g){const L=PEACE&&PEACE.cases,t=performance.now()/1000;if(L)for(const C of L){const y0=C.y-10+Math.sin(t*3)*2;
   const fig=(x,y,col)=>{g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y+7,5,2,0,0,TAU);g.fill();g.fillStyle=col;g.beginPath();g.moveTo(x-5,y+6);g.lineTo(x-4,y-4);g.quadraticCurveTo(x,y-11,x+4,y-4);g.lineTo(x+5,y+6);g.closePath();g.fill();g.strokeStyle='#0c0a08';g.lineWidth=1;g.stroke();g.fillStyle='#e0b48a';g.beginPath();g.arc(x,y-6,2.4,0,TAU);g.fill()};
   if(C.kind==='feud'){fig(C.x-7,C.y,'#6a5a3a');fig(C.x+7,C.y,'#4a5a6a')}else fig(C.x,C.y,'#3a2e26');
@@ -9914,7 +9915,7 @@ function startScreen(step){{const c=document.getElementById('twChip');if(c)c.hid
  
 // "What's new": tap the version number on the home screen. Newest first; short, player-facing.
 const NEWS=[/* Ashvale: Peacetime's own history (Shane, Dec 20): every update, dated, short and player-facing, so it can be posted */
-['0.255','Gather the Guards',['Bram’s card can Select all guards (then tap where to send them) or Call the guards in to the Town Center.']],
+['0.255','Gather the Guards',['Bram’s card can Select all guards (then tap where to send them) or Call the guards in to the Town Center.','The messages list no longer fills up with how-to hints like “Drag to select a group”, or the same judgement twice.']],
  ['0.254','Bram’s Card',['Bram’s card is up to date: what he’s doing now, his four jobs (foreman, constable, night watch, the bell) and how many guards and laborers thou hast.','New order: Back to the Town Center. He walks home, then goes back to his work. It’s on his card and in his bottom panel.','Gone: Collect by force, To the wagon and Take a laborer.']],
  ['0.253','Plain Trade',['Trade is one short list: timber or stone for gold, or gold for timber or stone. The swap is gone.','A wall or a Toll Gate can now cross the road into town.']],
  ['0.252','Trade',['The Town Center’s Sell buttons are now one Trade button. Sell timber or stone for gold, buy timber or stone with gold, or swap one for the other.','The trade is always a little against thee: 50 timber sells for 10 gold but costs 25 to buy, and a swap gives 30 for 50.']],
