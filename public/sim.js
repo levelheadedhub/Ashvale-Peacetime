@@ -520,7 +520,7 @@ function canPlace(tx,ty,w,h,margin){
  for(let y=ty-margin;y<ty+h+margin;y++)for(let x=tx-margin;x<tx+w+margin;x++){
   const inner=x>=tx&&x<tx+w&&y>=ty&&y<ty+h;
   if(!inMap(x,y))return false;const i=idx(x,y);
-  if(inner){if(terrain[i]!==0||occ[i]!==0||(HK.isField&&HK.isField(i))||(HK.isRoadIn&&HK.isRoadIn(i))||(HK.isGrave&&HK.isGrave(i)))return false}else if(occ[i]!==0)return false;
+  if(inner){if(terrain[i]!==0||occ[i]!==0||(HK.isField&&HK.isField(i))||(!canPlace.wall&&HK.isRoadIn&&HK.isRoadIn(i))||(HK.isGrave&&HK.isGrave(i)))return false}else if(occ[i]!==0)return false;
  }
  // buildings keep a tile of dry land between them and open water (the drawn shoreline would cut into them); walls may still line a bank
  if(w*h>1)for(let y=ty-1;y<=ty+h;y++)for(let x=tx-1;x<=tx+w;x++)if(inMap(x,y)&&terrain[idx(x,y)]===2)return false;
@@ -1382,7 +1382,8 @@ function doBuild(u,o,d,dt){
    if(Math.random()<dt*1.5)HK.fx({k:'puff',x:(o.tx+.2+Math.random()*.6)*T,y:(o.ty+.3+Math.random()*.5)*T,t:0,d:.5});
    if(o.pave>=1){if(DT&&HK.culvert)HK.culvert(i);deco[i]=RK;if(u.team===0&&typeof stats!=='undefined'&&stats){stats.roadN=(stats.roadN||0)+1;const L=stats.roadT||(stats.roadT=[]);if(!L.includes(i)&&L.length<600)L.push(i)}/* counted for peace and the people's favour */for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inMap(o.tx+dx,o.ty+dy))HK.tile(o.tx+dx,o.ty+dy,idx(o.tx+dx,o.ty+dy));nextBuild(u,o)}
    return}
-  if(!canPlace(o.tx,o.ty,bd.w,bd.h,0)){if(u.settler){u.settler.site=null;u.order={k:'idle'};u.path=null;return}if(!(o.queue&&o.queue.length))note(u.team,'Something is in the way');nextBuild(u,o);return}
+  canPlace.wall=o.type==='wall'||o.type==='toll';const cpOk=canPlace(o.tx,o.ty,bd.w,bd.h,0);canPlace.wall=false;/* a wall or toll gate may cross the road in (Shane, Dec 25) */
+  if(!cpOk){if(u.settler){u.settler.site=null;u.order={k:'idle'};u.path=null;return}if(!(o.queue&&o.queue.length))note(u.team,'Something is in the way');nextBuild(u,o);return}
   if(o.type==='keep'&&nearMine(o.tx,o.ty,bd.w,bd.h)){note(u.team,ROCKY);u.order={k:'idle'};return}
   const MV=o.mv?byId.get(o.mv):null;if(o.mv&&(!MV||MV.dead||MV.team!==u.team)){u.order={k:'idle'};return}/* moving a building (Shane, Dec 8): a small fee, and the old one stands until the new one is up */
   const BC=MV?moveFee(MV):costOf(o.type,u.team);if(!afford(u.team,BC)){note(u.team,MV?'Not enough gold to move the '+bName(o.type,u.team):'Not enough to build a '+bName(o.type,u.team));u.order={k:'idle'};return}
