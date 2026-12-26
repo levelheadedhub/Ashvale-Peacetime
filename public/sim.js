@@ -982,7 +982,7 @@ function updWolf(c,dt){
  for(const o of ents){if(o===c||o.dead||o.type!=='wolf')continue;const dx=c.x-o.x,dy=c.y-o.y,d2=dx*dx+dy*dy,m=C.r*1.7;if(d2<m*m&&d2>.01){const d=Math.sqrt(d2),p=(m-d)*.5;const nx=c.x+dx/d*p,ny=c.y+dy/d*p;if(walk(tileOf(nx),tileOf(ny))){c.x=nx;c.y=ny}}}// packmates don't stand on top of each other
  c.fs=(c.fs||0)-dt;if(c.fs<=0){c.fs=.4;for(const e of ents)if(bearFears(e)&&(e.x-c.x)**2+(e.y-c.y)**2<(7*T)**2){c.flee=2.5+Math.random();c.fx=e.x;c.fy=e.y;c.tgt=0;break}}
  if(c.flee>0){c.flee-=dt;const a=Math.atan2(c.y-c.fy,c.x-c.fx)+(Math.random()-.5)*.5;if(!critStep(c,a,C.run,dt))critStep(c,a+(Math.random()<.5?1.2:-1.2),C.run,dt);return}
- {const L=night&&inLight(c.x,c.y,0);if(L){c.tgt=0;const a=Math.atan2(c.y-L[1],c.x-L[0]);if(!critStep(c,a,C.run,dt))critStep(c,a+(rng()<.5?1.6:-1.6),C.run,dt);return}}/* caught in firelight (a torch lit beside it, or it chased prey in): it runs straight out, rather than freezing because every step is into the light (Shane, Nov 27) */
+ {const L=(night||(HK.fresh&&HK.fresh()))&&inLight(c.x,c.y,0);if(L){c.tgt=0;/* Ashvale: a wolf never walks into firelight, day or night (Shane, Dec 25: wolves in the middle of town) */const a=Math.atan2(c.y-L[1],c.x-L[0]);if(!critStep(c,a,C.run,dt))critStep(c,a+(rng()<.5?1.6:-1.6),C.run,dt);return}}/* caught in firelight (a torch lit beside it, or it chased prey in): it runs straight out, rather than freezing because every step is into the light (Shane, Nov 27) */
  let t=c.tgt&&byId.get(c.tgt);
  // break off: target gone, ran too far from the den, or the prey reached firelight
  if(t&&(t.dead||t.hidden||Math.hypot(c.x-den.x,c.y-den.y)>C.leash*T*(night?1.5*wW:.6)||inLight(t.x,t.y,4))){t=null;c.tgt=0;c.back=night?0:1}
