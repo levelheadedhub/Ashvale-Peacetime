@@ -1593,7 +1593,7 @@ function settlerTick(u,dt){const S=u.settler;if(u.shel)return false;/* running f
  if(!S.plot){S.plot=1;S.side=Math.random()<.5?1:-1}
  if(S.plot===1&&(S.gold||0)>=40){S.plot=2;S.gold-=40}
  // every field he's owed sits right beside his cabin, one on each side; if one is missing (blocked earlier), he tries again
- {const have=plotsBy(home);if(have.length<S.plot){const sp=plotSpot(home,have,S.side||1);if(sp){const old=ents.find(e=>!e.dead&&e.type==='plot'&&e.team===u.team&&Math.hypot(e.x-home.x,e.y-home.y)<T*9&&!ents.some(c=>!c.dead&&c.type==='cabin'&&plotsBy(c).includes(e)));if(old){old.dead=true;old.hp=0;setOcc(old,0)}// an older field that ended up off on its own is moved beside the cabin
+ if(!(HK.fresh&&HK.fresh()))/* Ashvale families plant no plot: the town feeds them (Shane, Dec 26) */{const have=plotsBy(home);if(have.length<S.plot){const sp=plotSpot(home,have,S.side||1);if(sp){const old=ents.find(e=>!e.dead&&e.type==='plot'&&e.team===u.team&&Math.hypot(e.x-home.x,e.y-home.y)<T*9&&!ents.some(c=>!c.dead&&c.type==='cabin'&&plotsBy(c).includes(e)));if(old){old.dead=true;old.hp=0;setOcc(old,0)}// an older field that ended up off on its own is moved beside the cabin
    u.order={k:'build',type:'plot',tx:sp[0],ty:sp[1]};u.path=null;return false}}}
  // by day he mends his own cabin, fields and horse pen first, with timber he chops himself (1 load per 100 of damage)
  {const mine=[home,...plotsBy(home),penBy(home)].filter(b=>b&&!b.dead&&b.complete&&b.hp<b.maxHp&&!b.blaze);if(mine.length&&nightK()<.12){if((S.wood||0)<1&&chopNear(u,home.x,home.y))return false;u.order={k:'repair',b:mine[0].id,quiet:true,free:(S.wood||0)<1?1:0};u.path=null;return false}}/* he always mends his own: no trees about, he makes do (Shane, Nov 30) */
