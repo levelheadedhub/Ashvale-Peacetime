@@ -175,7 +175,7 @@ const fogK=()=>typeof RAIN!=='undefined'&&RAIN.on&&RAIN.fog?[1,.8,.6,.45][RAIN.f
 function sightOf(e){if(e.cat==='u')return U[e.type].sight*(1-.4*nightK())*fogK();return (B[e.type].sight+e.w/2)*(fogK()<1?.5+fogK()*.5:1)}// BOON: Medal of Honor replay, player builds and trains twice as fast
 function newTech(){return{citadel:false,castle:false,weap:0,arm:0,masonry:false}}
 /* Peacetime's fresh start: the home base grows with the ruler, campfire (0), Longhouse (1), Manor Hall (2), Keep (3). A save without it is a Keep already (Shane, Dec 19) */
-const HALL_GATE=['granary','taxhouse','toll']/* Ashvale: Granary for the Hut, Tax House for the Longhouse, Toll Gate for the Keep (Shane, Dec 23) */;/* the Keep waits on a Granary now, not the Royal Hunting Grounds (Dec 22) */const HALL_NM=['Campfire','Hut','Longhouse','Keep'],HALL_UP=['longhouse','manor','keephall'],HALL_HP=[400,600,900,1400];/* Camp, Hut, Longhouse, Keep (Shane, Dec 20); the research ids stay as they were so saves keep working */
+const HALL_GATE=['granary',null,null]/* Dec 26: no Tax House or Toll Gate (no gold); only the Granary gates the Hut *//* Ashvale: Granary for the Hut, Tax House for the Longhouse, Toll Gate for the Keep (Shane, Dec 23) */;/* the Keep waits on a Granary now, not the Royal Hunting Grounds (Dec 22) */const HALL_NM=['Campfire','Hut','Longhouse','Keep'],HALL_UP=['longhouse','manor','keephall'],HALL_HP=[400,600,900,1400];/* Camp, Hut, Longhouse, Keep (Shane, Dec 20); the research ids stay as they were so saves keep working */
 function hallLv(team){const t=tech[team],v=t&&t.hall;return v==null?3:v}
 let tech=[newTech(),newTech(),newTech(),newTech(),newTech()],heroCD=[0,0,0,0,0],AIS={};let dang=new Uint8Array(N);
 function setMapSize(w){MW=MH=w;N=w*w;dang=new Uint8Array(N);G=new Float32Array(N);CF=new Int32Array(N);ST=new Int32Array(N);CL=new Int32Array(N);HI=new Int32Array(N*8);HF=new Float32Array(N*8);stamp=0;ACAP=Math.max(ACAP_MIN,Math.round(N*.6));HK.mapSize()}
@@ -486,7 +486,7 @@ function THORN2(dt){
   const c=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[bx+dx,by+dy]).filter(([x,y])=>inMap(x,y)&&thornOk(idx(x,y)));if(!c.length)continue;
   if(rng()<(push?.8:.4))c.sort((a,b2)=>near(a[0],a[1])-near(b2[0],b2[1]));else c.sort(()=>rng()-.5);// creep toward the kingdoms
   const [x,y]=c[0],j=idx(x,y);terrain[j]=7;deco[j]=0;HK.tile(x,y,j)}}
-function fellTree(i){terrain[i]=0;if(deco)deco[i]=0;treeWood[i]=0;HK.tile(i%MW,(i/MW)|0,i);if(LP().regrow&&!CLASSIC)REGROW.push([i,gameTime+150+rng()*120]);else if(HK.fresh&&HK.fresh())REGROW.push([i,gameTime+240+Math.random()*180])}
+function fellTree(i){terrain[i]=0;if(deco)deco[i]=0;treeWood[i]=0;HK.tile(i%MW,(i/MW)|0,i);if(LP().regrow&&!CLASSIC)REGROW.push([i,gameTime+150+rng()*120]);else if(HK.fresh&&HK.fresh())REGROW.push([i,gameTime+90+Math.random()*60])}/* Dec 26: trees grow back in 1.5-2.5 min so timber keeps up */
 /* ---------- entities ---------- */
 function addEnt(e){e.id=nextId++;ents.push(e);byId.set(e.id,e);return e}
 function setOcc(e,v){const gate=v&&e.type==='toll'&&HK.fresh&&HK.fresh();for(let y=e.ty;y<e.ty+e.h;y++)for(let x=e.tx;x<e.tx+e.w;x++){if(gate&&x===e.tx+1)continue;occ[idx(x,y)]=v}}/* Peacetime: the Toll Gate's opening stays open, so people walk through it (Shane, Dec 20) */
@@ -1403,7 +1403,7 @@ function doBuild(u,o,d,dt){
 function buildTick(b,dt){const bt2=(b.btime||B[b.type].time)/bm(b.team)/(b.team===0&&HK.workK?HK.workK()*(HK.buildK?HK.buildK():1)*(HK.foreB?HK.foreB(b):1):1);b.prog+=dt/bt2;/* the Master Builder (Dec 21) */b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.9*dt/bt2)}
 /* a moved building: the fee is a share of what it cost, the work half a new build */
 const MOVE_SKIP=new Set(['id','tx','ty','x','y','w','h','prog','complete','builder','moveOf','dead','hurt','blaze','cracked','hp','maxHp','btime','hamT','demoT','demoQ','seen','queue','qt','rally']);
-function moveFee(b){const c=costOf(b.type,b.team)||{};return{g:Math.max(20,Math.round((c.g||0)*.15)),w:0,s:0}}
+function moveFee(b){const c=costOf(b.type,b.team)||{};if(HK.fresh&&HK.fresh())return{g:0,w:Math.max(10,Math.round((c.w||0)*.15)),s:0};return{g:Math.max(20,Math.round((c.g||0)*.15)),w:0,s:0}}/* Ashvale: no gold, so moving costs a little timber (Dec 26) */
 function moveFinish(o,b){for(const k of Object.keys(o))if(!MOVE_SKIP.has(k))b[k]=o[k];b.maxHp=o.maxHp;b.hp=o.maxHp;b.rally=o.rally;b.queue=o.queue||[];b.qt=o.qt||0;
  for(const u of ents)if(!u.dead&&u.cat==='u'&&u.hidden&&u.shel&&u.shel.b===o.id)u.shel.b=b.id;
  o.dead=true;setOcc(o,0);if(typeof FLW!=='undefined')FLW.delete(o.id);delete b.moveOf;HK.sfx('built',b.team)}
