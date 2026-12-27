@@ -1053,7 +1053,7 @@ CR.spider={name:'Thicket Spider',hp:40,r:9,walk:26,run:60,armor:0,dmg:6,cd:1,agg
 CR.wight={name:'Barrow Wight',hp:95,r:10,walk:18,run:40,armor:2,dmg:10,cd:1.6,aggro:6,gold:20,mon:true};
 for(const k of ['bear','walker','spider','wight'])CR[k].cd=Math.round(CR[k].cd*1.8*100)/100;// beasts fight at the same slower pace
 // how far a building's fire reaches (the phone draws exactly this)
-function lightR(b){return(b.type==='torch'||(b.type==='cabin'&&b.complete)?B.torch.light:/* every home has a torch by its door (Shane, Nov 30) */b.type==='keep'?5:Math.max(b.w,b.h)/2+1.9)*T}
+function lightR(b){return(b.type==='torch'||(b.type==='cabin'&&b.complete)?B.torch.light:/* every home has a torch by its door (Shane, Nov 30) */b.type==='keep'?5:b.type==='pen'&&HK.fresh&&HK.fresh()?.01:/* no fire in a pen */Math.max(b.w,b.h)/2+1.9)*T}
 let litAt=-1,lit=[];
 function inLight(x,y,pad){if(litAt!==gameTime){litAt=gameTime;lit=[];for(const b of ents)if(!b.dead&&b.cat==='b'&&(b.complete||b.type==='cabin')&&b.team>=0)lit.push([b.x,b.type==='torch'?b.y-6:b.y,lightR(b)*.85]);if(peaceOn(0)&&nightK()>.05)for(const u of ents)if(!u.dead&&u.team===0&&armedU(u)&&!u.hidden)lit.push([u.x,u.y,u.capt&&u.bwatch?T*6:T*2.6]);/* Bram on his night watch: the beasts keep well clear (Shane, Dec 25) */if(HK.bellOn&&HK.bellOn()&&nightK()>.05)for(const b of ents)if(!b.dead&&b.team===0&&b.type==='tower'&&b.complete)lit.push([b.x,b.y,T*6])}/* the Bell Tower rings them off *//* in peace the guards carry torches at night: the beasts keep clear of them (Shane, Nov 30) */
  for(const l of lit)if((l[0]-x)**2+(l[1]-y)**2<(l[2]+(pad||0))**2)return l;return null}

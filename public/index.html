@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- GAME_VERSION='0.999' : frozen on purpose. Copies older than 0.100 read the first version they find as a decimal number, so this tells them to update once; never change it --><script>window.GAME_VERSION='0.341'</script><!-- the version sits at the very top, so the update check only has to read the first few bytes -->
+<!-- GAME_VERSION='0.999' : frozen on purpose. Copies older than 0.100 read the first version they find as a decimal number, so this tells them to update once; never change it --><script>window.GAME_VERSION='0.342'</script><!-- the version sits at the very top, so the update check only has to read the first few bytes -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -957,7 +957,7 @@ html body #petPop{background:linear-gradient(#f6e9c8,#e7d3a4)!important;color:#2
   <button id="sndPill" hidden>🔊 Tap for sound</button>
 </div>
 
-<script src="sim.js?v=0.341"></script>
+<script src="sim.js?v=0.342"></script>
 <script>
 (()=>{
 'use strict';
@@ -6708,18 +6708,30 @@ const ANIM={cow:{n:'Cow',g:60,feed:3,d:'feeds 3',s:'feeds 3'},pig:{n:'Pig',g:40,
 /* anything that runs on a laborer's tending says plainly whether it's tended (Shane, Dec 22) */
 function tendBadge(have,need,lose){const ok=have>=need;return`<span class="tendB ${ok?'ok':have?'part':'no'}">${ok?'✓ Tended'+(need>1?' ('+have+' of '+need+' men)':''):have?'⚠ Short-handed: '+have+' of '+need+' men':'✗ Untended'}${ok?'':' · '+lose}</span>`}
 const PEN_BREED='Two of each always stay. Each spring they have one young, thine to slaughter: a cow 3 sacks, a pig 2. A live cow gives 1 a winter in milk.';
-HK.penDesc=()=>{const b=sel[0]&&sel[0].type==='pen'?sel[0]:null;if(freshOn()&&(!b||!b.complete))return'Comes with 2 cows and 2 pigs, holds 6. '+PEN_BREED+' A torch keeps wolves off.';if(freshOn())penStock(b);const base=freshOn()?PEN_BREED:'A torch nearby keeps wolves off.';if(!b)return 'Up to six beasts, any mix. '+base;const h=herdOf(b),n=herdN(b),pl=(k,w,ws)=>(h[k]||0)+' '+((h[k]||0)===1?w:ws),have=['cow','pig','sheep'].filter(k=>h[k]).map(k=>k==='cow'?pl(k,'cow','cows'):k==='pig'?pl(k,'pig','pigs'):pl(k,'sheep','sheep'));const td=crew().filter(u=>u.pen===b.id).length;return (n&&!freshOn()?tendBadge(td,1,'gives half'):'')+(n?have.join(', ')+', ':'Empty, ')+(PEN_MAX-n?'room for '+(PEN_MAX-n)+'.':'full.')+' '+base};
+HK.penDesc=()=>{const b=sel[0]&&sel[0].type==='pen'?sel[0]:null;if(freshOn()&&(!b||!b.complete))return'Comes with 2 cows and 2 pigs, holds 6. '+PEN_BREED+' Safe from wolves in town or by a torch.';if(freshOn())penStock(b);const base=freshOn()?PEN_BREED:'A torch nearby keeps wolves off.';if(!b)return 'Up to six beasts, any mix. '+base;const h=herdOf(b),n=herdN(b),pl=(k,w,ws)=>(h[k]||0)+' '+((h[k]||0)===1?w:ws),have=['cow','pig','sheep'].filter(k=>h[k]).map(k=>k==='cow'?pl(k,'cow','cows'):k==='pig'?pl(k,'pig','pigs'):pl(k,'sheep','sheep'));const td=crew().filter(u=>u.pen===b.id).length;return (n&&!freshOn()?tendBadge(td,1,'gives half'):'')+(n?have.join(', ')+', ':'Empty, ')+(PEN_MAX-n?'room for '+(PEN_MAX-n)+'.':'full.')+' '+base};
 const pens=()=>myB('pen');
 const campCows=()=>Math.max(0,(+(PEACE.kit&&PEACE.kit.cow)||0)-(+PEACE.cowMoved||0));/* trading-post cows not yet in a pen */
 function herdOf(b){if(typeof b.herd==='number'||!b.herd)b.herd={cow:+b.herd||0};return b.herd}
 const herdN=b=>{const h=herdOf(b);return (h.cow||0)+(h.pig||0)+(h.sheep||0)};
-function penSafe(b){const cx=b.x,cy=b.y;if(myB('torch').some(t=>Math.hypot(t.x-cx,t.y-cy)<T*4.5))return true;
+/* a pen in town is safe (Shane, Dec 27: wolves took a cow from a pen in the middle of town, torches all round). Safe means: near the Town Center or any building with a fire in it, in reach of a torch's light, or a man close by. Only a pen off on its own in the dark is at risk, and then real wolves come for it (penRaid) */
+function townSafe(x,y,rd){const k=myB('keep')[0];if(k&&Math.hypot(k.x-x,k.y-y)<T*13)return true;for(const e of ents){if(e.dead||e.team!==0||e.hidden)continue;if(e.cat==='b'){if(!e.complete)continue;if(e.type==='torch'?rd(e)<T*(B.torch.light+1):['cabin','granary','keep','tower','hlodge','market','tavern','school','mill','tax'].includes(e.type)&&rd(e)<T*6)return true}else if((e.type==='worker'||e.type==='guard')&&!e.settler&&rd(e)<T*5)return true}return false}
+function penSend(b,L){L.forEach((u,j)=>{const p=nearestWalk(b.tx-1+j%3*2,b.ty+b.h,5);if(p)manOrder(u,{k:'move',dest:{x:(p[0]+.5)*T,y:(p[1]+.5)*T},byMe:1})});sel=sel.filter(u=>!L.includes(u));sfx('cmd');cmdSig='';updateUI()}
+function penSheet(b){const L=myGuards().filter(g=>guardFree(g)).sort((a,c)=>busyMan(a)-busyMan(c)||Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y));attSheet(hd('beast','Wolves at the Pen!','they’re after a cow or a pig')+stB([[ents.filter(c=>!c.dead&&c.penT).length,'wolves',1],[L.length,'free men',!L.length]],'g2'),[['Send 3 men',L.length?'the nearest':'nobody free',()=>penSend(b,L.slice(0,3)),'primary',!L.length]])}
+function penRaid(){const P=PEACE,b=pens().find(b=>P.wolfPen&&b.id===P.wolfPen.b),W_=ents.filter(c=>!c.dead&&c.penT);if(!P.wolfPen){for(const c of W_){c.penT=0;c.den=WOLF.den||c.den}return}
+ const Q=P.wolfPen,off=m=>{for(const c of W_){c.penT=0;c.den=c.den0||c.den}P.wolfPen=null;if(m){bramNoteT=-99;bramNote(m)}};
+ if(!b)return off();if(!W_.length)return off(`The wolves are dead, ${sire()}, and the beasts are safe.`);if(penSafe(b)&&!W_.some(c=>rectDist(c.x,c.y,b)<T*2)||gameTime>Q.until||nightK()<.3)return off(`The wolves gave up on the far pen, ${sire()}.`);
+ const h=herdOf(b),ks=['cow','pig'].filter(k=>h[k]>2);if(!ks.length)return off();const w=W_.find(c=>rectDist(c.x,c.y,b)<T*1.5);Q.n=w&&!crew().some(u=>!u.hidden&&Math.hypot(u.x-w.x,u.y-w.y)<T*2.5)?(Q.n||0)+1:0;
+ if(Q.n>=6){const k=ks[(Math.random()*ks.length)|0];h[k]--;fx.push({k:'gold',x:b.x,y:b.y-10,n:0,team:0,t:0,d:2.4,lbl:'−1 '+k});fx.push({k:'puff',x:w.x,y:w.y,t:0,d:.5,c:'#8a2a1a'});off(`Wolves took a ${ANIM[k].n.toLowerCase()} from the far pen, ${sire()}. A torch beside it keeps them away.`)}}
+function penHunted(b){const P=PEACE;if(P.wolfPen||P.mar||ents.some(c=>!c.dead&&c.prowl))return;let sp=null;for(let i=0;i<60&&!sp;i++){const a=Math.random()*TAU,d=9+Math.random()*4,x=tileOf(b.x+Math.cos(a)*d*T),y=tileOf(b.y+Math.sin(a)*d*T);if(inMap(x,y)&&walk(x,y)&&walkRoom(x,y,40)>=40&&!inLight((x+.5)*T,(y+.5)*T,T))sp=[(x+.5)*T,(y+.5)*T]}if(!sp)return;
+ const a=Math.atan2(sp[1]-b.y,sp[0]-b.x),p=nearestWalk(tileOf(b.x+Math.cos(a)*T*2.4),tileOf(b.y+Math.sin(a)*T*2.4),4);if(!p)return;const den={x:(p[0]+.5)*T,y:(p[1]+.5)*T};let n=0;
+ for(let i=0;i<2;i++){mkWolf(sp[0]+i*T*.8,sp[1]);const w=ents[ents.length-1];if(w&&w.type==='wolf'){w.den0=w.den;w.den=den;w.penT=b.id;n++}}if(!n)return;P.wolfPen={b:b.id,until:gameTime+75};bramNoteT=-99;bramNote(`Wolves are creeping up on the far pen, ${sire()}! Send men, or they’ll take a beast.`);sfx('alarm')}
+function penSafe(b){const cx=b.x,cy=b.y;if(freshOn()&&townSafe(cx,cy,e=>rectDist(e.x,e.y,b)))return true;if(myB('torch').some(t=>Math.hypot(t.x-cx,t.y-cy)<T*4.5))return true;
  if(ents.filter(e=>!e.dead&&e.team===0&&e.type==='wall'&&rectDist(e.x,e.y,b)<T*2.5).length>=4)return true;
  return ents.some(e=>!e.dead&&e.team===0&&e.type==='guard'&&Math.hypot(e.x-cx,e.y-cy)<T*6)}
 function penFood(){let f=0;for(const b of pens()){const h=herdOf(b);let v=0;for(const k in ANIM)v+=(h[k]||0)*ANIM[k].feed;if(!v)continue;f+=v*(freshOn()||crew().some(u=>u.pen===b.id)?1:.5)}return Math.floor(f)}
 function buyAnimal(b,k){if(!b||b.type!=='pen'||!b.complete||!ANIM[k])return;if(herdN(b)>=PEN_MAX){toast('The pen is full');return}const A=ANIM[k];if(R[0].g<A.g){toast('Not enough gold: '+A.g+' needed');return}
  R[0].g-=A.g;const h=herdOf(b);h[k]=(h[k]||0)+1;sfx('built',0);fx.push({k:'ring',x:b.x,y:b.y,t:0,d:.6,c:'#e8c45a'});cmdSig='';updateUI();saveGame()}
-function penTick(){const P=PEACE;
+function penTick(){const P=PEACE;if(freshOn())penRaid();
  for(const u of crew())if(u.pen){const b=byId.get(u.pen),o=u.order;if(!b||b.dead||(!herdN(b)&&!(PEACE.loose||[]).some(a=>a.pen===b.id))||(o&&o.k!=='idle'&&!(o.k==='move'&&o.tend)))u.pen=0}
  for(const b of freshOn()?[]:pens()){if(!herdN(b)||crew().some(u=>u.pen===b.id))continue;const f=crew().filter(u=>!(u.hold>gameTime)&&!u.hunt&&!u.tend&&!u.pen&&!u.hidden&&u.order&&!['build','help','repair'].includes(u.order.k)&&!u.carry).sort((a,c)=>(a.order.k==='idle'?0:1)-(c.order.k==='idle'?0:1))[0];if(f){f.pen=b.id;f.tendT=0;f.order={k:'idle'};f.path=null}}
  for(const u of crew()){if(!u.pen||u.fetch||u.order.k!=='idle'||gameTime<(u.tendT||0))continue;const b=byId.get(u.pen),side=(Math.random()*4)|0,r=Math.random();
@@ -6732,7 +6744,7 @@ function penTick(){const P=PEACE;
  if(campCows()){let mv=0;for(const b of pens())while(campCows()&&b.complete&&herdN(b)<PEN_MAX){herdOf(b).cow=(herdOf(b).cow||0)+1;P.cowMoved=(+P.cowMoved||0)+1;mv++;if(P.pets){const q=P.pets.findIndex(x=>x.k==='cow');if(q>=0)P.pets.splice(q,1)}}if(mv)bramNote((mv>1?'The milk cows have':'The milk cow has')+' moved into the pen, '+sire()+'. Buy more beasts there: cows, pigs or sheep.')}
  /* wolves, once a night, for any stocked pen left dark and open */
  const night=Math.floor(gameTime/CYCLE);if(nightK()>.6&&P.wolfNight!==night){P.wolfNight=night;
-  for(const b of pens())if(herdN(b)&&!penSafe(b)&&Math.random()<(freshOn()?.25:.5)){const h=herdOf(b),ks=Object.keys(h).filter(k=>h[k]>(freshOn()?2:0));if(!ks.length)continue;const k=ks[(Math.random()*ks.length)|0];h[k]--;herald('Captain','Wolves got into the pen in the night, '+sire()+', and took a '+ANIM[k].n.toLowerCase()+'. A torch or a wall close by, or a guard nearby, keeps them off.')}}}
+  for(const b of pens())if(herdN(b)&&!penSafe(b)&&(freshOn()||Math.random()<.5)){/* no dice (Shane, Dec 27): a pen left alone in the dark draws wolves every night, and they can be seen and stopped */const h=herdOf(b),ks=Object.keys(h).filter(k=>h[k]>(freshOn()?2:0));if(!ks.length)continue;if(freshOn()){penHunted(b);continue}const k=ks[(Math.random()*ks.length)|0];h[k]--;herald('Captain','Wolves got into the pen in the night, '+sire()+', and took a '+ANIM[k].n.toLowerCase()+'. A torch or a wall close by, or a guard nearby, keeps them off.')}}}
 /* beasts in the pen wander about it, each facing the way it walks */
 function penBeasts(b){const h=herdOf(b),want=[];for(const k of ['cow','pig','sheep'])for(let i=0;i<(h[k]||0);i++)want.push(k);if(!b._an||b._an.map(a=>a.k).join()!==want.join()){const old=b._an||[];b._an=want.map((k,i)=>{const o=old.find(a=>a.k===k&&!a.used);if(o){o.used=1;return o}const x=b.tx*T+12+Math.random()*(b.w*T-24),y=b.ty*T+18+Math.random()*(b.h*T-26);return{k,x,y,tx:x,ty:y,w:Math.random()*4,ph:0,d:'S'}});b._an.forEach(a=>delete a.used)}return b._an}
 function drawPen(g,b){const x0=b.tx*T+3,y0=b.ty*T+5,w=b.w*T-6,h=b.h*T-8,t=performance.now()/1000,a=b.complete?1:.45;g.save();g.globalAlpha=a;
@@ -6838,7 +6850,7 @@ let looseN=0;
 function breakOut(b){if(winterOn())return;const h=herdOf(b),ks=Object.keys(h).filter(k=>h[k]>(freshOn()?2:0));if(!ks.length)return;const k=ks[(Math.random()*ks.length)|0];h[k]--;
  const side=(Math.random()*4)|0,x=side<2?(b.tx+Math.random()*b.w)*T:side===2?(b.tx-.4)*T:(b.tx+b.w+.4)*T,y=side>=2?(b.ty+Math.random()*b.h)*T:side===0?(b.ty-.4)*T:(b.ty+b.h+.4)*T;
  const L=PEACE.loose||(PEACE.loose=[]);L.push({id:++looseN+Math.round(gameTime),k,pen:b.id,x,y,tx:x,ty:y,w:0,ph:0,d:'S',mv:0,t:gameTime});
- herald('Captain','A '+ANIM[k].n.toLowerCase()+' has broken out of the pen, '+sire()+'! It won’t feed anyone out there. Send a man after it before nightfall, or the wolves will have it.');sfx('notice')}
+ herald('Captain','A '+ANIM[k].n.toLowerCase()+' has broken out of the pen, '+sire()+'! It won’t feed anyone out there. Send a man to walk it home before a wolf finds it.');sfx('notice')}
 function looseTick(dt){const P=PEACE,L=P&&P.loose;if(!L||!L.length)return;
  for(const a of L){const sp=a.k==='pig'?12:a.k==='sheep'?10:8;let tx=a.tx,ty=a.ty;
   if(a.fol){const u=byId.get(a.fol);if(u&&!u.dead){tx=u.x-Math.cos(u.fa||0)*T*.8;ty=u.y-Math.sin(u.fa||0)*T*.8}else a.fol=0}
@@ -6856,7 +6868,7 @@ function looseJobs(){const P=PEACE,L=P.loose;if(!L||!L.length)return;
   if(u){if(Math.hypot(u.x-a.x,u.y-a.y)<T*.8){a.fol=u.id;u.order={k:'move',dest:{x:b.x,y:(b.ty+b.h+.7)*T},tend:1,fetch:1};u.path=null}
    else if(u.order.k==='idle'||!u.order.dest||Math.hypot(u.order.dest.x-a.x,u.order.dest.y-a.y)>T*.6){u.order={k:'move',dest:{x:a.x,y:a.y},tend:1,fetch:1};u.path=null}}}
  /* night: the wolves find whatever's still out */
- if(nightK()>.6)for(const a of P.loose.slice())if(!a.fol){P.loose=P.loose.filter(x=>x!==a);for(const w of crew())if(w.fetch===a.id){w.fetch=0;w.order={k:'idle'}}bramNote('The wolves found the '+ANIM[a.k].n.toLowerCase()+' that got out, '+sire()+'. Gone.')}}
+ if(nightK()>.6||freshOn())for(const a of P.loose.slice())if(freshOn()?ents.some(c=>!c.dead&&c.type==='wolf'&&Math.hypot(c.x-a.x,c.y-a.y)<T*1.6):!a.fol){/* only a real wolf that reaches it */P.loose=P.loose.filter(x=>x!==a);for(const w of crew())if(w.fetch===a.id){w.fetch=0;w.order={k:'idle'}}bramNote('The wolves found the '+ANIM[a.k].n.toLowerCase()+' that got out, '+sire()+'. Gone.')}}
 function looseSheet(a){const n=ANIM[a.k].n,I=idleMen(a.x,a.y);attSheet(hd('beasts','Loose '+n+'!','out of the pen','food')+`<p>Bring it home before nightfall, or the wolves will have it.</p>`,[['Send the nearest idle man',I.length?'he walks it back to the pen':'nobody is idle',()=>{const u=I[0];if(!u||u.dead)return;u.fetch=a.id;u.order={k:'move',dest:{x:a.x,y:a.y},tend:1,fetch:1};u.path=null;sfx('cmd')},'primary',!I.length]],'l')}
 function looseTap(w){const L=PEACE&&PEACE.loose;if(!L||!L.length)return false;const a=L.find(x=>Math.hypot(x.x-w.x,x.y-8-w.y)<16);if(!a)return false;
  const ws=sel.filter(u=>u.team===0&&u.type==='worker'&&!u.settler&&!u.dead);if(ws.length){const u=ws[0];crew().forEach(x=>{if(x.fetch===a.id)x.fetch=0});u.fetch=a.id;u.order={k:'move',dest:{x:a.x,y:a.y},tend:1,fetch:1};u.path=null;sfx('cmd');toast('He’s going after the '+ANIM[a.k].n.toLowerCase());return true}
@@ -8293,6 +8305,7 @@ function attBuild(){if(!freshOn()||!PEACE||!running){ATT=[];return}const P=PEACE
  for(const T0 of P.trails||[])if(T0.st==='new')add({k:'trail'+T0.id,x:T0.x0,y:T0.y0,t0:T0.t0,until:T0.until,title:TR_K[T0.k].t,icon:TR_K[T0.k].i,col:'#2f6fa8',tap:()=>{if(!trailJoin(T0,pickedMen()))trailSheet(T0)}});else{const L=trMen(T0);if(T0.st==='go'&&!T0.bolt)add({k:'trail'+T0.id,x:T0.x0,y:T0.y0,title:TR_K[T0.k].t,icon:TR_K[T0.k].i,col:'#4c6b50',tag:L.length+(L.length===1?' man':' men'),tap:()=>{if(!trailJoin(T0,pickedMen()))trailSheet(T0)}})}
  {const F=P.fld||{},L=Object.keys(F).filter(k=>F[k].s===3).map(Number);if(L.length&&!diggers().some(u=>(P.plan||{})[u.digI]==='b'))add({k:'blight',x:(L[0]%MW+.5)*T,y:((L[0]/MW|0)+.5)*T,title:'Blight on the wheat',tap:blightShow})}
  for(const D of dying())add({id:D.u.id,k:'dying'+D.u.id,x:D.x,y:D.y,t0:gameTime-(30-D.left),until:gameTime+D.left,title:D.k==='food'?'Starving':'Freezing',tap:()=>{const q=dying().find(q=>q.u===D.u);if(q)dyingSheet(q)}});
+ if(P.wolfPen){const b=byId.get(P.wolfPen.b);if(b&&!b.dead)add({id:b.id,k:'wpen',x:b.x,y:b.y,title:'Wolves at the pen',tap:()=>{const L=pickedMen();if(L.length)penSend(b,L);else penSheet(b)}})}
  const M=P.mar;if(M&&M.n>0&&M.st!=='gone'&&M.st!=='out')add({k:'mar',x:M.x,y:M.y,title:'Marauders',tap:()=>marSheet(M)});
  /* one ! per building or person: the one with the least time left; the next shows when it's dealt with (Shane, Dec 25) */
  /* nothing out in the unexplored dark: marauders still coming through the fog show once they're where thou canst see (Shane, Dec 25) */
@@ -10749,6 +10762,7 @@ function startScreen(step){{const c=document.getElementById('twChip');if(c)c.hid
  
 // "What's new": tap the version number on the home screen. Newest first; short, player-facing.
 const NEWS=[/* Ashvale: Peacetime's own history (Shane, Dec 20): every update, dated, short and player-facing, so it can be posted */
+ ['0.342','Safe in Town',['Wolves can’t take beasts from a pen in town: near the Town Center or other buildings, in torchlight, or with a man close by. Before, only a torch right beside the pen counted.','A pen off on its own in the dark is still at risk, but there’s no hidden roll now: you see the wolves coming, a red ! marks the pen, and you can send men.','A beast that breaks out is only lost if a wolf really reaches it.']],
  ['0.341','Thy Word First',['After a hunt, a man could keep walking off to fetch his spear whatever you told him. Now any order you give comes first, and he leaves the spear.','The panel says when a man is off fetching his spear or his kill, not just “Marching”.']],
  ['0.340','Bread for Winter',['Wheat gives much more: 3 ripe tiles make a sack, not 5.','Any man can fish in any ice hole that isn’t in use, whoever cut it. With men picked, open holes glow gold: tap one to send a man.','Ice fish sends the men you’ve picked to empty holes. Cut a new hole is its own button.','A man who was indoors warming up from fishing when spring came never counted as idle again. Fixed, for men already stuck too.']],
  ['0.339','Warmer Coats',['Men work a full minute in the snow before going in, and warm up in half a minute. It was 30 seconds out and 45 in.','Fish bite a little slower, so ice fishing still brings about two sacks a man each winter.','No more red number on the bell. Tap it any time to read old messages.']],
