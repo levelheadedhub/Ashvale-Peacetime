@@ -90,6 +90,7 @@ const B={
  pen:{name:'Livestock Pen',w:3,h:3,hp:300,armor:1,cost:{g:120,w:60},time:25,sight:3,desc:'Up to six beasts, any mix. A laborer tends it. A torch nearby keeps wolves off.'},
  ditch:{name:'Ditch',w:1,h:1,hp:1,armor:0,cost:{g:4,w:0},time:1,sight:1,desc:'Leads river water to the wheat. Nobody can cross it without a road or a bridge over it.'},/* Ashvale (Dec 21) */
  field:{name:'Wheat Field',w:1,h:1,hp:1,armor:0,cost:{g:6,w:0},time:1,sight:1,desc:'The crown’s wheat, sown tile by tile. Every four tiles of ripe wheat feed one of the crown’s men.'},/* Ashvale (Dec 21) */
+ icehole:{name:'Fishing Hole',w:1,h:1,hp:1,armor:0,cost:{g:0,w:0},time:0,sight:0,desc:'A hole in the ice. Winter only.'},
  torch:{name:'Torch',w:1,h:1,hp:120,armor:1,cost:{g:0,w:20},time:6,sight:7,light:4,desc:'Lights the dark and keeps watch: clears the fog around it and lets you see far at night. Night creatures shun its light.'},
  wall:{name:'Palisade',w:1,h:1,hp:220,armor:3,cost:{g:0,w:15},time:5,sight:2,desc:'A timber palisade. Wolves, bears and night creatures can’t get through it: wall in the homes and fields to keep them safe.'}
 };
@@ -1767,7 +1768,7 @@ function resState(team,id,b){
  if(/^[mt]exp/.test(id)){const n=+id[4];if((b.exp||0)>=n)return'done';if(b.queue.includes(id))return'busy';return'ready'}
  if(id==='balloon'){if(b.balloon)return'done';if(b.queue.includes(id))return'busy';return'ready'}
  if(id==='bastion'){if(b.bastion)return'done';if(b.queue.includes(id))return'busy';return t.citadel?'ready':'needs:Citadel'}
- {const hi=HALL_UP.indexOf(id);if(hi>=0){if(hallLv(team)>hi)return'done';if(b&&b.queue.includes(id))return'busy';if(hallLv(team)<hi)return'needs:'+HALL_NM[hi];if(HK.fresh&&HK.fresh()&&team===0){const g=HALL_GATE[hi];if(g&&!ents.some(e=>!e.dead&&e.team===team&&e.type===g&&e.complete))return'needs:a '+B[g].name}return'ready'}}/* Peacetime: each raise needs one of the crown's hard works first (Shane, Dec 20) */
+ {const hi=HALL_UP.indexOf(id);if(hi>=0){if(hallLv(team)>hi)return'done';if(b&&b.queue.includes(id))return'busy';if(hallLv(team)<hi)return'needs:'+HALL_NM[hi];if(HK.fresh&&HK.fresh()&&team===0){const fn=HK.famNeed&&HK.famNeed[hi];if(fn&&HK.famN&&HK.famN()<fn)return'needs:'+fn+' families ('+HK.famN()+' now)';const g=HALL_GATE[hi];if(g&&!ents.some(e=>!e.dead&&e.team===team&&e.type===g&&e.complete))return'needs:a '+B[g].name}return'ready'}}/* Peacetime: each raise needs one of the crown's hard works first (Shane, Dec 20) */
  if(id==='citadel'&&t.citadel)return'done';
  if(id==='citadel'&&hallLv(team)<3)return'needs:a Keep';
  if(id==='castle'&&t.castle)return'done';
@@ -1814,7 +1815,7 @@ function applyResearch(b,id){
 
 /* ---------- physics & vision ---------- */
 function physics(){
- const us=[];for(const e of ents)if(e.cat==='u'&&!e.dead&&!e.hidden&&!U[e.type].fly&&!e.raidCtl&&!e.soar)us.push(e);
+ const us=[];for(const e of ents)if(e.cat==='u'&&!e.dead&&!e.hidden&&!U[e.type].fly&&!e.raidCtl&&!e.soar&&!e.onIce)us.push(e);
  for(let i=0;i<us.length;i++){const a=us[i],ra=U[a.type].r;
   for(let j=i+1;j<us.length;j++){const b=us[j],dx=b.x-a.x,dy=b.y-a.y,m=(ra+U[b.type].r)*.85;
    if(dx>m||dx<-m||dy>m||dy<-m)continue;let d=Math.hypot(dx,dy);if(d>=m)continue;
