@@ -684,7 +684,7 @@ function doDemo(u,o,d,dt){
  while(o.list.length){const e=byId.get(o.list[0]);if(e&&!e.dead&&e.team===u.team&&e.complete)break;o.list.shift();o.tm=0;u.path=null}
  if(!o.list.length){u.order={k:'idle'};u.path=null;return}
  const b=byId.get(o.list[0]),dur=b.type==='wall'?2:Math.max(4,(b.btime||B[b.type].time)*.2);
- if(adjRect(u,b)){u.path=null;u.fa=Math.atan2(b.y-u.y,b.x-u.x);u.chop=(u.chop||0)+dt;o.tm=(o.tm||0)+dt;b.dprog=Math.min(1,o.tm/dur);b.dpT=gameTime;
+ if(adjRect(u,b)){u.path=null;u.fa=Math.atan2(b.y-u.y,b.x-u.x);u.chop=(u.chop||0)+dt*(u.fore?1.5:1);o.tm=(o.tm||0)+dt;b.dprog=Math.min(1,o.tm/dur);b.dpT=gameTime;
   o.ht=(o.ht||0)-dt;if(o.ht<=0){o.ht=.9+Math.random()*.4;HK.sfxAt('hammer',b.x,b.y,b.team)}
   if(o.tm>=dur){o.list.shift();o.tm=0;const r=simDismantle(u.team,[b.id]);if(r)note(u.team,demoMsg(r))}
   return}
@@ -875,7 +875,7 @@ function doEgg(u,o,d,dt){
  if(!u.carry||u.carry.r!=='egg'){const n=byId.get(o.n);
   if(!n||n.dead||!n.egg){if(u.team>=0&&human(u.team)&&!o.told)note(u.team,'There is no egg left in that nest');u.order={k:'idle'};u.path=null;return}
   if(!eggRoost(u.team)){if(human(u.team))note(u.team,'Build a Dragon Roost first: that is where the egg can hatch');u.order={k:'idle'};u.path=null;return}
-  if(Math.hypot(u.x-n.x,u.y-n.y)<T*1.3){u.path=null;u.fa=Math.atan2(n.y-u.y,n.x-u.x);u.chop=(u.chop||0)+dt;o.tm=(o.tm||0)+dt;
+  if(Math.hypot(u.x-n.x,u.y-n.y)<T*1.3){u.path=null;u.fa=Math.atan2(n.y-u.y,n.x-u.x);u.chop=(u.chop||0)+dt*(u.fore?1.5:1);o.tm=(o.tm||0)+dt;
    if(o.tm>=2.5){n.egg=false;u.carry={r:'egg',n:1,from:n.id};o.tm=0;HK.sfxAt('sel',n.x,n.y,u.team);if(human(u.team))note(u.team,'Thy laborer has the egg! Get him home to the Roost.')
     for(const w of ents)if(!w.dead&&w.wild&&w.nest===n.id&&w.order.k==='idle'){w.order={k:'attack',t:u.id,auto:true,home:w.lair}}}// the mother notices
    return}
@@ -1314,10 +1314,10 @@ function doGather(u,o,d,dt){
   if(o.res==='w'&&o.at==null)o.at=i;/* where thou sent him: he stays near there */
    if(terrain[i]!==kind){const k=o.res==='w'&&(wagonFor(u,null)&&Math.hypot(wagonFor(u,null).x-(o.at%MW+.5)*T,wagonFor(u,null).y-(((o.at/MW)|0)+.5)*T)<WG_NEAR?wagonFor(u,null):nearestKeep(u)),ni=k?homeTree(o.at%MW,(o.at/MW)|0,8,tileOf(k.x),tileOf(k.y)):-1,n2=ni>=0?ni:nearestTree(i%MW,(i/MW)|0,o.res==='t'?6:10,kind);if(ni<0&&o.res==='w'&&n2>=0)o.at=n2;if(n2<0){u.order={k:'idle'};return}o.tile=i=n2;o.ph=null;u.path=null}
   if(o.ph==='work'){
-   u.fa=Math.atan2(((i/MW|0)+.5)*T-u.y,(i%MW+.5)*T-u.x);u.chop=(u.chop||0)+dt;o.tm-=dt*(u.team===0&&!u.settler&&HK.workK?HK.workK()*(HK.gatherK?HK.gatherK():1):1)*(u.sick?.5:1)*(u.chill?.5:1)*(u.fore?1.25:1);/* Bram watching: +25% (Dec 25) *//* axes and picks from the wagon (Dec 21) *//* well-paid men work faster (Dec 20) */
+   u.fa=Math.atan2(((i/MW|0)+.5)*T-u.y,(i%MW+.5)*T-u.x);u.chop=(u.chop||0)+dt*(u.fore?1.5:1);o.tm-=dt*(u.team===0&&!u.settler&&HK.workK?HK.workK()*(HK.gatherK?HK.gatherK():1):1)*(u.sick?.5:1)*(u.chill?.5:1);/* Bram's quarter is in the load now, not the swing: most of a trip is walking (Dec 27) *//* axes and picks from the wagon (Dec 21) *//* well-paid men work faster (Dec 20) */
    u.pk=(u.pk||0)+dt;if(u.pk>=.9){u.pk=0;HK.sfxAt(o.res==='s'?'pick':'chop',(i%MW+.5)*T,((i/MW|0)+.5)*T,u.team)}
    if(o.tm<=0){if(o.res==='t'){clearThicket(i);u.carry={r:'w',n:Math.round(5*wm(u.team)*(LP().woodMul||1))}}else{treeWood[i]=Math.max(0,treeWood[i]-10);if(treeWood[i]<=0)fellTree(i);
-    u.carry={r:o.res,b:BIO?BIO[i]:-1,n:Math.round(10*gm(u.team)*wm(u.team)*(o.res==='s'&&LP().stoneMul||o.res==='w'&&LP().woodMul||1)*(o.res==='s'&&BIO&&BIO[i]===4?1.3:1))}/* highland stone is worth a third more */}u.chop=0;u.order={k:'return',next:{k:'gather',res:o.res,tile:i,at:o.at}};u.path=null}
+    u.carry={r:o.res,b:BIO?BIO[i]:-1,n:Math.round(10*gm(u.team)*wm(u.team)*(o.res==='s'&&LP().stoneMul||o.res==='w'&&LP().woodMul||1)*(o.res==='s'&&BIO&&BIO[i]===4?1.3:1))}/* highland stone is worth a third more */}if(u.fore)u.carry.n=Math.floor(u.carry.n*1.25+Math.random());u.chop=0;u.order={k:'return',next:{k:'gather',res:o.res,tile:i,at:o.at}};u.path=null}
    return}
   /* one laborer to a spot (Shane, Dec 13: two stood in each other chopping): each claims his own free tile beside the tree or rock, and if the tree has none left he takes the next tree that does */
   if(o.res!=='t'){if(o.st==null?gameTime>=(o.stR||0):standTaken(u,o.st)){let st=standFor(u,i);if(st<0){const alt=freeTree(u,i,kind);if(alt>=0){o.tile=i=alt;st=standFor(u,i)}}o.st=st>=0?st:null;if(st<0)o.stR=gameTime+1;u.path=null}
@@ -1352,7 +1352,7 @@ function repCount(b,team,skip){let n=0;for(const e of ents)if(e!==skip&&!e.dead&
 function doRepair(u,o,d,dt){
  const b=byId.get(o.b);if(!b||b.dead||!b.complete||b.hp>=b.maxHp){u.order={k:'idle'};u.path=null;return}
  if(!o.on){if(repCount(b,u.team,u)>=REP_MAX){if(!o.quiet)note(u.team,'Max repair team: 3 laborers per building');u.order={k:'idle'};u.path=null;return}o.on=true}
- if(adjRect(u,b)){u.path=null;u.fa=Math.atan2(b.y-u.y,b.x-u.x);u.chop=(u.chop||0)+dt;
+ if(adjRect(u,b)){u.path=null;u.fa=Math.atan2(b.y-u.y,b.x-u.x);u.chop=(u.chop||0)+dt*(u.fore?1.5:1);
   const c=costOf(b.type,u.team),rate=b.maxHp/((b.btime||B[b.type].time)*REP_SLOW),hp=Math.min(rate*dt,b.maxHp-b.hp),f=.3*hp/b.maxHp,cg=c.g*f,cw=c.w*f;
   const own=o.quiet&&u.settler;/* a settler mends his own home and fields with his own timber: the crown pays nothing (Shane, Nov 30) */
   if(!own&&(R[u.team].g<cg||R[u.team].w<cw)){note(u.team,'Not enough to keep repairing');u.order={k:'idle'};return}
@@ -1381,7 +1381,7 @@ function doBuild(u,o,d,dt){
    if(terrain[i]!==2||isBridge(i)){nextBuild(u,o);return}
    if(!tech[u.team].citadel&&!(HK.isDitch&&HK.isDitch(i))){note(u.team,'Needs a '+rsName('citadel',u.team));u.order={k:'idle'};return}/* a plank bridge over a ditch needs no Citadel (Dec 21) */
    if(!o.pave){if(!afford(u.team,costOf('bridge',u.team))){note(u.team,'Not enough timber for the bridge');u.order={k:'idle'};return}spend(u.team,costOf('bridge',u.team));o.pave=1e-3}
-   u.fa=Math.atan2((o.ty+.5)*T-u.y,(o.tx+.5)*T-u.x);u.chop=(u.chop||0)+dt;o.pave+=dt*bm(u.team)/BRIDGE_T;
+   u.fa=Math.atan2((o.ty+.5)*T-u.y,(o.tx+.5)*T-u.x);u.chop=(u.chop||0)+dt*(u.fore?1.5:1);o.pave+=dt*bm(u.team)/BRIDGE_T;
    if(Math.random()<dt*1.2)HK.fx({k:'puff',x:(o.tx+.2+Math.random()*.6)*T,y:(o.ty+.3+Math.random()*.5)*T,t:0,d:.5});
    if(o.pave>=1){deco[i]=o.dir==='v'?31:30;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inMap(o.tx+dx,o.ty+dy))HK.tile(o.tx+dx,o.ty+dy,idx(o.tx+dx,o.ty+dy));HK.sfxAt('start',(o.tx+.5)*T,(o.ty+.5)*T,u.team);
     if(o.queue&&o.queue.length){const n=o.queue.shift();u.order={k:'build',type:'bridge',tx:n[0],ty:n[1],queue:o.queue,dir:o.dir}}else u.order={k:'idle'}}
@@ -1389,7 +1389,7 @@ function doBuild(u,o,d,dt){
   if(o.type==='road'){const i=idx(o.tx,o.ty);u.path=null;
    const RK=roadKind(u.team),DT=HK.isDitch&&HK.isDitch(i)&&terrain[i]===2&&!(deco[i]>=30&&deco[i]<=31);if(deco[i]===10||deco[i]===RK||(terrain[i]!==0&&!DT)||occ[i]){nextBuild(u,o);return}/* a road can be laid over a ditch (Dec 21) */
    if(!o.pave){if(!afford(u.team,costOf('road',u.team))){note(u.team,'Not enough stone to lay cobbles');u.order={k:'idle'};return}spend(u.team,costOf('road',u.team));o.pave=1e-3}
-   u.fa=Math.atan2((o.ty+.5)*T-u.y,(o.tx+.5)*T-u.x);u.chop=(u.chop||0)+dt;o.pave+=dt*bm(u.team)/(RK===10?ROAD_T:ROAD_T*.5);
+   u.fa=Math.atan2((o.ty+.5)*T-u.y,(o.tx+.5)*T-u.x);u.chop=(u.chop||0)+dt*(u.fore?1.5:1);o.pave+=dt*bm(u.team)/(RK===10?ROAD_T:ROAD_T*.5);
    if(Math.random()<dt*1.5)HK.fx({k:'puff',x:(o.tx+.2+Math.random()*.6)*T,y:(o.ty+.3+Math.random()*.5)*T,t:0,d:.5});
    if(o.pave>=1){if(DT&&HK.culvert)HK.culvert(i);deco[i]=RK;if(u.team===0&&typeof stats!=='undefined'&&stats){stats.roadN=(stats.roadN||0)+1;const L=stats.roadT||(stats.roadT=[]);if(!L.includes(i)&&L.length<600)L.push(i)}/* counted for peace and the people's favour */for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inMap(o.tx+dx,o.ty+dy))HK.tile(o.tx+dx,o.ty+dy,idx(o.tx+dx,o.ty+dy));nextBuild(u,o)}
    return}
@@ -1430,7 +1430,7 @@ function doHelp(u,o,d,dt){
    const r={tx:o.tx,ty:o.ty,w:o.w||2,h:o.h||2};if(adjRect(u,r)){u.path=null;return}
    if(!u.path)goTo(u,{rect:r});if((stepPath(u,dt,d.speed)&&!creep(u,r,dt,d.speed))){u.path=null;o.f=(o.f||0)+1;if(o.f>4){u.order={k:'idle'}}}return}}
  const b=byId.get(o.b);if(!b||b.dead||b.team!==u.team||b.complete){u.order=o.resume&&o.resume.k!=='help'?o.resume:{k:'idle'};u.path=null;return}/* called away (the royal garden): back to what they were doing */
- if(adjRect(u,b)){u.path=null;u.fa=Math.atan2(b.y-u.y,b.x-u.x);u.chop=(u.chop||0)+dt;buildTick(b,dt);
+ if(adjRect(u,b)){u.path=null;u.fa=Math.atan2(b.y-u.y,b.x-u.x);u.chop=(u.chop||0)+dt*(u.fore?1.5:1);buildTick(b,dt);
   o.ht=(o.ht||0)-dt;if(o.ht<=0){o.ht=1.1+Math.random()*.5;HK.sfxAt('hammer',b.x,b.y,b.team)}
   if(b.prog>=1)buildDone(b);return}
  if(!u.path)goTo(u,{rect:b});
@@ -1577,7 +1577,7 @@ function settlerTick(u,dt){const S=u.settler;if(u.shel)return false;/* running f
  if(S.job){const J=S.job;J.t-=dt;
   if(J.ix!=null){const out=J.t<1.2,tx=out?J.ex:J.ix,ty=out?J.ey:J.iy,dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy);if(d>1.5){const st=Math.min(d,26*dt);u.x+=dx/d*st;u.y+=dy/d*st;u.mv=true;if(!out||d>4)u.fa=Math.atan2(dy,dx)}else if(!out)u.fa=Math.atan2(J.fy-u.y,J.fx-u.x);if(out&&J.t<=0&&d>1.5){J.ot=(J.ot||0)+dt;if(J.ot<4)J.t=.01}}
   if(J.k==='fire'&&!u.mv){u.chop=(u.chop||0)+dt*.5}// poking the fire
-  if((J.k==='farm'&&!u.mv)||J.k==='chop'){u.chop=(u.chop||0)+dt;if(Math.random()<dt*.8)HK.fx({k:'puff',x:u.x+Math.cos(u.fa)*12,y:u.y+4+Math.sin(u.fa)*6,t:0,d:.45})}
+  if((J.k==='farm'&&!u.mv)||J.k==='chop'){u.chop=(u.chop||0)+dt*(u.fore?1.5:1);if(Math.random()<dt*.8)HK.fx({k:'puff',x:u.x+Math.cos(u.fa)*12,y:u.y+4+Math.sin(u.fa)*6,t:0,d:.45})}
   else if(J.k==='fish'&&Math.random()<dt*.3)HK.fx({k:'puff',x:u.x+Math.cos(u.fa)*28,y:u.y+Math.sin(u.fa)*28,t:0,d:.8});
   if(J.k==='chop'&&J.t<=0){if(R[u.team])R[u.team].w+=2;S.wood=(S.wood||0)+1}// a little firewood finds its way to the kingdom
   if(J.t<=0||(J.k==='fire'&&nightK()<.08))S.job=null;return true}
