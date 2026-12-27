@@ -183,7 +183,9 @@ function setMapSize(w){MW=MH=w;N=w*w;dang=new Uint8Array(N);G=new Float32Array(N
 /* ---------- map ---------- */
 const idx=(x,y)=>y*MW+x;
 const inMap=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH;
-function walk(x,y){if(!inMap(x,y))return false;const i=y*MW+x;return (terrain[i]===0||terrain[i]===4||terrain[i]===6||terrain[i]===7||(terrain[i]===2&&deco[i]>=30&&deco[i]<=31))&&occ[i]===0&&!(HOT&&HOT[i])}
+/* gates in the walls (Shane, Dec 27): tile -> wall id. Ours walk through; while FOE is set (a beast or raider is moving) they count as wall */
+const GT=new Map();let FOE=0;
+function walk(x,y){if(!inMap(x,y))return false;const i=y*MW+x;if(FOE&&GT.size&&GT.has(i))return false;return (terrain[i]===0||terrain[i]===4||terrain[i]===6||terrain[i]===7||(terrain[i]===2&&deco[i]>=30&&deco[i]<=31))&&occ[i]===0&&!(HOT&&HOT[i])}
 /* bridges: wooden, straight over at most 5 tiles of water, solid land at both ends; built by laborers like roads, once the Citadel stands (Shane, Nov 29) */
 const isBridge=i=>terrain[i]===2&&deco[i]>=30&&deco[i]<=31,BRIDGE_MAX=5,BRIDGE_T=6;
 const FLW=new Set();/* flower beds are walked around (Shane, Nov 27) */// HOT: next to open lava, too hot to walk
@@ -489,7 +491,7 @@ function THORN2(dt){
 function fellTree(i){terrain[i]=0;if(deco)deco[i]=0;treeWood[i]=0;HK.tile(i%MW,(i/MW)|0,i);if(LP().regrow&&!CLASSIC)REGROW.push([i,gameTime+150+rng()*120]);else if(HK.fresh&&HK.fresh())REGROW.push([i,gameTime+90+Math.random()*60])}/* Dec 26: trees grow back in 1.5-2.5 min so timber keeps up */
 /* ---------- entities ---------- */
 function addEnt(e){e.id=nextId++;ents.push(e);byId.set(e.id,e);return e}
-function setOcc(e,v){const gate=v&&e.type==='toll'&&HK.fresh&&HK.fresh();for(let y=e.ty;y<e.ty+e.h;y++)for(let x=e.tx;x<e.tx+e.w;x++){if(gate&&x===e.tx+1)continue;occ[idx(x,y)]=v}}/* Peacetime: the Toll Gate's opening stays open, so people walk through it (Shane, Dec 20) */
+function setOcc(e,v){const gate=v&&e.type==='toll'&&HK.fresh&&HK.fresh();for(let y=e.ty;y<e.ty+e.h;y++)for(let x=e.tx;x<e.tx+e.w;x++){if(gate&&x===e.tx+1)continue;if(e.gate){if(v)GT.set(idx(x,y),e.id);else GT.delete(idx(x,y));occ[idx(x,y)]=0;continue}occ[idx(x,y)]=v}}/* Peacetime: the Toll Gate's opening stays open, so people walk through it (Shane, Dec 20) */
 function mkUnit(type,team,x,y){const d=U[type],H=Math.round(d.hp*hpMul(type,team));return addEnt({cat:'u',type,team,x,y,hp:H,maxHp:H,order:{k:'idle'},path:null,pi:0,cd:0,carry:null,hidden:false,fa:team?Math.PI*.75:-Math.PI*.25,scan:Math.random()*.3,anim:0,lunge:0,hurt:0,mv:false})}
 function mkBuilding(type,team,tx,ty,done){const d=B[type],st=type==='wall'&&tech[team].citadel,HP=st?600:d.hp;const b=addEnt({cat:'b',type,team,tx,ty,stone:st||undefined,w:d.w,h:d.h,x:(tx+d.w/2)*T,y:(ty+d.h/2)*T,hp:done?HP:Math.round(HP*.1),maxHp:HP,btime:st?7:d.time,complete:done,prog:done?1:0,queue:[],qt:0,rally:null,builder:0,cd:0,hurt:0,seen:team===0});setOcc(b,b.id);if(type==='flowers')FLW.add(b.id);return b}
 /* richer hills: mines hold 60% more gold in battles (30% more in the campaign, whose missions are shorter), so there's gold enough to climb to the top of the build tree (Shane, Nov 29) */
@@ -520,7 +522,7 @@ function canPlace(tx,ty,w,h,margin){
  for(let y=ty-margin;y<ty+h+margin;y++)for(let x=tx-margin;x<tx+w+margin;x++){
   const inner=x>=tx&&x<tx+w&&y>=ty&&y<ty+h;
   if(!inMap(x,y))return false;const i=idx(x,y);
-  if(inner){if(terrain[i]!==0||occ[i]!==0||(HK.isField&&HK.isField(i))||(!canPlace.wall&&HK.isRoadIn&&HK.isRoadIn(i))||(HK.isGrave&&HK.isGrave(i)))return false}else if(occ[i]!==0)return false;
+  if(GT.has(i))return false;if(inner){if(terrain[i]!==0||occ[i]!==0||(HK.isField&&HK.isField(i))||(!canPlace.wall&&HK.isRoadIn&&HK.isRoadIn(i))||(HK.isGrave&&HK.isGrave(i)))return false}else if(occ[i]!==0)return false;
  }
  // buildings keep a tile of dry land between them and open water (the drawn shoreline would cut into them); walls may still line a bank
  if(w*h>1)for(let y=ty-1;y<=ty+h;y++)for(let x=tx-1;x<=tx+w;x++)if(inMap(x,y)&&terrain[idx(x,y)]===2)return false;
@@ -2068,7 +2070,7 @@ function newState(d,side,opts){
  seedBase=(HK.daySeed&&HK.daySeed())||((Math.random()*1e9)|0);seed=seedBase;seedPhase=rng()*TAU;
  setFactions(side,PVP?opts.side2:null);setKingdoms(PVP&&!COOP?null:opts.bots,!!opts.ffa);if(COOP)setAllies();
  const nK=KINGS.length;setMapSize(opts.peace?116:opts.mw||(CLASSIC?(nK>3?[104,108][(Math.random()*2)|0]:nK>2?[94,96,98][(Math.random()*3)|0]:[68,72,76][(Math.random()*3)|0]):nK>3?[112,116][(Math.random()*2)|0]:nK>2?[104,106,108][(Math.random()*3)|0]:[80,82,84,86][(Math.random()*4)|0]));
- terrain=new Uint8Array(N);treeWood=new Uint8Array(N);occ=new Int32Array(N);vis=new Uint8Array(N);explored=new Uint8Array(N);deco=new Uint8Array(N);
+ terrain=new Uint8Array(N);treeWood=new Uint8Array(N);occ=new Int32Array(N);GT.clear();vis=new Uint8Array(N);explored=new Uint8Array(N);deco=new Uint8Array(N);
  ents=[];byId=new Map();nextId=1;R=[0,1,2,3,4].map(()=>({g:600,w:300,s:0}));tech=[0,1,2,3,4].map(newTech);heroCD=[0,0,0,0,0];projs=[];gameTime=0;
  stats={kills:0,lost:0,gold:0,wood:0,stone:0,razed:0};stats1=PVP?{kills:0,lost:0,gold:0,wood:0,stone:0,razed:0}:null;STQ=QUAD?{0:stats,1:stats1,3:{kills:0,lost:0,gold:0,wood:0,stone:0,razed:0},4:{kills:0,lost:0,gold:0,wood:0,stone:0,razed:0}}:null;
  AIS={};for(const t of KINGS)if(t!==0)AIS[t]={think:2+t*.3,nextWave:cfg.firstWave+(t>1?40:0),waveSize:cfg.wave0,nextScout:cfg.scout0,scoutGap:cfg.sGap};ai=AIS[1];
@@ -2113,7 +2115,7 @@ function loadState(d){
  if(d.kings&&d.kings.length>2){const bots=d.kings.filter(t=>t>2).map(t=>({side:d.facs[t],ally:d.ally[t]===0}));const ffa=d.kings.some(t=>t>2&&d.ally[t]>1);setKingdoms(bots,ffa);if(d.ally)ALLY=d.ally.slice();if(COOP)setAllies()}
  setMapSize(d.mw||56);deco=d.deco?Uint8Array.from(d.deco):new Uint8Array(N);BIO=d.bio&&d.bio.length===N?Uint8Array.from(d.bio):null;
  terrain=Uint8Array.from(d.terrain);treeWood=Uint8Array.from(d.tree);explored=d.explored?Uint8Array.from(d.explored):new Uint8Array(N);
- occ=new Int32Array(N);vis=new Uint8Array(N);ents=[];byId=new Map();
+ occ=new Int32Array(N);GT.clear();vis=new Uint8Array(N);ents=[];byId=new Map();
  for(const e of d.ents){ents.push(e);byId.set(e.id,e);if(e.cat==='b'||e.cat==='m')setOcc(e,e.id)}BANE={};critT=6;WW=d.ww||{at:(d.gameTime||0)+300,done:false};
  nextId=d.nextId;R=d.R;R.forEach(r=>{r.s=r.s||0});tech=d.tech||[newTech(),newTech()];while(tech.length<5)tech.push(newTech());while(R.length<5)R.push({g:0,w:0,s:0});heroCD=d.heroCD||[0,0];while(heroCD.length<5)heroCD.push(0);gameTime=d.gameTime;stats=d.stats;stats1=d.stats1||null;STQ=QUAD?{0:stats,1:stats1,3:(d.stq&&d.stq[3])||{kills:0,lost:0,gold:0,wood:0,stone:0,razed:0},4:(d.stq&&d.stq[4])||{kills:0,lost:0,gold:0,wood:0,stone:0,razed:0}}:null;
  AIS=d.ais||{1:d.ai};ai=AIS[1];projs=[];
@@ -2122,7 +2124,7 @@ function loadState(d){
 // one tick of the world
 function simStep(dt){
  gameTime+=dt;
- for(let i=0;i<ents.length;i++){const e=ents[i];if(e.dead)continue;if(e.hurt>0)e.hurt-=dt;if(e.cat==='u')updUnit(e,dt);else if(e.cat==='b')updBuilding(e,dt);else if(e.cat==='c')updCritter(e,dt)}
+ for(let i=0;i<ents.length;i++){const e=ents[i];if(e.dead)continue;if(e.hurt>0)e.hurt-=dt;if(e.cat==='u')updUnit(e,dt);else if(e.cat==='b')updBuilding(e,dt);else if(e.cat==='c'){FOE=1;try{updCritter(e,dt)}finally{FOE=0}}}
  wwTick(dt);bearTick(dt);wolfTick(dt);tornTick(dt);rainTick(dt);fissTick(dt);peaksTick(dt);thornTick(dt);if(FISS.length||HOT)fireTick(dt);monTick(dt);critT-=dt;if(critT<=0){critT=6+Math.random()*4;spawnCritters()}
  for(const p of projs){if(p.rock){p.k+=dt/p.dur;p.x=p.sx+(p.tx-p.sx)*Math.min(1,p.k);p.y=p.sy+(p.ty-p.sy)*Math.min(1,p.k);
    if(p.k>=1){p.done=true;const a=byId.get(p.a)||null;for(let q=0;q<10;q++)HK.fx({k:'puff',x:p.tx+(Math.random()-.5)*30,y:p.ty+(Math.random()-.5)*20,t:0,d:.5+Math.random()*.4});HK.sfxAt('crash',p.tx,p.ty);
