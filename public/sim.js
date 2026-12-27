@@ -1255,6 +1255,7 @@ function doAttack(u,o,d,dt){
  // troops that were jumped where they stood only chase a few tiles, then go back to their post
  // at home they'll go anywhere inside the base to deal with it, then return to their post
  if(o.auto&&o.home&&Math.hypot(u.x-o.home.x,u.y-o.home.y)>leash(d)&&!homeFight(u,o,t.x,t.y)){goHome(u,o);return}
+ if(t.cat==='c'&&u.team===0&&HK.spear&&HK.spear(u,t,o))return;/* men throw spears rather than run up to it (Shane, Dec 27) */
  const reach=(d.range||(t.cat==='u'?d.r+U[t.type].r+5:t.cat==='c'?d.r+CR[t.type].r+5:d.r+16))+(u.type==='giant'?(t.cat==='b'?-14:10):0);// the Colossus: long arms and a long hammer reach a little past the usual (he shoves his own ranks aside to get there)
  // fighting the Elder Dragon on the ground: swordsmen spread out in a ring around her (so the second rank isn't stuck behind the first), and archers hang back near their full range
  if(t.type==='wyrm'&&!t.raidCtl&&!d.fly&&!d.siege&&u.type!=='worker'){const cdist=Math.hypot(u.x-t.x,u.y-t.y)||1,ca=Math.atan2(u.y-t.y,u.x-t.x);let nx=u.x,ny=u.y,go=false;
