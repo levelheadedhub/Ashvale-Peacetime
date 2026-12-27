@@ -748,7 +748,7 @@ let critT=4;
 // bears: a few per map, far from the starting keeps. They charge anyone who comes near their den, hit very hard, and pay 200 gold to whoever kills one.
 CR.bear={name:'Bear',hp:420,r:13,walk:18,run:72,fear:0,gold:200,max:2,herd:[1,1],armor:3,dmg:24,cd:1.5,aggro:4.5,leash:9};
 let bearT=0;
-function bearTick(dt){bearT-=dt;if(bearT>0)return;bearT=90;// a slain bear is replaced slowly
+function bearTick(dt){bearT-=dt;if(bearT>0)return;bearT=HK.fresh&&HK.fresh()?240:90;// a slain bear is replaced slowly
  const cap=Math.max(1,Math.round(CR.bear.max*MW*MH/5184));let have=ents.filter(e=>!e.dead&&e.type==='bear').length;
  for(let n=0;n<(gameTime<5?cap:1)&&have<cap;n++){const p=wwSpot(14,5);if(!p)break;have++;
   addEnt({cat:'c',type:'bear',team:-1,x:p[0],y:p[1],hp:CR.bear.hp,maxHp:CR.bear.hp,fa:rng()*TAU,anim:0,mv:false,wt:2,go:0,run:0,rest:0,sc:0,hurt:0,cd:0,lunge:0,born:gameTime,den:{x:p[0],y:p[1]}})}}
