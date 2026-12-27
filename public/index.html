@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- GAME_VERSION='0.999' : frozen on purpose. Copies older than 0.100 read the first version they find as a decimal number, so this tells them to update once; never change it --><script>window.GAME_VERSION='0.343'</script><!-- the version sits at the very top, so the update check only has to read the first few bytes -->
+<!-- GAME_VERSION='0.999' : frozen on purpose. Copies older than 0.100 read the first version they find as a decimal number, so this tells them to update once; never change it --><script>window.GAME_VERSION='0.344'</script><!-- the version sits at the very top, so the update check only has to read the first few bytes -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -957,7 +957,7 @@ html body #petPop{background:linear-gradient(#f6e9c8,#e7d3a4)!important;color:#2
   <button id="sndPill" hidden>🔊 Tap for sound</button>
 </div>
 
-<script src="sim.js?v=0.343"></script>
+<script src="sim.js?v=0.344"></script>
 <script>
 (()=>{
 'use strict';
@@ -2356,7 +2356,8 @@ function ownBldgAt(wx,wy,hurt){const m=T*.2;
 function pick(wx,wy,skipOwn){
  let best=null,bd=1e9;const tol=12/cam.z;
  for(const e of ents){if(e.cat!=='u'||!shown(e)||(skipOwn&&e.team===0)||(e.team===0&&(e.settler||e.muster||e.retire)))continue;const fg=FIG_TYPES[e.type],d=Math.hypot(e.x-wx,e.y-(U[e.type].fly?22*vsOf(e.type):e.type==='wyrm'&&e.soar?58:fg?figS(e.type)*.55:0)-wy);if(d<(fg?figS(e.type)*1.3:vr(e.type))+tol&&d<bd){bd=d;best=e}}
- if(best)return best;
+ if(best)return best;/* anywhere on the wagon, its canvas or its horse (Shane, Dec 27) */
+ for(const e of ents){if(e.type!=='cart'||!shown(e)||skipOwn&&e.team===0)continue;const q=wgDir(e.fa),m=5/cam.z,dx=wx-e.x,dy=wy-e.y,b=q==='E'?[-25,60,-30,19]:q==='W'?[-60,25,-30,19]:q==='S'?[-22,22,-36,30]:[-22,22,-48,18];if(dx>b[0]-m&&dx<b[1]+m&&dy>b[2]-m&&dy<b[3]+m)return e}
  for(const e of ents){if(e.cat!=='c'||!shown(e))continue;const ww=e.type==='woodwose',d=Math.hypot(e.x-wx,e.y-(ww?22:4)-wy);if(d<CR[e.type].r+(ww?14:9)+tol&&d<bd){bd=d;best=e}}
  if(best)return best;
  const tx=tileOf(wx),ty=tileOf(wy);if(!inMap(tx,ty))return null;
@@ -8253,7 +8254,7 @@ function bramTick(){if(!freshOn()||!PEACE)return;const P=PEACE,c=capt();for(cons
  if(false&&hallLv(0)>=1&&myB('cabin').filter(b=>b.complete).length>=2){if(P.caseAt==null)P.caseAt=gameTime+150;const open=(P.cases||[]).length;if(gameTime>=P.caseAt&&!open&&!seasQuiet()){caseNew();P.caseAt=gameTime+(240+Math.random()*120)*((P.lenient||0)>0?.65:1);if(P.lenient>0)P.lenient--}}
  for(const C of (P.cases||[]).slice()){if(!C.arrived&&gameTime>=C.until){caseEnd(C);if(C.kind==='feud'){petMod('A quarrel left to fester',-4,300);herald('Captain',`Nobody settled the quarrel, ${sire()}. The two families aren’t speaking, and the whole village has taken sides.`)}else{petMod('A thief went free',-3,300);if(C.sub==='sack'){P.store=Math.max(0,(P.store||0)-2)}herald('Captain',`The thief got away, ${sire()}${C.sub==='sack'?', with two more sacks':''}. The people are asking what we’re for.`)}}
   else if(C.sent&&!C.arrived&&c&&Math.hypot(c.x-C.x,c.y-C.y)<T*1.8){C.arrived=1;taskUI();bramNote('I have him. Tap the ! to judge.')}}
- if(!c)return;if(c.gRest){return}
+ if(!c)return;if(c.gRest){return}if(c.trail){c.bj=null;c.bjO=null;c.bwatch=0;return}
  /* thy word first: an order of thine, or him selected, and he does as told */
  const mine=c.patrol&&c.bj!=='bell'||(c.order&&c.order!==c.bjO&&c.order.k!=='idle')||sel.includes(c);if(mine){if(c.bj&&c.bj!=='case'){c.bj=null}c.bwatch=0;return}
  const busyCase=(P.cases||[]).find(C=>C.sent&&!C.arrived);if(busyCase){c.bwatch=0;if(c.bj!=='case'||!c.order||c.order.k==='idle')bramTo(busyCase.x,busyCase.y,'case');return}
@@ -8302,7 +8303,7 @@ function attBuild(){if(!freshOn()||!PEACE||!running){ATT=[];return}const P=PEACE
  {const hs=[];for(const u of settlersOf())if(u.hideBeast){const h=nearCabin(u)||u;if(hs.some(q=>Math.hypot(q.x-h.x,q.y-h.y)<T*12))continue;hs.push(h);add({id:h.id,k:'hide'+u.id,x:h.x,y:h.y,title:'Beasts at the door',tap:()=>beastSheet(h)})}}/* one ! per pack, not one per cabin */
  for(const a of P.loose||[]){if(a.fol||crew().some(u=>u.fetch===a.id))continue;add({k:'loose'+a.id,x:a.x,y:a.y,title:'Loose beast',tap:()=>looseSheet(a)})}
  for(const g of myGuards())if(!g.hidden&&!g.gRest&&g.help2&&gameTime-g.help2<3)add({id:g.id,k:'help'+g.id,x:g.x,y:g.y,title:'A man needs help',tap:()=>helpSheet(g)});
- for(const T0 of P.trails||[])if(T0.st==='new')add({k:'trail'+T0.id,x:T0.x0,y:T0.y0,t0:T0.t0,until:T0.until,title:TR_K[T0.k].t,icon:TR_K[T0.k].i,col:'#2f6fa8',tap:()=>{if(!trailJoin(T0,pickedMen()))trailSheet(T0)}});else{const L=trMen(T0);if(T0.st==='go'&&!T0.bolt)add({k:'trail'+T0.id,x:T0.x0,y:T0.y0,title:TR_K[T0.k].t,icon:TR_K[T0.k].i,col:'#4c6b50',tag:L.length+(L.length===1?' man':' men'),tap:()=>{if(!trailJoin(T0,pickedMen()))trailSheet(T0)}})}
+ for(const T0 of P.trails||[])if(T0.st==='new')add({k:'trail'+T0.id,x:T0.x0,y:T0.y0,t0:T0.t0,until:T0.until,title:TR_K[T0.k].t,icon:TR_K[T0.k].i,col:'#2f6fa8',tap:()=>{if(!trailJoin(T0,trPick()))trailSheet(T0)}});else{const L=trMen(T0);if(T0.st==='go'&&!T0.bolt)add({k:'trail'+T0.id,x:T0.x0,y:T0.y0,title:TR_K[T0.k].t,icon:TR_K[T0.k].i,col:'#4c6b50',tag:L.length+(L.length===1?' man':' men'),tap:()=>{if(!trailJoin(T0,trPick()))trailSheet(T0)}})}
  {const F=P.fld||{},L=Object.keys(F).filter(k=>F[k].s===3).map(Number);if(L.length&&!diggers().some(u=>(P.plan||{})[u.digI]==='b'))add({k:'blight',x:(L[0]%MW+.5)*T,y:((L[0]/MW|0)+.5)*T,title:'Blight on the wheat',tap:blightShow})}
  for(const D of dying())add({id:D.u.id,k:'dying'+D.u.id,x:D.x,y:D.y,t0:gameTime-(30-D.left),until:gameTime+D.left,title:D.k==='food'?'Starving':'Freezing',tap:()=>{const q=dying().find(q=>q.u===D.u);if(q)dyingSheet(q)}});
  if(P.wolfPen){const b=byId.get(P.wolfPen.b);if(b&&!b.dead)add({id:b.id,k:'wpen',x:b.x,y:b.y,title:'Wolves at the pen',tap:()=>{const L=pickedMen();if(L.length)penSend(b,L);else penSheet(b)}})}
@@ -8335,7 +8336,10 @@ const TR_K={stag:{t:'A Stag Is Near',s:'deep hoofprints',i:'🦌',say:'a great s
 const trY=()=>{const S=seasNow();return S?S.y:0};
 function trPrize(T0){const y=T0.y;return T0.k==='stag'?[[(6+y),'sacks']]:T0.k==='bear'?[[(12+y),'sacks']]:T0.k==='wagon'?[[120+40*y,'timber'],[40+10*y,'stone'],[12,'seeds']]:[[1,'man']]}
 const trPz=T0=>trPrize(T0).map(p=>'+'+p[0]+' '+(p[1]==='man'?'laborer':p[1])).join(' · ');
-const trMen=T0=>myGuards().filter(g=>g.trail===T0.id&&!g.gRest);
+/* Bram follows trails like any man, and whoever walks up to someone in need helps him (Shane, Dec 27: he sent Bram to a lost man and nothing happened) */
+const trCrew=()=>{const c=freshOn()&&capt();return c&&!c.dead?[...myGuards(),c]:myGuards()},trPick=()=>{const c=freshOn()&&capt();return c&&sel.includes(c)?[...pickedMen(),c]:pickedMen()};
+function trArrive(){for(const q of PEACE.trails||[]){if(q.st!=='new'||q.k!=='lost'&&q.k!=='wagon'||q.over)continue;const L=trCrew().filter(g=>!g.dead&&!g.hidden&&!g.trail&&!g.gRest&&!g.ride&&!g.nf&&!g.fj&&!g.raid&&!g.patrol&&!busyMan(g)&&(!g.order||g.order.k!=='attack')&&Math.hypot(g.x-q.x0,g.y-q.y0)<T*2.4);if(L.length)trSend(q,L)}}
+const trMen=T0=>trCrew().filter(g=>g.trail===T0.id&&!g.gRest);
 const trDir=T0=>{const k=myB('keep')[0],a=Math.atan2(T0.y0-k.y,T0.x0-k.x)/Math.PI*4;return['east','southeast','south','southwest','west','northwest','north','northeast'][(Math.round(a)+8)%8]};
 function trSpawn(S,n){const P=PEACE,k=myB('keep')[0];if(!k)return false;P.trK=P.trK||{};if(!P.trK[S.y]){const m=S.y>0&&Math.random()<.5?'bear':'stag';P.trK[S.y]=[m,'wagon','lost'].sort(()=>Math.random()-.5)}
  const kind=P.trK[S.y][n%3],rMin=S.y?20:17,rMax=S.y?34:26;
@@ -8360,7 +8364,7 @@ function trLeave(T0,wait,say){const k=myB('keep')[0],b=Math.atan2(T0.y0-k.y,T0.x
 const SPEAR_P=.3,SPEAR_R=4.2,STAG_V=4.4,huntOdds=n=>1-Math.pow(1-SPEAR_P,n);
 function huntGo(T0,L){if(T0.bolt)return;const near=L.filter(g=>Math.hypot(g.x-T0.x0,g.y-T0.y0)<T*(SPEAR_R+1));
  L.forEach((g,i)=>{const d=Math.hypot(g.x-T0.x0,g.y-T0.y0),o=g.order||{};if(d<T*(SPEAR_R+.3)){if(o.k==='move'&&o.tr){g.order={k:'idle'};g.path=null}if(!g.order||g.order.k==='idle')g.fa=Math.atan2(T0.y0-g.y,T0.x0-g.x);return}
-  if(o.k&&o.k!=='idle')return;const a=Math.atan2(g.y-T0.y0,g.x-T0.x0)+(i%5-1)*.32,p=nearestWalk(tileOf(T0.x0+Math.cos(a)*T*(SPEAR_R-.4)),tileOf(T0.y0+Math.sin(a)*T*(SPEAR_R-.4)),3)||[tileOf(T0.x0),tileOf(T0.y0)];g.order={k:'move',dest:{x:(p[0]+.5)*T,y:(p[1]+.5)*T},tr:1};g.path=null});
+  if(o.k&&o.k!=='idle')return;g.hgN=(g.hgN||0)+1;const far=g.hgN%3===0/* his spot can't be reached: straight for it */,a=Math.atan2(g.y-T0.y0,g.x-T0.x0)+(i%5-1)*.32,p=far?nearestWalk(tileOf(T0.x0),tileOf(T0.y0),3):nearestWalk(tileOf(T0.x0+Math.cos(a)*T*(SPEAR_R-.4)),tileOf(T0.y0+Math.sin(a)*T*(SPEAR_R-.4)),3)||[tileOf(T0.x0),tileOf(T0.y0)];g.order={k:'move',dest:{x:(p[0]+.5)*T,y:(p[1]+.5)*T},tr:1};g.path=null});
  if(!near.length){T0.al=0;return}if(!T0.al)T0.al=gameTime;const n0=near[0];T0.fa=Math.atan2(n0.y-T0.y0,n0.x-T0.x0);
  if(near.length<L.length&&gameTime-T0.al<6||gameTime-T0.al<1.2)return;
  /* it bolts, and the spears fly */
@@ -8413,14 +8417,14 @@ function spearFrame(){if(SPR.length)SPR=SPR.filter(s=>{if(gameTime<s.t||gameTime
 /* tap a quarry: with men picked they go after it; with nobody picked its card opens (Shane, Dec 27) */
 const pickedMen=()=>ownUnits().filter(u=>isMan(u)&&!u.ride);
 function trailJoin(q,own){if(!own.length||q.bolt||q.over||q.st==='take'||q.st==='back')return false;trSend(q,[...new Set([...trMen(q),...own])]);fx.push({k:'ring',x:q.x0,y:q.y0,t:0,d:.9,c:'#ff9a3c'});sel=sel.filter(u=>!own.includes(u));cmdSig='';updateUI();return true}
-function trailTap(w){if(!freshOn()||!PEACE||targetMode||placing)return false;const own=pickedMen();let best=null,bd=1e9;
+function trailTap(w){if(!freshOn()||!PEACE||targetMode||placing)return false;const own=trPick();let best=null,bd=1e9;
  for(const q of PEACE.trails||[]){if(q.st==='back'||q.over)continue;const d=Math.hypot(w.x-q.x0,w.y-(q.y0-T*(q.got?0:.6))),lim=own.length&&(q.k==='stag'||q.k==='bear')&&!q.got?T*2.6:T*(q.k==='wagon'?1.9:1.35);if(d<lim&&d<bd){bd=d;best=q}}
  if(!best)return false;if(!own.length){if(ownUnits().length||pick(w.x,w.y,false)&&pick(w.x,w.y,false).cat==='u')return false;sfx('sel');trailSheet(best);return true}
  return trailJoin(best,own)}
 const trSlot=(T0,i)=>({x:T0.x0-(T0.dir||1)*(35+[0,2,3][i%3]),y:T0.y0+[8,18,-2][i%3]});
 /* every frame: men step up behind the wagon and lean into it; whatever is leaving keeps moving */
 function trFrame(dt){if(!freshOn()||!PEACE)return;spearFrame();fireFrame();{const d0=Math.max(0,Math.min(.2,gameTime-iceT));iceT=gameTime;iceFrame(d0);wildFrame(d0)}for(const q of PEACE.trails||[])if(q.k==='stag'&&q.bolt&&!q.over)huntFrame(q,dt);if(PEACE.trSp&&PEACE.trSp.length&&gameTime-PEACE.trSp[0].t>90)PEACE.trSp.shift();
- for(const g of crew()){const q=g.shove;if(!q)continue;if(!g.trail||g.order&&g.order.k!=='idle'){g.shove=0;continue}const dx=q.x-g.x,dy=q.y-g.y,d=Math.hypot(dx,dy);if(q.on&&d<T*.8||d<=1.5){g.x=q.x;g.y=q.y;g.mv=false;g.fa=q.dir>0?0:Math.PI;q.on=1}else{const st=Math.min(d,T*1.6*dt);g.x+=dx/d*st;g.y+=dy/d*st;g.fa=Math.atan2(dy,dx);g.mv=true;g.anim=(g.anim||0)+dt;q.on=0}}
+ for(const g of trCrew()){const q=g.shove;if(!q)continue;if(!g.trail||g.order&&g.order.k!=='idle'){g.shove=0;continue}const dx=q.x-g.x,dy=q.y-g.y,d=Math.hypot(dx,dy);if(q.on&&d<T*.8||d<=1.5){g.x=q.x;g.y=q.y;g.mv=false;g.fa=q.dir>0?0:Math.PI;q.on=1}else{const st=Math.min(d,T*1.6*dt);g.x+=dx/d*st;g.y+=dy/d*st;g.fa=Math.atan2(dy,dx);g.mv=true;g.anim=(g.anim||0)+dt;q.on=0}}
  if(PEACE.trOff)PEACE.trOff=PEACE.trOff.filter(o=>{if(gameTime<o.go)return true;let left=T*(o.k==='wagon'?Math.min(1.5,.3+(gameTime-o.go)*.5):o.k==='stag'?3.4:1.1)*dt;
   while(left>0&&o.i<o.pts.length){const [ax,ay]=o.pts[o.i],dx=ax-o.x,dy=ay-o.y,d=Math.hypot(dx,dy);if(d>.5)o.fa=Math.atan2(dy,dx);if(d<=left){o.x=ax;o.y=ay;o.i++;left-=d}else{o.x+=dx/d*left;o.y+=dy/d*left;left=0}}
   const x=tileOf(o.x),y=tileOf(o.y),dark=!inMap(x,y)||!vis[idx(x,y)];if(o.i>=o.pts.length||dark&&gameTime-o.go>5)o.al-=dt/1.6;return o.al>0})}
@@ -8438,7 +8442,7 @@ function winDirect(){const P=PEACE,S=seasNow();if(!S||S.s!==3)return;let D=P.wd;
  const e=D.q[D.i];if(e==='raid')P.marGo=gameTime;else if(e==='wolves')P.prowlGo=gameTime;else if(e==='bliz')blizStart(S.y);else if(trSpawn(S,D.tr))D.tr++;else{D.miss=(D.miss||0)+1;if(D.miss<5){P.trTry=gameTime+4;return}}
  D.miss=0;D.i++;D.last=gameTime}
 function trailTick(){const P=PEACE;if(!freshOn())return;const S=seasNow(),k=myB('keep')[0];if(!S||!k)return;winDirect();
- for(const g of myGuards())if(g.trail){const T0=(P.trails||[]).find(q=>q.id===g.trail),o=g.order||{};if(!T0||T0.over||o.byMe||g.patrol||busyMan(g)||g.ride||o.k==='move'&&!o.tr&&!o.nfBack&&!g.nf){g.trail=0;g.sack=0}}/* given another order, he does that instead */
+ trArrive();for(const g of trCrew())if(g.trail){const T0=(P.trails||[]).find(q=>q.id===g.trail),o=g.order||{};if(!T0||T0.over||o.byMe||g.patrol||busyMan(g)||g.ride||o.k==='move'&&!o.tr&&!o.nfBack&&!g.nf){g.trail=0;g.sack=0}}/* given another order, he does that instead */
  if(!P.trails||!P.trails.length)return;
  P.trails=P.trails.filter(T0=>{if(T0.over)return false;const L=trMen(T0),dt=Math.max(0,Math.min(1,gameTime-(T0.lt||gameTime)));T0.lt=gameTime;
   if(T0.st==='new'){if(S.s!==3||gameTime>T0.until){if(T0.bear){const b=byId.get(T0.bear);if(b&&S.s===3)b.den={x:T0.x0,y:T0.y0}}if(S.s===3)logMsg(TR_K[T0.k].gone,'hr');if(T0.k!=='bear'&&!T0.got)trLeave(T0);return false}return true}
@@ -10762,6 +10766,7 @@ function startScreen(step){{const c=document.getElementById('twChip');if(c)c.hid
  
 // "What's new": tap the version number on the home screen. Newest first; short, player-facing.
 const NEWS=[/* Ashvale: Peacetime's own history (Shane, Dec 20): every update, dated, short and player-facing, so it can be posted */
+ ['0.344','Bram to the Rescue',['Bram can follow tracks, free a wagon and bring a lost traveller home. Before, he only stood there.','Walk any man up to a lost traveller or a stuck wagon and he helps, however you sent him.','Tap anywhere on the wagon to select it, horse included.']],
  ['0.343','Smaller Appetites',['Each townsman and his family eat 3 sacks a winter, not 4. One good harvest now feeds about seven, so there’s more time to explore and more reason to build cabins.']],
  ['0.342','Safe in Town',['Wolves can’t take beasts from a pen in town: near the Town Center or other buildings, in torchlight, or with a man close by. Before, only a torch right beside the pen counted.','A pen off on its own in the dark is still at risk, but there’s no hidden roll now: you see the wolves coming, a red ! marks the pen, and you can send men.','A beast that breaks out is only lost if a wolf really reaches it.']],
  ['0.341','Thy Word First',['After a hunt, a man could keep walking off to fetch his spear whatever you told him. Now any order you give comes first, and he leaves the spear.','The panel says when a man is off fetching his spear or his kill, not just “Marching”.']],
