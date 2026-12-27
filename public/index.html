@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- GAME_VERSION='0.999' : frozen on purpose. Copies older than 0.100 read the first version they find as a decimal number, so this tells them to update once; never change it --><script>window.GAME_VERSION='0.335'</script><!-- the version sits at the very top, so the update check only has to read the first few bytes -->
+<!-- GAME_VERSION='0.999' : frozen on purpose. Copies older than 0.100 read the first version they find as a decimal number, so this tells them to update once; never change it --><script>window.GAME_VERSION='0.336'</script><!-- the version sits at the very top, so the update check only has to read the first few bytes -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -66,6 +66,7 @@
 /* minimap tucked into the top-left corner, just under the top bars (Shane, Dec 24) */
 html body #mini#mini{left:max(4px,env(safe-area-inset-left,0px))!important;top:calc(var(--topB,94px) + 4px)!important;margin-top:0!important}
 
+#tourCard .tfood,.tfood{display:block;margin:9px 0 10px}.tfood i{display:block;font-style:normal;padding:6px 0 6px 11px;border-left:3px solid #d9a93c;margin:0 0 5px;line-height:1.3}.tfood i>b:first-child{display:block}
 #idleBtn{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 
 #taskBar .tk.cs{border-color:#c9a2ff}#taskBar .tk.cs.late{border-color:#ff7a5a}
@@ -956,7 +957,7 @@ html body #petPop{background:linear-gradient(#f6e9c8,#e7d3a4)!important;color:#2
   <button id="sndPill" hidden>🔊 Tap for sound</button>
 </div>
 
-<script src="sim.js?v=0.335"></script>
+<script src="sim.js?v=0.336"></script>
 <script>
 (()=>{
 'use strict';
@@ -7005,33 +7006,37 @@ function wheatInfo(){irrCalc();const L=[...HSEL],n=L.length,st=fieldStats(),food
  const cnt={};for(const i of L){const k=wSt(i);cnt[k]=(cnt[k]||0)+1}const what=Object.entries(cnt).map(([k,v])=>n>1?v+' '+k.toLowerCase():k).join(' · ');
  itext.innerHTML=`<h3>Wheat${n>1?' · '+n+' tiles':''}</h3><div class="pdesc"><b>${escH(what)}</b><br>${freshOn()?`All ${st.live} standing, once ripe:<br><b>+${hvN(st.live*.12)}</b><br><b>+${st.live+Math.floor(st.live/4)} seeds</b>`:`All thy wheat: ${st.live} tile${st.live===1?'':'s'} standing, about ${Math.round(st.live*.25)} sack${Math.round(st.live*.25)===1?'':'s'} at harvest.`}${freshOn()?'':isAutumn()?'':' It grows on its own: bring it in at autumn.'}</div>`;
  drawPortrait(null);try{const W=wheatSprites(),s=por.width;pctx.drawImage(W.sway[2],s*.12,s*.12,s*.76,s*.76)}catch(e){}}
-function wheatCmds(){if(HVASK){const n=idleMen(...hvAt()).length,q=[];if(n)q.push({c:'wh:m1',b:'Send 1 man',s:'the nearest idle',cls:n===1?'go':''});if(n>2)q.push({c:'wh:m2',b:'Send 2 men',s:'the nearest idle'});if(n>1)q.push({c:'wh:mall',b:'Send all '+n,s:'every idle man',cls:'go'});q.push({c:'wh:back',b:n?'Back':'Nobody is idle',s:n?'':'back'});return q}
+function wheatCmds(){if(HVASK){/* one, two, three or every idle man, for the harvest and for replanting (Shane, Dec 27). Replanting may take a man off his job: he goes back after */
+  const rp=HVASK.a==='replant'||HVASK.a==='repall',id=idleMen(...hvAt()).length,n=rp?repMen(...hvAt()).length:id,q=[];
+  for(let k=1;k<=Math.min(3,n);k++){const w=k-Math.min(k,id);q.push({c:'wh:m'+k,b:'Send '+k+(k===1?' man':' men'),s:!w?'the nearest idle':w===k?(k===1?'leaves his job a while':'leave their jobs a while'):w+' leave'+(w===1?'s his job':' their jobs'),cls:k===Math.min(3,n)&&id<=3?'go':''})}
+  if(id>3)q.push({c:'wh:mall',b:'Send all '+id,s:'every idle man',cls:'go'});q.push({c:'wh:back',b:n?'Back':rp?'Nobody is free':'Nobody is idle',s:n?'':'back'});return q}
  const L=[...HSEL],F=PEACE.fld||{},PL=PEACE.plan||{},ripe=L.filter(i=>hvOk(F[i])&&!PL[i]),bl=L.filter(i=>F[i]&&F[i].s===3),stub=L.filter(i=>F[i]&&F[i].s===4&&!PL[i]),all=hvRipe(),out=[];
  const unr=ripe.filter(i=>F[i].s!==2).length,ua=hvUnripe();
  if(canHarv()&&ripe.length)out.push({c:'wh:sel',b:unr?'Harvest early':'Harvest',s:storeFull()?'no room in stores':ripe.length+' tile'+(ripe.length===1?'':'s')+(unr?' · less grain':''),cls:storeFull()?'':unr?'warn':'go',lock:storeFull()?'The stores are full. Build a Granary for more room.':null});
  if(canHarv()&&all)out.push({c:'wh:all',b:ua?'Harvest all now':'Harvest all',s:storeFull()?'no room in stores':ua?all+' tiles · '+ua+' not ripe':all+' ripe tiles',cls:storeFull()||ripe.length||ua?'':'go',lock:storeFull()?'The stores are full. Build a Granary for more room.':null});
- {const sa=Object.keys(F).filter(i=>F[i].s===4&&!PL[i]).length;if(sa>1&&sa>stub.length&&!(seasNow()&&seasNow().s===3))out.push({c:'wh:repall',b:'Replant all',s:seedTx(sa)+' · '+(sa>REP_BIG?'2 men':'1 man'),cls:'go'})}
+ {const sa=Object.keys(F).filter(i=>F[i].s===4&&!PL[i]).length;if(sa>1&&sa>stub.length&&!(seasNow()&&seasNow().s===3))out.push({c:'wh:repall',b:'Replant all',s:seedTx(sa),cls:'go'})}
  if(bl.length)out.push({c:'wh:burn',b:'Burn the blight',s:freshOn()?(Object.values(F).filter(f=>f.s===3).length>12?'2 men':'1 man')+' with a torch':'before it spreads',cls:'go'});
  if(stub.length&&!(seasNow()&&seasNow().s===3)){out.push({c:'wh:replant',b:'Replant',s:seedTx(stub.length),cls:''})}
  return out}
-/* replanting is done by hand: one man walks over and sows it tile by tile, two for a big field (Shane, Dec 26: it was instant). An idle man goes first; if nobody is idle the nearest man at work comes, then goes back to his job */
-const REP_BIG=24;
-function replantTiles(L){const PL=PEACE.plan||(PEACE.plan={});L=L.map(Number).filter(i=>!PL[i]);if(!L.length)return;
+/* replanting is done by hand, tile by tile (Shane, Dec 26: it was instant), by as many men as he sends (Dec 27); a patch of REP_ONE tiles or fewer just takes one. An idle man goes first; if nobody is idle the nearest man at work comes, then goes back to his job */
+const REP_ONE=6,repMen=(x,y)=>[...idleMen(x,y),...crew().filter(atWork).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))];
+function replantTiles(L,need=1){const PL=PEACE.plan||(PEACE.plan={});L=L.map(Number).filter(i=>!PL[i]);if(!L.length)return;
  let x=0,y=0;for(const i of L){x+=(i%MW+.5)*T;y+=((i/MW|0)+.5)*T}x/=L.length;y/=L.length;
- const need=L.length>REP_BIG?2:1,near=(a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y),men=[...idleMen(x,y),...crew().filter(atWork).sort(near)].slice(0,need);
+ const men=repMen(x,y).slice(0,need);
  if(!men.length){toast('Nobody is free to replant it just now.');return}
  if(!seedPay(L.length))return;for(const i of L)PL[i]='f';const j=planJob(L);
  for(const u of men){jobSave(u);digOn(u,j);if(u.job0)u.job0.hold=1}
  HSEL.clear();sfx('cmd');saveGame()}
 function wheatDo(a){const L=[...HSEL],F=PEACE.fld||{},PL=PEACE.plan||{};
- if(freshOn()&&(a==='sel'||a==='all')){HVASK={a};cmdSig='';updateUI();return}
+ const stubs=()=>(a==='repall'?Object.keys(F):L).filter(i=>F[i]&&F[i].s===4&&!PL[i]);
+ if(freshOn()&&(a==='sel'||a==='all'||(a==='replant'||a==='repall')&&stubs().length>REP_ONE)){HVASK={a};cmdSig='';updateUI();return}
  if(a==='back'){HVASK=null;cmdSig='';updateUI();return}
- if(HVASK&&(a==='m1'||a==='m2'||a==='mall')){const I=idleMen(...hvAt());HVASK.men=a==='m1'?I.slice(0,1):a==='m2'?I.slice(0,2):I;a=HVASK.men.length?HVASK.a:'none'}
- if(a==='repall'){replantTiles(Object.keys(F).filter(i=>F[i].s===4));cmdSig='';updateUI();return}
+ let need=1;if(HVASK&&/^m(\d|all)$/.test(a)){const I=idleMen(...hvAt()),k=a==='mall'?I.length:+a[1];HVASK.men=I.slice(0,k);need=k;a=HVASK.men.length||HVASK.a==='replant'||HVASK.a==='repall'?HVASK.a:'none'}
+ if(a==='repall'){replantTiles(stubs(),need);HVASK=null;cmdSig='';updateUI();return}
  if(a==='sel'){harvestTiles(L.filter(i=>hvOk(F[i])&&!PL[i]));HSEL.clear()}
  else if(a==='all'){harvestStart();HSEL.clear()}
  else if(a==='burn')burnBlight();
- else if(a==='replant')replantTiles(L.filter(i=>F[i]&&F[i].s===4));
+ else if(a==='replant')replantTiles(stubs(),need);
  HVASK=null;cmdSig='';updateUI()}
 function harvJob(){const P=PEACE;P.pj=P.pj||{};const PL=P.plan||{};if(!P.harvJ||!Object.keys(PL).some(k=>PL[k]==='h'&&P.pj[k]===P.harvJ))P.harvJ=planJob([]);return P.harvJ}
 /* who cuts it is always the ruler's choice (Shane, Dec 26: "No autopilot"): Harvest asks, and only the men sent go */
@@ -7491,7 +7496,7 @@ function freshStep(){const P=PEACE;if(typeof winGauge==='function'){const SN=sea
   {const PL=P.plan||{},k=Object.keys(PL)[0];if(SN.s!==3&&k!=null&&!diggers().length)return['send','Send men to '+(PL[k]==='h'?'cut the wheat':PL[k]==='d'?'dig the ditch':PL[k]==='u'?'fill in the ditch':PL[k]==='b'?'burn the blight':PL[k]==='g'?'see to the gate':'sow the field')]}
   if(SN.s!==3&&P.ripeNow&&storeFull()&&Object.values(P.fld||{}).some(f=>f.s===2))return['granary','Build a Granary'];
   if(SN.s!==3&&P.ripeNow&&Object.values(P.fld||{}).some(f=>f.s===2)&&!Object.values(P.plan||{}).includes('h'))return['harvest','Bring in the harvest'];
-  if(SN.s!==3&&SN.toW>GROW_T*.8&&Object.entries(P.fld||{}).some(([k,f])=>f.s===4&&f.harv&&!(P.plan||{})[k])&&!Object.values(P.fld||{}).some(f=>f.s===2))return['replant','Replant the fields for another crop'];
+  if(SN.s!==3&&SN.toW>GROW_T*.8&&Object.entries(P.fld||{}).some(([k,f])=>f.s===4&&f.harv&&!(P.plan||{})[k])&&!Object.values(P.fld||{}).some(f=>f.s===2))return['replant','Replant the fields'];
   if(!anyB('cabin').length)return['cabin','Build a cabin: a family will come'];
   if(!Object.keys(P.fld||{}).length&&!Object.values(P.plan||{}).includes('f'))return['farm','Sow a wheat field'];
   const fs=G.food.need-G.food.have,ws=G.wood.need-G.wood.have;
@@ -7568,8 +7573,9 @@ const PTIPS=[
  {k:'wage',when:()=>freshOn()&&!!boardB()&&boardB().complete&&ptSeen().includes('gather'),title:'Who signs on',text:'Tap the board to flip its sign. The pay is fixed: a laborer draws <b>6 gold</b> a minute from the treasury.<br><br>Every man eats from our stores and draws his pay every minute, so hire what thou need, then flip the sign to <b>Not hiring</b>.',
   demo:()=>{const b=boardB();return b?[{to:()=>w2s(b.x,b.y-T*.4)},{tap:1},{wait:500}]:[]}},
  {k:'farm1',when:()=>freshOn()&&ptSeen().includes('gather')&&!Object.keys(PEACE.fld||{}).length,title:'The crown’s wheat',text:'Everyone eats from the stores. Choose a laborer, then <b>Wheat field</b>, and drag out a field near the river. Each tile takes one <b>seed</b>, and a ripe harvest gives back a little more. Five ripe tiles make a sack.',doneWhen:()=>Object.keys(PEACE.fld||{}).length+Object.keys(PEACE.plan||{}).length>0},
-  {k:'stores0',when:()=>freshOn()&&ptSeen().includes('farm1')&&Object.keys(PEACE.fld||{}).length+Object.keys(PEACE.plan||{}).length>0,title:'The stores',text:'The camp holds only '+STORE_CAMP+' sacks of grain, {SIRE}. Each <b>Granary</b> holds '+STORE_GRAN+' more, and a harvest with nowhere to go is wasted. A <b>Hunter’s Lodge</b> and beasts in a pen add to the stores too.'},
-  {k:'cabin0',when:()=>freshOn()&&ptSeen().includes('stores0')&&!anyB('cabin').length,title:'A cabin, a family',text:'Families only come for a roof, {SIRE}. Choose a laborer, then <b>Cabin</b>, and set it near the camp. Each empty cabin draws a family up the road: the man works for thee. One more pair of hands, and one more household to keep through winter: '+FOOD_MAN+' sacks and '+WOOD_MAN+' timber.',doneWhen:()=>anyB('cabin').length>0},
+  {k:'stores0',when:()=>freshOn()&&ptSeen().includes('farm1')&&Object.keys(PEACE.fld||{}).length+Object.keys(PEACE.plan||{}).length>0,title:'Food before the snow',text:'A townsman and his family eat '+FOOD_MAN+' sacks a winter, {SIRE}. Before then:<span class="tfood"><i><b>Wheat</b>The most by far. Replant right after each harvest.</i><i><b>Hunting</b>Choose men, then tap a deer, rabbit or bear. Later, build a <b>Hunter’s Lodge</b>.</i><i><b>Livestock Pen</b>Milk each winter, and the young to slaughter.</i></span>'},
+  {k:'stores1',when:()=>false,title:'Food in the snow',text:'When winter comes, there’s still food to find:<span class="tfood"><i><b>Tracks in the snow</b>Follow them to a stag or a bear.</i><i><b>Ice fishing</b>A little at a time, if we run short.</i></span>The camp holds only '+STORE_CAMP+' sacks. Each <b>Granary</b> holds '+STORE_GRAN+' more.'},
+  {k:'cabin0',when:()=>freshOn()&&ptSeen().includes('stores0')&&!anyB('cabin').length,title:'A cabin, a family',text:'Families only come for a roof, {SIRE}. Choose a laborer, then <b>Cabin</b>, and set it near the camp. Each empty cabin draws a family up the road: the man works for thee, and some bring food. One more pair of hands, and one more household to keep through winter: '+FOOD_MAN+' sacks and '+WOOD_MAN+' timber.',doneWhen:()=>anyB('cabin').length>0},
  {k:'stone',when:()=>!freshOn()&&ptSeen().includes('gather')&&crew().some(w=>w.order&&w.order.k==='gather'),title:'And stone',text:'Good. Now send another to the grey rocks: stone for the Tax House and everything after it. Timber and stone are all we need to begin.',
   demo:()=>{const w=crew().find(x=>!x.order||x.order.k!=='gather')||crew()[0],k=myB('keep')[0];const ti=k?nearestTree(tileOf(k.x),tileOf(k.y),40,3):-1;return w&&ti>=0?[{to:()=>w2s(w.x,w.y-8)},{tap:1},{wait:300},{to:()=>w2s((ti%MW+.5)*T,(((ti/MW)|0)+.5)*T)},{tap:1},{wait:500}]:[]}},
  {k:'pet2',when:()=>!!capt()&&gameTime-PEACE.t0>2&&(!freshOn()||ptSeen().includes('cabin0')&&anyB('cabin').length>0),title:'',text:'Last thing, {SIRE}. Tap <b>Townsmen</b>, bottom right, to see what each man is doing and how he fares. When men stand idle I’ll say so, and <b>Idle</b> picks them out.<br><br>Winter is the test: <b>food</b> and <b>firewood</b> up top. Our men do it all: chop, build, farm and fight. If raiders come, pick some and send them.',
@@ -10335,7 +10341,7 @@ HT('The top of the screen',['The clock counts down to winter.','Then <b>food</b>
 HT('Winter',['When the snow comes, the families go indoors and the men put on their coats. <b>Nothing grows</b> until spring, and the ground is too hard to build on. Men can still repair, and put up torches. A man working outdoors turns blue and slows after 20 seconds, goes in at 30 to warm up, and is back at work about 45 seconds later. Fighting, trails and patrols don’t chill him. If the <b>wagon</b> is nearer than home, he warms up by its stove instead.','<b>Tracks in the snow</b>: each winter, trails lead to game, or to people in trouble. Tap one to send men. People we help often give something back. The men are not guarding the town while they’re gone, and the snow covers the tracks before long.','<b>Food</b>: '+FOOD_MAN+' sacks for each townsman, every winter. That feeds his family too. What’s left at the thaw keeps for the next winter. Run dry and a man starves every half minute.','<b>Ice fishing</b>: short of food? Pick a man and tap <b>Ice fish</b>. He cuts a hole in a frozen lake and brings home about two sacks a winter, half of what he eats.','<b>Firewood</b>: '+WOOD_MAN+' timber for each townsman, every winter. Run out and a family freezes.','<b>Marauders</b> may come for the grain, and wolves prowl the cabins. A red <b>!</b> marks them. Pick some men and send them after the raiders: raiders walk slower.'])+
 HT('Cabins and families',['Families only come for a roof. Select a laborer and build a <b>Cabin</b> (80 timber, 20 stone): each empty cabin draws a family within moments.','The man works for thee like any laborer. His wife and children keep the cabin, eat from the stores and burn the town’s firewood.','How many cabins can stand depends on thy Town Center: 6 at the Campfire, 12 at the Hut, 20 at the Longhouse, 30 at the Keep.','Each new family <b>brings something</b>: grain, seed, timber, or a beast if a pen has room.'])+
 HT('Thy men',['<b>Tap</b> a laborer to select him; <b>double-tap</b> to grab them all. The <b>Idle</b> button picks one at a time (double tap for all).','With laborers selected, tap <b>trees</b> for timber or <b>rocks</b> for stone, or pick a building at the bottom and tap the ground.','More men come only with more cabins: there is no hiring.','<b>They do everything</b>, all year: chop, quarry, build, farm, fight and follow tracks. An idle man goes for any wolf, bear or night creature within six tiles. A man at work breaks off if one comes close, then goes back to his job. They call for help if they’re losing.','<b>Patrol</b> sends a man walking round the town. A hurt man needs <b>Rest</b>: he goes home, heals and comes back to his work.'])+
-HT('Food',['Select a laborer, choose <b>Wheat field</b> and drag out a field near water (a river, a lake, a <b>ditch</b> within five tiles or a <b>well</b> within two). Five ripe tiles make a sack.','Each tile takes one <b>seed</b>: thou start with '+SEED0+', and every four ripe tiles give five back. Cut early, a tile gives back only its own. Out of seed, a sack from the stores makes '+SEED_SACK+' more.','<b>Wild wheat</b> comes up out in the wilds each spring. Explore to find it, then tap it and send a man: he brings the seed home.','It ripens in about 2½ minutes: choose laborers and tap the wheat, or tap the wheat, <b>Harvest</b> and say how many to send. Then <b>Replant all</b> for another crop. Wheat still standing when winter comes is lost. Fields go back to grass each spring: sow again.','The camp holds only '+STORE_CAMP+' sacks; each <b>Granary</b> holds '+STORE_GRAN+' more.','A <b>Livestock Pen</b> comes with two cows and two pigs. It holds six. '+PEN_BREED+' Tap the pen to <b>slaughter</b>. A <b>Hunter’s Lodge</b> brings in game.'])+
+HT('Food',['Select a laborer, choose <b>Wheat field</b> and drag out a field near water (a river, a lake, a <b>ditch</b> within five tiles or a <b>well</b> within two). Five ripe tiles make a sack.','Each tile takes one <b>seed</b>: thou start with '+SEED0+', and every four ripe tiles give five back. Cut early, a tile gives back only its own. Out of seed, a sack from the stores makes '+SEED_SACK+' more.','<b>Wild wheat</b> comes up out in the wilds each spring. Explore to find it, then tap it and send a man: he brings the seed home.','It ripens in about 2½ minutes: choose laborers and tap the wheat, or tap the wheat, <b>Harvest</b> and say how many to send. Then <b>Replant all</b> right away for another crop, and say how many to send. Wheat still standing when winter comes is lost. Fields go back to grass each spring: sow again.','The camp holds only '+STORE_CAMP+' sacks; each <b>Granary</b> holds '+STORE_GRAN+' more.','A <b>Livestock Pen</b> comes with two cows and two pigs. It holds six. '+PEN_BREED+' Tap the pen to <b>slaughter</b>. A <b>Hunter’s Lodge</b> brings in game.'])+
 HT('Thy Town Center',['Tap it to <b>raise</b> it: Campfire, Hut, Longhouse, Keep. It takes timber, stone and enough families: 5 for the Hut, 10 for the Longhouse, 17 for the Keep. Each stage opens buildings, lets more cabins stand and cuts firewood a tenth.','Trees grow back in a couple of minutes, except in winter.'])+
 HT('Thy wagon',['Tap the <b>wagon</b>, then tap near far trees or rocks: it parks there and the men load it instead of walking home.','Select men and tap the wagon to give them a ride.'])+
 HT('Bram and the Townsmen button',['Thy foreman: when free he stands with the busiest men and they work a quarter faster. On winter nights he walks the cabins, and he answers the <b>Bell Tower</b>.','The <b>Townsmen</b> button, bottom right, lists every man and Bram: what he’s doing and how he fares, with buttons to rest or patrol. Tap Bram himself to send him anywhere.'])+
@@ -10397,7 +10403,7 @@ function tipPages(tx){const out=[];for(const para of String(tx).split(/<br\s*\/?
 /* ---------- Bram's opening steps, all together, numbered (Shane, Dec 21) ----------
    One card with every first step, 1 of N to N of N. Show me hides the card while the hand shows it and thou try it;
    the card comes back on the same step, and Next goes on. */
-const TOUR_K=['lead','winter0','gather','wagon0','farm1','stores0','cabin0','pet2'];/* the notice board waits for the first family (Shane, Dec 23) *//* shorter start: the wage page folded into the board (Shane, Dec 23) */
+const TOUR_K=['lead','winter0','gather','wagon0','farm1','stores0','stores1','cabin0','pet2'];/* the notice board waits for the first family (Shane, Dec 23) *//* shorter start: the wage page folded into the board (Shane, Dec 23) */
 function ptTx(x){const liege=((getRuler()||{}).title||'King')==='Queen'?'my queen':'my king';return capTx(String(x||'').replace(/\{HOME\}/g,()=>bName('keep',0).toLowerCase()).replace(/\{WORK\}/g,workName()).replace(/\{LIEGE\}/g,liege).replace(/\{SIRE\}/g,sire()).replace(/\{SIREC\}/g,sire().replace(/^./,c=>c.toUpperCase())))}
 let TOUR=null;
 function tourFrom(list,note){const st=[];for(const t of list){if(t.pages){for(const q of t.pages)st.push({title:ptTx(q.title),h:ptTx(q.text),demo:q.demo||null,doneWhen:q.doneWhen||null});continue}const pg=tipPages(ptTx(t.text));pg.forEach((h,j)=>st.push({title:ptTx(t.title),h,demo:j===pg.length-1?t.demo||null:null,doneWhen:j===pg.length-1?t.doneWhen||null:null}))}if(!st.length)return;TOUR={st,i:0,seen:{},note:!!note};tourShow()}
@@ -10731,6 +10737,7 @@ function startScreen(step){{const c=document.getElementById('twChip');if(c)c.hid
  
 // "What's new": tap the version number on the home screen. Newest first; short, player-facing.
 const NEWS=[/* Ashvale: Peacetime's own history (Shane, Dec 20): every update, dated, short and player-facing, so it can be posted */
+ ['0.336','Many Hands',['Bram’s opening lesson on the stores now lists every way to get food for winter.','Replant asks how many men to send, like Harvest: one, two, three or every idle man. If too few are idle, men leave their jobs, then go back when it’s sown.','Harvest can send three men too.']],
  ['0.335','A Fair First Year',['Wild wheat grows out in the wilds each spring. Explore to find it, tap it, and a man gathers the seed and carries it home.','5 ripe wheat tiles make a sack, not 6, and a new reign starts with 60 seeds, not 40. Before, even two perfect harvests couldn’t feed a growing town through the first winter.','Seed brought by a new family really is added now.']],
  ['0.334','Thirty Seconds',['When a man is about to starve, or a family to freeze, there’s a countdown on the screen and a red ! over them for the last 30 seconds. Tap either one for what can still be done.','Bram says what killed someone. The first burial always blamed the cold, even when it was hunger.','Tapping the gold Next button works again. It shows what to do and why.','The snow round a stuck wagon covers its wheels.']],
  ['0.333','No Quarter',['Men sent at raiders, Bram too, stay on them until the fight is over. They used to walk to where the band was, fight there, and stand still when it moved on.','With men selected, tap a raider to send them.']],
