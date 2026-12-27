@@ -726,6 +726,7 @@ function kill(e){
  }else if(e.cat==='c'){
   const w=e.lastHit,gold=CR[e.type].gold;HK.decal({k:'carcass',type:e.type,x:e.x,y:e.y,a:e.fa||0,t:0,life:22});
   if(w===0&&e.type==='bear'&&stats)stats.bears=(stats.bears||0)+1;
+  if(HK.fresh&&HK.fresh()){if(w===0&&HK.meat)HK.meat(e);return}// Ashvale: game is meat for the stores, never gold (Shane, Dec 26)
   {const k=byId.get(e.lastBy);if(k&&k.settler&&!k.dead){k.settler.gold=(k.settler.gold||0)+gold;HK.fx({k:'gold',x:e.x,y:e.y-10,n:gold,team:-1,t:0,d:1.6});return}}
   if(w>=0&&w!==2&&R[w]){R[w].g+=gold;if(QUAD&&w>2&&STQ[w])STQ[w].gold+=gold;if(w===0)stats.gold=(stats.gold||0)+gold;else if(w===1&&stats1)stats1.gold=(stats1.gold||0)+gold;
    HK.fx({k:'gold',x:e.x,y:e.y-10,n:gold,team:w,t:0,d:1.6});HK.sfxAt('coin',e.x,e.y,w)}
