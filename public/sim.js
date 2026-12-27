@@ -979,7 +979,7 @@ function mkWolf(x,y){const C=CR.wolf,tx=tileOf(x),ty=tileOf(y);if(!inMap(tx,ty)|
 function packCall(c,t){for(const e of ents)if(!e.dead&&e.type==='wolf'&&e!==c&&!e.tgt&&!(e.flee>0)&&(e.x-c.x)**2+(e.y-c.y)**2<(11*T)**2)e.tgt=t.id}
 /* Ashvale (Shane, Dec 26): a beast shies from a guard's torch until he goes for it; then it turns and fights him, torch or no torch, and so does any packmate already after him */
 function brawl(c,dt){if(!(HK.fresh&&HK.fresh()))return false;const C=CR[c.type];if(C.mon&&(c.fade||nightK()<.25)||c.flee>0)return false;
- let t=null,bd=(5*T)**2;for(const e of ents){if(e.dead||e.cat!=='u'||e.team!==0||e.type!=='guard'||e.hidden||!e.order||e.order.k!=='attack')continue;if(e.order.t!==c.id){if(c.tgt!==e.id)continue;const o=byId.get(e.order.t);if(!o||o.cat!=='c')continue}
+ let t=null,bd=(5*T)**2;for(const e of ents){if(e.dead||e.cat!=='u'||e.team!==0||!armedU(e)||e.hidden||!e.order||e.order.k!=='attack')continue;if(e.order.t!==c.id){if(c.tgt!==e.id)continue;const o=byId.get(e.order.t);if(!o||o.cat!=='c')continue}
   const d=(e.x-c.x)**2+(e.y-c.y)**2;if(d<bd){bd=d;t=e}}
  if(!t)return false;c.tgt=t.id;c.cd-=dt;if(c.lunge>0)c.lunge-=dt;const d=Math.sqrt(bd),a=Math.atan2(t.y-c.y,t.x-c.x);
  if(d<=C.r+U[t.type].r+6){c.fa=a;c.mv=false;if(c.cd<=0){c.cd=C.cd;c.lunge=.3;hit(c,t,C.dmg);HK.sfxAt('hit',c.x,c.y)}}else critStep(c,a,C.run,dt);return true}
@@ -1013,6 +1013,7 @@ function updWolf(c,dt){if(brawl(c,dt))return;
  c.wt-=dt;if(c.go>0){c.go-=dt;if(!critStep(c,c.fa,C.walk*.7,dt))c.go=0}else if(c.wt<=0){c.wt=6+Math.random()*10;c.go=Math.random()<.5?1+Math.random()*1.5:0;c.fa=Math.random()*TAU}
 }
 // a bear stands its ground against anyone, except the truly huge: Colossi and dragons send it running
+const armedU=u=>u.type==='guard'||u.type==='worker'&&u.team===0&&!u.settler&&!!(HK.fresh&&HK.fresh());/* Ashvale: laborers and guards are the same men (Shane, Dec 26) */
 const bearFears=e=>e&&!e.dead&&e.cat==='u'&&(e.type==='giant'||e.type==='dragon'||e.type==='wyrm');
 /* a bear that wanders into your town, or mauls one of your people, is fair game for anyone standing guard nearby */
 function bearIntruder(u,rad){let best=null,bd=rad*rad;for(const b of ents){if(b.dead||b.type!=='bear'||b.flee>0)continue;const d=(b.x-u.x)**2+(b.y-u.y)**2;if(d>bd)continue;
@@ -1050,7 +1051,7 @@ for(const k of ['bear','walker','spider','wight'])CR[k].cd=Math.round(CR[k].cd*1
 // how far a building's fire reaches (the phone draws exactly this)
 function lightR(b){return(b.type==='torch'||(b.type==='cabin'&&b.complete)?B.torch.light:/* every home has a torch by its door (Shane, Nov 30) */b.type==='keep'?5:Math.max(b.w,b.h)/2+1.9)*T}
 let litAt=-1,lit=[];
-function inLight(x,y,pad){if(litAt!==gameTime){litAt=gameTime;lit=[];for(const b of ents)if(!b.dead&&b.cat==='b'&&(b.complete||b.type==='cabin')&&b.team>=0)lit.push([b.x,b.type==='torch'?b.y-6:b.y,lightR(b)*.85]);if(peaceOn(0)&&nightK()>.05)for(const u of ents)if(!u.dead&&u.team===0&&u.type==='guard'&&!u.hidden)lit.push([u.x,u.y,u.capt&&u.bwatch?T*6:T*2.6]);/* Bram on his night watch: the beasts keep well clear (Shane, Dec 25) */if(HK.bellOn&&HK.bellOn()&&nightK()>.05)for(const b of ents)if(!b.dead&&b.team===0&&b.type==='tower'&&b.complete)lit.push([b.x,b.y,T*6])}/* the Bell Tower rings them off *//* in peace the guards carry torches at night: the beasts keep clear of them (Shane, Nov 30) */
+function inLight(x,y,pad){if(litAt!==gameTime){litAt=gameTime;lit=[];for(const b of ents)if(!b.dead&&b.cat==='b'&&(b.complete||b.type==='cabin')&&b.team>=0)lit.push([b.x,b.type==='torch'?b.y-6:b.y,lightR(b)*.85]);if(peaceOn(0)&&nightK()>.05)for(const u of ents)if(!u.dead&&u.team===0&&armedU(u)&&!u.hidden)lit.push([u.x,u.y,u.capt&&u.bwatch?T*6:T*2.6]);/* Bram on his night watch: the beasts keep well clear (Shane, Dec 25) */if(HK.bellOn&&HK.bellOn()&&nightK()>.05)for(const b of ents)if(!b.dead&&b.team===0&&b.type==='tower'&&b.complete)lit.push([b.x,b.y,T*6])}/* the Bell Tower rings them off *//* in peace the guards carry torches at night: the beasts keep clear of them (Shane, Nov 30) */
  for(const l of lit)if((l[0]-x)**2+(l[1]-y)**2<(l[2]+(pad||0))**2)return l;return null}
 let monT=0;
 function monTick(dt){monT-=dt;if(monT>0)return;monT=18+Math.random()*12;if(nightK()<.6)return;
