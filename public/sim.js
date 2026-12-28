@@ -67,6 +67,7 @@ const B={
  tavern:{name:'Tavern',w:3,h:3,hp:700,armor:3,cost:{g:800,w:300},time:45,sight:5,legacy:1,desc:'Where the people blow off steam. It sees no trade and costs the crown to run, but the people love it. Build more across the realm: each one far from the others cheers them more.'},
  garden:{name:'Royal Garden',w:4,h:4,hp:700,armor:2,cost:{g:0,w:0},time:35,sight:4,desc:'Flower beds, clipped hedges and a fountain, raised at thy spouse\u2019s wish.'},
  market:{name:'Marketplace',w:3,h:3,hp:900,armor:3,cost:{g:500,w:200,s:50},time:45,sight:6,legacy:1,desc:'The farmers sell what they grow beyond their own table, and townsfolk spend their coin at the stalls. The crown takes a cut: the bigger the town, the more it earns. A growing town soon asks for one.'},
+ old:{name:'Old Place',w:3,h:3,hp:900,armor:6,cost:{g:0,w:0},time:30,sight:7,desc:'A home of its own.'},/* a restored Old Place: a second town center for deliveries (Shane, Dec 28) */
  healer:{name:'Healer’s Hut',w:2,h:2,hp:360,armor:2,cost:{g:90,w:120},time:30,sight:4,desc:'An old woman, her herbs and her pots. The sick come here and walk out well, and fever spreads half as fast.'},
  hlodge:{name:'Hunter’s Lodge',w:2,h:2,hp:400,armor:2,cost:{g:60,w:140},time:30,sight:6,desc:'A hunter brings deer home to the stores.'},
  granary:{name:'Granary',w:2,h:2,hp:500,armor:3,cost:{g:80,w:160},time:30,sight:3,legacy:1,reign:1,desc:'A round stone storehouse for grain. Bread in the larders keeps the farmers calm.'},
@@ -550,7 +551,7 @@ const gm=t=>t!==0&&t!==2&&!PVP?(cfg.mult<1?cfg.mult+(1-cfg.mult)*Math.min(1,Math
 let WEDPERK=null;// the spouse's lasting gift to the realm (set by the wedding in a solo game)
 const bm=t=>gm(t)*(t===0&&BOON&&!PVP?2:1)*(t===0&&WEDPERK==='mason'?1.25:1);
 const wm=t=>t===0&&WEDPERK==='miner'?1.2:1;
-function nearestKeep(u){let best=null,bd=1e18;for(const e of ents)if(!e.dead&&e.cat==='b'&&e.type==='keep'&&e.complete&&e.team===u.team){const d=(e.x-u.x)**2+(e.y-u.y)**2;if(d<bd){bd=d;best=e}}return best}
+function nearestKeep(u){let best=null,bd=1e18;for(const e of ents)if(!e.dead&&e.cat==='b'&&(e.type==='keep'||e.type==='old'&&u.team===0)&&e.complete&&e.team===u.team){const d=(e.x-u.x)**2+(e.y-u.y)**2;if(d<bd){bd=d;best=e}}return best}
 function nearestMine(p,maxD){let best=null,bd=maxD*maxD;for(const e of ents)if(!e.dead&&e.cat==='m'&&e.type!=='hoard'&&e.gold>0){const d=(e.x-p.x)**2+(e.y-p.y)**2;if(d<bd){bd=d;best=e}}return best}
 function treeOk(x,y){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(walk(x+dx,y+dy))return true;return false}
 function nearestTree(cx,cy,Rr,kind){kind=kind||1;let best=-1,bd=1e9;for(let y=Math.max(0,cy-Rr);y<=Math.min(MH-1,cy+Rr);y++)for(let x=Math.max(0,cx-Rr);x<=Math.min(MW-1,cx+Rr);x++){const i=idx(x,y);if(terrain[i]!==kind||!treeOk(x,y))continue;const d=(x-cx)**2+(y-cy)**2;if(d<bd){bd=d;best=i}}return best}
@@ -606,7 +607,7 @@ function goTo(u,t){
 }
 function stepPath(u,dt,sp){
  if(!u.path||u.pi>=u.path.length)return true;
- let step=sp*dt*(BOON&&!PVP&&u.team===0&&u.type==='worker'?2:1);{const ti=idx(clamp(tileOf(u.x),0,MW-1),clamp(tileOf(u.y),0,MH-1));if(BT&&terrain[ti]===2&&wet(ti%MW,(ti/MW)|0))step*=.85;else if(terrain[ti]===4&&!(U[u.type]&&U[u.type].fly))step*=.6;else if(deco&&(deco[ti]===10||deco[ti]===2)&&!(U[u.type]&&U[u.type].fly))step*=u.type==='worker'?(deco[ti]===10?1.6:1.3):deco[ti]===10?1.3:1.15;/* laborers and settlers: +30% on dirt, +60% on cobbles (Shane, Nov 24); troops +15% / +30% */else if(LAND==='peaks'&&deco[ti]!==23&&terrain[ti]!==6&&u.cat==='u'&&u.type!=='worker'&&!(U[u.type]&&U[u.type].fly))step*=RAIN.on&&RAIN.snow?.65:.85;else if(BIO&&BIO[ti]===4&&deco[ti]!==23&&!(U[u.type]&&U[u.type].fly))step*=.75}if(u.sick)step*=.55;if(u.chill)step*=.75;/* the cold slows a man (Shane, Dec 23) *//* a man down with the fever shuffles (Shane, Dec 21) *//* Ashvale's highland: everyone wades the snow off the roads (Dec 20) *//* deep snow: troops wade (roads are cleared); a snowstorm makes it worse */
+ let step=sp*dt*(BOON&&!PVP&&u.team===0&&u.type==='worker'?2:1);{const ti=idx(clamp(tileOf(u.x),0,MW-1),clamp(tileOf(u.y),0,MH-1));if(BT&&terrain[ti]===2&&wet(ti%MW,(ti/MW)|0))step*=.85;else if(terrain[ti]===4&&!(U[u.type]&&U[u.type].fly))step*=.6;else if(deco&&(deco[ti]===10||deco[ti]===2)&&!(U[u.type]&&U[u.type].fly))step*=u.type==='worker'?(deco[ti]===10?1.6:1.3):deco[ti]===10?1.3:1.15;/* laborers and settlers: +30% on dirt, +60% on cobbles (Shane, Nov 24); troops +15% / +30% */else if(LAND==='peaks'&&deco[ti]!==23&&terrain[ti]!==6&&u.cat==='u'&&u.type!=='worker'&&!(U[u.type]&&U[u.type].fly))step*=RAIN.on&&RAIN.snow?.65:.85;else if(BIO&&BIO[ti]===4&&deco[ti]!==23&&!(U[u.type]&&U[u.type].fly))step*=.75}if(u.sick)step*=.55;if(u.chill)step*=.75;if(HK.footK&&u.team===0&&u.type==='worker'&&!u.settler)step*=HK.footK();/* the cold slows a man (Shane, Dec 23) *//* a man down with the fever shuffles (Shane, Dec 21) *//* Ashvale's highland: everyone wades the snow off the roads (Dec 20) *//* deep snow: troops wade (roads are cleared); a snowstorm makes it worse */
  while(step>0&&u.pi<u.path.length){
   const p=u.path[u.pi],dx=p[0]-u.x,dy=p[1]-u.y,d=Math.hypot(dx,dy);
   if(d<=step){u.x=p[0];u.y=p[1];u.pi++;step-=d}
@@ -755,7 +756,7 @@ let critT=4;
 CR.bear={name:'Bear',hp:620,r:13,walk:18,run:72,fear:0,gold:200,max:2,herd:[1,1],armor:3,dmg:29,cd:1.5,aggro:4.5,leash:9};
 let bearT=0;
 function bearTick(dt){bearT-=dt;if(bearT>0)return;bearT=HK.fresh&&HK.fresh()?420:90;// a slain bear is replaced slowly
- const cap=HK.fresh&&HK.fresh()?3:Math.max(1,Math.round(CR.bear.max*MW*MH/5184));/* few, tough and worth it (Shane, Dec 28) */let have=ents.filter(e=>!e.dead&&e.type==='bear').length;
+ const cap=HK.fresh&&HK.fresh()?3:Math.max(1,Math.round(CR.bear.max*MW*MH/5184));/* few, tough and worth it (Shane, Dec 28) */let have=ents.filter(e=>!e.dead&&e.type==='bear'&&!e.oldG).length;
  for(let n=0;n<(gameTime<5?cap:1)&&have<cap;n++){const p=wwSpot(14,5);if(!p)break;have++;
   addEnt({cat:'c',type:'bear',team:-1,x:p[0],y:p[1],hp:CR.bear.hp,maxHp:CR.bear.hp,fa:rng()*TAU,anim:0,mv:false,wt:2,go:0,run:0,rest:0,sc:0,hurt:0,cd:0,lunge:0,born:gameTime,den:{x:p[0],y:p[1]}})}}
 /* ---------- rain and lightning ----------
@@ -978,7 +979,7 @@ function tornStrike(o){const R=1.7*T;TSTRIKE=true;for(const b of ents)if(b.burn>
 CR.wolf={name:'Wolf',hp:75,r:9,walk:24,run:94,fear:0,gold:30,max:0,herd:[1,1],armor:0,dmg:8,cd:1.05,aggro:6.5,leash:20};
 let WOLF={den:null,wiped:-999,pup:0,rx:0,ry:0,rt:0,howl:0};
 function wolfTick(dt){if(WOLF.chk>0){WOLF.chk-=dt;return}WOLF.chk=20;
- const pack=ents.filter(e=>!e.dead&&e.type==='wolf');
+ const pack=ents.filter(e=>!e.dead&&e.type==='wolf'&&!e.oldG);
  if(!pack.length){if(WOLF.den&&WOLF.wiped<0)WOLF.wiped=gameTime;if(WOLF.den&&gameTime-WOLF.wiped<420)return;
   let p=wwSpot(16,6);if(p&&HK.fresh&&HK.fresh()){const k=ents.find(e=>!e.dead&&e.team===0&&e.type==='keep'),far=w=>{const d=Math.hypot(w[0]/T-k.x/T,w[1]/T-k.y/T);return d<28?200-d:d};if(k)for(let z=0;z<25&&(far(p)>48);z++){const w=wwSpot(16,6);if(w&&far(w)<far(p))p=w}}/* within a hunt's walk of the town, never on its doorstep (Shane, Dec 28: pelts come from wolves) */if(!p)return;WOLF.den={x:p[0],y:p[1]};WOLF.wiped=-1;WOLF.pup=gameTime;const n=5+((rng()*2)|0);
   for(let i=0;i<n;i++)mkWolf(p[0]+(rng()-.5)*T*2,p[1]+(rng()-.5)*T*2);return}
