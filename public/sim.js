@@ -560,6 +560,9 @@ function homeTree(cx,cy,Rr,kx,ky){let best=-1,bd=1e9;for(let y=Math.max(0,cy-Rr)
 function freeTree(u,i,kind){const cx=i%MW,cy=(i/MW)|0;let best=-1,bd=1e9;for(let y=cy-6;y<=cy+6;y++)for(let x=cx-6;x<=cx+6;x++){if(!inMap(x,y)||terrain[y*MW+x]!==kind||(kind===1&&!treeOk(x,y)))continue;const dd=(x-cx)**2+(y-cy)**2;if(dd>=bd||dd>36)continue;if(standFor(u,y*MW+x)<0)continue;bd=dd;best=y*MW+x}return best}
 function standFor(u,i){const tx=i%MW,ty=(i/MW)|0,taken=new Set();for(const e of ents)if(e!==u&&!e.dead&&e.cat==='u'&&e.order&&e.order.k==='gather'&&e.order.st!=null)taken.add(e.order.st);
  let best=-1,bd=1e18;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const x=tx+dx,y=ty+dy;if(!inMap(x,y)||!walkFor(u,x,y)||occ[y*MW+x]||BT&&wet(x,y))continue;const j=y*MW+x;if(taken.has(j))continue;const dd=((x+.5)*T-u.x)**2+((y+.5)*T-u.y)**2+(dx&&dy?T*T*.5:0);if(dd<bd){bd=dd;best=j}}return best}
+/* the way in to buried iron: of all the rock a man can walk up to, the piece nearest the iron, and where he stands to dig it */
+function oreWay(u,ore){const ox=ore%MW,oy=(ore/MW)|0,sx=tileOf(u.x),sy=tileOf(u.y),seen=new Uint8Array(N),Q=[idx(sx,sy)];seen[Q[0]]=1;const taken=new Set();for(const e of ents)if(e!==u&&!e.dead&&e.cat==='u'&&e.order&&e.order.k==='gather'&&e.order.st!=null)taken.add(e.order.st);
+ let best=null,bd=1e9;for(let h=0;h<Q.length&&h<9000;h++){const c=Q[h],x=c%MW,y=(c/MW)|0;for(let k=0;k<4;k++){const nx=x+DIRS[k][0],ny=y+DIRS[k][1];if(!inMap(nx,ny))continue;const j=ny*MW+nx;if(terrain[j]===3){if(taken.has(c)||occ[c]||h===0&&!walk(x,y))continue;const d=Math.hypot(nx-ox,ny-oy);if(d<bd-.01){bd=d;best=[j,c]}}else if(!seen[j]&&walkFor(u,nx,ny)&&!(BT&&wet(nx,ny))){seen[j]=1;Q.push(j)}}if(bd===0)break}return best}
 function standTaken(u,j){for(const e of ents)if(e!==u&&!e.dead&&e.cat==='u'&&e.order&&e.order.k==='gather'&&e.order.st===j)return true;return false}
 
 /* ---------- pathfinding ---------- */
@@ -977,7 +980,7 @@ let WOLF={den:null,wiped:-999,pup:0,rx:0,ry:0,rt:0,howl:0};
 function wolfTick(dt){if(WOLF.chk>0){WOLF.chk-=dt;return}WOLF.chk=20;
  const pack=ents.filter(e=>!e.dead&&e.type==='wolf');
  if(!pack.length){if(WOLF.den&&WOLF.wiped<0)WOLF.wiped=gameTime;if(WOLF.den&&gameTime-WOLF.wiped<420)return;
-  const p=wwSpot(16,6);if(!p)return;WOLF.den={x:p[0],y:p[1]};WOLF.wiped=-1;WOLF.pup=gameTime;const n=5+((rng()*2)|0);
+  let p=wwSpot(16,6);if(p&&HK.fresh&&HK.fresh()){const k=ents.find(e=>!e.dead&&e.team===0&&e.type==='keep'),far=w=>{const d=Math.hypot(w[0]/T-k.x/T,w[1]/T-k.y/T);return d<28?200-d:d};if(k)for(let z=0;z<25&&(far(p)>48);z++){const w=wwSpot(16,6);if(w&&far(w)<far(p))p=w}}/* within a hunt's walk of the town, never on its doorstep (Shane, Dec 28: pelts come from wolves) */if(!p)return;WOLF.den={x:p[0],y:p[1]};WOLF.wiped=-1;WOLF.pup=gameTime;const n=5+((rng()*2)|0);
   for(let i=0;i<n;i++)mkWolf(p[0]+(rng()-.5)*T*2,p[1]+(rng()-.5)*T*2);return}
  if(pack.length<5&&gameTime-WOLF.pup>200&&WOLF.den){WOLF.pup=gameTime;mkWolf(WOLF.den.x,WOLF.den.y)}}// the pack slowly grows back
 function mkWolf(x,y){const C=CR.wolf,tx=tileOf(x),ty=tileOf(y);if(!inMap(tx,ty)||!walk(tx,ty)){x=WOLF.den.x;y=WOLF.den.y}
@@ -1176,7 +1179,7 @@ function wagonTick(w,o,d,dt){const W=wgOf(w);for(const e of ents){if(e===w||e.de
   return}
  if(W.st==='out'||W.st==='back'){W.st='park';if(W.px==null){W.px=w.x;W.py=w.y}W.idleT=0;return}
  if(W.st==='home'){const k=nearestKeep(w);if(k&&Math.hypot(k.x-w.x,k.y-w.y)<(B[k.type].w/2+2.6)*T){const lw=W.load.w||0,ls=W.load.s||0;R[w.team].w=(R[w.team].w||0)+lw;R[w.team].s=(R[w.team].s||0)+ls;
-   if(w.team===0&&stats){stats.wood=(stats.wood||0)+lw;stats.stone=(stats.stone||0)+ls}W.load={w:0,s:0};if(HK.wagonIn&&(lw||ls))HK.wagonIn(w,lw,ls);
+   if(w.team===0&&stats){stats.wood=(stats.wood||0)+lw;stats.stone=(stats.stone||0)+ls}if(W.load.fe&&HK.iron)HK.iron(W.load.fe,w.x,w.y-16);W.load={w:0,s:0};if(HK.wagonIn&&(lw||ls))HK.wagonIn(w,lw,ls);
    if(W.px!=null){W.st='back';w.order={k:'move',dest:{x:W.px,y:W.py},wgAuto:1};w.path=null}else W.st='idle';return}
   if(k)wgHome(w,W);return}
  if(W.st==='park'){const L=wgLoad(w);if(L>=WGC()){wgHome(w,W);return}
@@ -1315,16 +1318,18 @@ function doGather(u,o,d,dt){
   if((stepPath(u,dt,d.speed)&&!creep(u,m,dt,d.speed))){u.path=null;o.f=(o.f||0)+1;if(o.f>4)u.order={k:'idle'}}
  }else{
   let i=o.tile;const kind=o.res==='s'?3:o.res==='t'?7:1;
+  if(o.ore!=null&&o.ph!=='work'&&terrain[o.ore]!==3){const nx=HK.oreNext?HK.oreNext(o.ore):-1;if(nx>=0){o.ore=o.tile=i=nx;o.st=null;o.ph=null;u.path=null}else o.ore=null}else if(o.ore!=null&&terrain[i]!==kind){o.tile=i=o.ore;o.st=null;o.ph=null;u.path=null}/* sent for iron, he digs through whatever stone is in the way (Shane, Dec 28) */
   if(o.res==='w'&&o.at==null)o.at=i;/* where thou sent him: he stays near there */
    if(terrain[i]!==kind){const k=o.res==='w'&&(wagonFor(u,null)&&Math.hypot(wagonFor(u,null).x-(o.at%MW+.5)*T,wagonFor(u,null).y-(((o.at/MW)|0)+.5)*T)<WG_NEAR?wagonFor(u,null):nearestKeep(u)),ni=k?homeTree(o.at%MW,(o.at/MW)|0,8,tileOf(k.x),tileOf(k.y)):-1,n2=ni>=0?ni:nearestTree(i%MW,(i/MW)|0,o.res==='t'?6:10,kind);if(ni<0&&o.res==='w'&&n2>=0)o.at=n2;if(n2<0){u.order={k:'idle'};return}o.tile=i=n2;o.ph=null;u.path=null}
   if(o.ph==='work'){
    u.fa=Math.atan2(((i/MW|0)+.5)*T-u.y,(i%MW+.5)*T-u.x);u.chop=(u.chop||0)+dt*(u.fore?1.5:1);o.tm-=dt*(u.team===0&&!u.settler&&HK.workK?HK.workK()*(HK.gatherK?HK.gatherK():1):1)*(u.sick?.5:1)*(u.chill?.5:1);/* Bram's quarter is in the load now, not the swing: most of a trip is walking (Dec 27) *//* axes and picks from the wagon (Dec 21) *//* well-paid men work faster (Dec 20) */
    u.pk=(u.pk||0)+dt;if(u.pk>=.9){u.pk=0;HK.sfxAt(o.res==='s'?'pick':'chop',(i%MW+.5)*T,((i/MW|0)+.5)*T,u.team)}
-   if(o.tm<=0){if(o.res==='t'){clearThicket(i);u.carry={r:'w',n:Math.round(5*wm(u.team)*(LP().woodMul||1))}}else{treeWood[i]=Math.max(0,treeWood[i]-10);if(treeWood[i]<=0)fellTree(i);
-    u.carry={r:o.res,b:BIO?BIO[i]:-1,n:Math.round(10*gm(u.team)*wm(u.team)*(o.res==='s'&&LP().stoneMul||o.res==='w'&&LP().woodMul||1)*(o.res==='s'&&BIO&&BIO[i]===4?1.3:1))}/* highland stone is worth a third more */}if(u.fore)u.carry.n=Math.floor(u.carry.n*1.25+Math.random());u.chop=0;u.order={k:'return',next:{k:'gather',res:o.res,tile:i,at:o.at}};u.path=null}
+   if(o.tm<=0){if(o.res==='t'){clearThicket(i);u.carry={r:'w',n:Math.round(5*wm(u.team)*(LP().woodMul||1))}}else{const fe=o.res==='s'&&u.team===0&&HK.isOre&&HK.isOre(i)?1:0;treeWood[i]=Math.max(0,treeWood[i]-10);if(treeWood[i]<=0)fellTree(i);
+    u.carry={r:o.res,b:BIO?BIO[i]:-1,n:Math.round(10*gm(u.team)*wm(u.team)*(o.res==='s'&&LP().stoneMul||o.res==='w'&&LP().woodMul||1)*(o.res==='s'&&BIO&&BIO[i]===4?1.3:1))}/* highland stone is worth a third more */;if(fe)u.carry.fe=1}if(u.fore)u.carry.n=Math.floor(u.carry.n*1.25+Math.random());u.chop=0;u.order={k:'return',next:{k:'gather',res:o.res,tile:o.ore!=null&&terrain[o.ore]===3?o.ore:i,at:o.at,ore:o.ore}};u.path=null}
    return}
   /* one laborer to a spot (Shane, Dec 13: two stood in each other chopping): each claims his own free tile beside the tree or rock, and if the tree has none left he takes the next tree that does */
-  if(o.res!=='t'){if(o.st==null?gameTime>=(o.stR||0):standTaken(u,o.st)){let st=standFor(u,i);if(st<0){const alt=freeTree(u,i,kind);if(alt>=0){o.tile=i=alt;st=standFor(u,i)}}o.st=st>=0?st:null;if(st<0)o.stR=gameTime+1;u.path=null}
+  if(o.ore!=null&&(o.st==null&&gameTime>=(o.stR||0)||o.st!=null&&standTaken(u,o.st))){const w=oreWay(u,o.ore);u.path=null;if(w){o.tile=i=w[0];o.st=w[1]}else{o.st=null;o.stR=gameTime+1}}
+  if(o.res!=='t'&&!(o.ore!=null&&o.st==null)){if(o.st==null?gameTime>=(o.stR||0):standTaken(u,o.st)){let st=standFor(u,i);if(st<0){const alt=freeTree(u,i,kind);if(alt>=0){o.tile=i=alt;st=standFor(u,i)}}o.st=st>=0?st:null;if(st<0)o.stR=gameTime+1;u.path=null}
    if(o.st!=null){const sx=(o.st%MW+.5)*T,sy=(((o.st/MW)|0)+.5)*T;if(Math.abs(u.x-sx)<T*.6&&Math.abs(u.y-sy)<T*.6){const dd=Math.hypot(sx-u.x,sy-u.y),stp=d.speed*dt;if(dd>T*.12){u.x+=(sx-u.x)*Math.min(1,stp/dd);u.y+=(sy-u.y)*Math.min(1,stp/dd);u.fa=Math.atan2(sy-u.y,sx-u.x);u.path=null;return}/* step onto the middle of his own spot */o.ph='work';o.tm=o.res==='s'?4.2:3.4;u.path=null;return}
     if(!u.path)goTo(u,{x:sx,y:sy});if(stepPath(u,dt,d.speed)){u.path=null;o.f=(o.f||0)+1;if(o.f>4){o.st=null;if(o.f>8)u.order={k:'idle'}}}return}}
   if(adjTile(u,i)||(o.res==='t'&&tileOf(u.x)===i%MW&&tileOf(u.y)===((i/MW)|0))){o.ph='work';o.tm=o.res==='s'?4.2:o.res==='t'?1.8:3.4;u.path=null;return}
@@ -1337,14 +1342,14 @@ function doReturn(u,o,d,dt){
  if(!u.carry){u.order=o.next?{...o.next,ph:null}:{k:'idle'};u.path=null;return}
  if(o.wid==null&&u.team===0&&(u.carry.r==='w'||u.carry.r==='s')){const w=wagonFor(u,nearestKeep(u));o.wid=w?w.id:0}
  if(o.wid){const w=byId.get(o.wid);if(!w||w.dead||!w.wg||w.wg.st!=='park'||wgLoad(w)>=WGC()){o.wid=0;u.path=null}
-  else{if(Math.hypot(w.x-u.x,w.y-u.y)<1.7*T){const W=w.wg;W.load[u.carry.r]=(W.load[u.carry.r]||0)+u.carry.n;
+  else{if(Math.hypot(w.x-u.x,w.y-u.y)<1.7*T){const W=w.wg;W.load[u.carry.r]=(W.load[u.carry.r]||0)+u.carry.n;if(u.carry.fe)W.load.fe=(W.load.fe||0)+1;
     
     u.carry=null;u.order=o.next?{...o.next,ph:null}:{k:'idle'};u.path=null;return}
    if(!u.path)goTo(u,{x:w.x,y:w.y});if(stepPath(u,dt,d.speed)){u.path=null;o.f=(o.f||0)+1;if(o.f>4){o.wid=0;o.f=0}}return}}/* a parked Supply Wagon nearer than home takes the load (Dec 20) */
  let k=byId.get(o.k2);
  if(!k||k.dead||!k.complete){k=nearestKeep(u);if(!k){u.order={k:'idle'};note(u.team,'Build a '+bName('keep',u.team)+' to deliver goods');return}o.k2=k.id;u.path=null}
  if(adjRect(u,k)){
-  R[u.team][u.carry.r]=(R[u.team][u.carry.r]||0)+u.carry.n;/* Peacetime: a little vein of gold in the quarry stone, now and then (Shane, Dec 20) */
+  if(u.carry.fe&&HK.iron)HK.iron(1,u.x,u.y);R[u.team][u.carry.r]=(R[u.team][u.carry.r]||0)+u.carry.n;/* Peacetime: a little vein of gold in the quarry stone, now and then (Shane, Dec 20) */
   if(u.team===0)stats[u.carry.r==='g'?'gold':u.carry.r==='s'?'stone':'wood']=(stats[u.carry.r==='g'?'gold':u.carry.r==='s'?'stone':'wood']||0)+u.carry.n;
   u.carry=null;u.order=o.next?{...o.next,ph:null}:{k:'idle'};u.path=null;return;
  }
