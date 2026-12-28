@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- GAME_VERSION='0.999' : frozen on purpose. Copies older than 0.100 read the first version they find as a decimal number, so this tells them to update once; never change it --><script>window.GAME_VERSION='0.350'</script><!-- the version sits at the very top, so the update check only has to read the first few bytes -->
+<!-- GAME_VERSION='0.999' : frozen on purpose. Copies older than 0.100 read the first version they find as a decimal number, so this tells them to update once; never change it --><script>window.GAME_VERSION='0.351'</script><!-- the version sits at the very top, so the update check only has to read the first few bytes -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -960,7 +960,7 @@ html body #petPop{background:linear-gradient(#f6e9c8,#e7d3a4)!important;color:#2
   <button id="sndPill" hidden>🔊 Tap for sound</button>
 </div>
 
-<script src="sim.js?v=0.350"></script>
+<script src="sim.js?v=0.351"></script>
 <script>
 (()=>{
 'use strict';
@@ -5217,7 +5217,7 @@ function manLook(L,u,coat){L.type='worker';L.shield=null;L.cape=null;L.trim=null
 function figSprite(u,dir,pose,frame){
  const [ga,gw]=gearOf(u);
  const t=u.type,d=U[t],tc=TEAM[u.team],H=isHorde(u.team),el=!!d.elite||t==='champion'||ga>=4,man=isMan(u),coat=man&&winterOn(),s=figSu(u),mount=t==='knight'||t==='champion'||rides(u);
- const civ=!!(u.retire&&u.retire.civ),q=u.settler&&u.settler.consort?(u.settler.fem?'f':'m'):'',st=u.settler&&!q?u.id%3:-1,key=t+'|'+(H?1:0)+'|'+tc.c+'|'+dir+'|'+pose+'|'+frame+(rides(u)?'|h':'')+(civ?'|c':'')+(st>=0?'|s'+st:'')+(q?'|q'+q:'')+(u.dance?'|d':'')+(ga||gw?'|g'+ga+gw:'')+(u.capt?'|cap'+captStage():'')+(man?'|m'+manTool(u)+(coat?wwHas('coats')?'W':'w':'')+(coat&&u.chill?'b':''):t==='worker'&&!hasWork(u)?'|nt':'')+(u.mar!=null?'|mar'+u.mar:'');
+ const civ=!!(u.retire&&u.retire.civ),q=u.settler&&u.settler.consort?(u.settler.fem?'f':'m'):'',st=u.settler&&!q?u.id%3:-1,key=t+'|'+(H?1:0)+'|'+tc.c+'|'+dir+'|'+pose+'|'+frame+(rides(u)?'|h':'')+(civ?'|c':'')+(st>=0?'|s'+st:'')+(q?'|q'+q:'')+(u.dance?'|d':'')+(ga||gw?'|g'+ga+gw:'')+(u.capt?'|cap'+captStage():'')+(man?'|m'+manTool(u)+(coat?wwHas('coats')?'W':'w':'')+(coat&&u.chill?'b':''):t==='worker'&&!hasWork(u)?'|nt':'')+(u.mar!=null?'|mar'+u.mar:'')+(freshOn()?winterOn()?'|rw':'|rl':'');
  let c=lruGet(figCache,key);if(c)return c;
  const big=t==='giant',K=s>30?2:4,W=s*(mount?4.6:big?4.6:3.4),Hh=s*(mount?4.4:big?5.2:3.9),ox=W/2,oy=big?s*4.4:Hh*.86;// the cyclops swings his trunk high overhead: give his sprite more headroom
  c=document.createElement('canvas');c.width=Math.ceil(W*K);c.height=Math.ceil(Hh*K);const g=c.getContext('2d');g.lineJoin='round';
@@ -5237,7 +5237,10 @@ function figSprite(u,dir,pose,frame){
   else{L.trim='#e8bb52';L.cape=tc.c;L.head=H?'skullhelm':'greathelm';L.bulk*=1.06}}/* thy Captain stands out from his guard: gold trim, a cloak in thy colours, a great helm */
  try{if(mount&&pose==='dead')paintFallenMount(g,s,L);else if(mount)paintMounted(g,s,L,dd,frame,pose);else if(pose==='dead')paintFallen(g,s,L);else paintPerson(g,s,L,dd,frame,pose)}catch(e){console.error('fig',key,e)}
  if(coat&&u.chill){g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(70,140,255,.5)';g.fillRect(0,0,c.width,c.height);g.restore()}/* blue with cold */
+ if(freshOn())figRim(c,K,winterOn()?'#2a180c':'#fff3cf');
  c.ox=ox;c.oy=oy;c.ww=W;c.hh=Hh;lruPut(figCache,key,c,420);return c}
+/* a thin rim, painted once into the sprite: cream on the grass, dark on the snow, so people stand out from the ground (Shane, Dec 28) */
+function figRim(c,K,col){const m=document.createElement('canvas');m.width=c.width;m.height=c.height;const q=m.getContext('2d');q.drawImage(c,0,0);q.globalCompositeOperation='source-in';q.fillStyle=col;q.fillRect(0,0,m.width,m.height);const g=c.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-over';const d=K*.6;for(let i=0;i<12;i++)g.drawImage(m,Math.cos(i*TAU/12)*d,Math.sin(i*TAU/12)*d);g.restore();m.width=m.height=0}
 /* the settlers' women: long calico dresses, white aprons and sunbonnets, like the prairie (Shane, Nov 30) */
 const DRESS=['#5a6f9a','#8a5a4a','#7a6a8e','#5f7a5a','#9a6a72'];
 function drawWoman(g,x,fy,k,dir,ph,mv,col,kids){g.save();g.translate(x,fy);g.scale(k*dir,k);const sw=mv?Math.sin(ph)*1.2:0;
@@ -5581,7 +5584,7 @@ function drawNight0(statics,units){
  // whatever our troops are attacking stays lit, so a raid at night isn't fought blind (even a half-built or unlit building)
  {const lit=new Set();for(const u of units)if(u.team===0&&!u.hidden&&u.order&&u.order.k==='attack'&&!lit.has(u.order.t)){lit.add(u.order.t);const t=byId.get(u.order.t);if(!t||t.dead)continue;if(t.cat==='b')lights.push([t.x,t.y,(Math.max(t.w,t.h)/2+1.6)*T,0,0]);else{const a=engArea(t);lights.push([a.x,a.y,a.r+T*.6,0,0])}}
   for(const u of units)if(!lit.has(u.id)&&!friend(u.team)&&engaged(u)){lit.add(u.id);const a=engArea(u);lights.push([a.x,a.y,a.r+T*.6,0,0])}}
- lg.globalCompositeOperation='source-over';lg.clearRect(0,0,cw,chh);lg.fillStyle=`rgba(4,8,26,${.86*k})`;lg.fillRect(0,0,cw,chh);
+ lg.globalCompositeOperation='source-over';lg.clearRect(0,0,cw,chh);lg.fillStyle=freshOn()?`rgba(8,16,46,${.7*k})`:`rgba(4,8,26,${.86*k})`;lg.fillRect(0,0,cw,chh);
  lg.globalCompositeOperation='destination-out';const sc=z*DPR*LS,stamp=lightStamp();
  for(const [x,y,r,f,id] of lights){const px=(x-cam.x)*sc,py=(y-cam.y)*sc,rr=r*sc*(f?1+.03*Math.sin(t*9+id):1);if(px<-rr||py<-rr||px>cw+rr||py>chh+rr)continue;lg.drawImage(stamp,px-rr,py-rr,rr*2,rr*2)}
  ctx.drawImage(lightC,0,0,cw/LS,chh/LS);
@@ -6421,9 +6424,11 @@ const planIdle=()=>ents.filter(w=>!w.dead&&w.team===0&&w.type==='worker'&&!w.set
 /* each job keeps its own men: a man sent to dig a ditch never wanders onto a field on the way (Shane, Dec 23) */
 function planJob(idxs){const P=PEACE,J=P.pj||(P.pj={}),id=P.jobN=(P.jobN||0)+1;for(const i of idxs)J[i]=id;return id}
 const jobOf=i=>((PEACE.pj||{})[i])||0;
-function digOn(u,j){u.dig=1;u.tend=0;u.digI=null;u.digJ=j||0;u.order={k:'idle'};u.path=null}
+function digOn(u,j){if(freshOn()){for(const k of ['wild','bf','ice','patrol','shovel'])u[k]=0;u.pDest=null;u.digA=null}/* whatever else he was at, he leaves it: a man gathering wild wheat or fishing was picked and never came (Shane, Dec 28) */u.dig=1;u.tend=0;u.digI=null;u.digJ=j||0;u.order={k:'idle'};u.path=null}
 function planCrew(j){const ws=sel.filter(u=>u.team===0&&u.type==='worker'&&!u.settler&&!u.dead);for(const u of ws)digOn(u,j)}
-function planNext(u){const PL=PEACE.plan||{};let best=-1,bd=1e18;const ux=u.x/T,uy=u.y/T;
+/* he starts at the tile he was tapped onto, then works outward from there (Shane, Dec 28) */
+const startAt=(L,i)=>{for(const u of L)if(u.dig)u.digA=i};
+function planNext(u){const PL=PEACE.plan||{};let best=-1,bd=1e18;const A=u.digA,ux=A!=null?A%MW+.5:u.x/T,uy=A!=null?((A/MW)|0)+.5:u.y/T;u.digA=null;
  for(const k in PL){const i=+k;if(u.digJ&&jobOf(i)!==u.digJ)continue;const x=i%MW,y=(i/MW)|0;let d=(x+.5-ux)**2+(y+.5-uy)**2;if(PL[k]==='d'){let wet=false;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const j=idx(x+dx,y+dy);if(inMap(x+dx,y+dy)&&(isNat(j)||(PEACE.ditch||{})[j]===1))wet=true}if(!wet)d+=400}/* dig from the water out */if(diggers().some(o=>o!==u&&o.digI===i))d+=60;if(d<bd){bd=d;best=i}}return best}
 /* stand on the open side: not on work still to come, and where there's room to walk away (Shane, Dec 23: one got boxed into a corner) */
 function planStand(i){const x=i%MW,y=(i/MW)|0,PL=PEACE.plan||{};let best=null,bs=-1;
@@ -6482,20 +6487,28 @@ function gateAsk(b){if(!b||b.type!=='wall'||!b.complete||gateBusy(b))return;cons
  if(!b.gate){if(R[0].w<GATE_W){toast('Not enough timber: '+GATE_W+' needed',0,1,1);return}R[0].w-=GATE_W}
  const i=idx(b.tx,b.ty);(PEACE.plan||(PEACE.plan={}))[i]='g';const j=planJob([i]);jobSave(u);digOn(u,j);if(u.job0)u.job0.hold=1;sfx('cmd');cmdSig='';saveGame();updateUI()}
 function gateDone(i){const b=byId.get(occ[i]||GT.get(i));if(!b||b.dead||b.type!=='wall')return;setOcc(b,0);b.gate=b.gate?0:1;setOcc(b,b.id);sfx('built',0);for(let k=0;k<5;k++)fx.push({k:'puff',x:b.x+(Math.random()-.5)*T,y:b.y+(Math.random()-.5)*T*.6,t:0,d:.6});for(const u of ents)if(!u.dead&&u.path&&u.team===0)u.path=null;cmdSig=''}
-function burnTiles(ws){const F=fld(),PL=PEACE.plan||(PEACE.plan={}),L=Object.keys(F).filter(k=>F[k].s===3).map(Number);if(!L.length)return;const x=(L[0]%MW+.5)*T,y=((L[0]/MW|0)+.5)*T,near=(a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y);
- const men=ws&&ws.length?ws:[...idleMen(x,y),...crew().filter(u=>atWork(u)&&!(u.dig&&PL[u.digI]==='b')).sort(near)].slice(0,L.length>12?2:1);if(!men.length){toast('Nobody is free to burn it just now.',0,1,1);return}
+/* the closest men on foot, whatever they're doing, short of a fight, a trail, a fire or a sickbed (Shane, Dec 28). again: someone was called off, so leave alone any man the player is moving */
+function nearMen(L,n,again){const PL=PEACE.plan||{},ok=u=>!u.hidden&&!u.ride&&!u.gRest&&!u.trail&&!u.nf&&!u.fj&&!u.raid&&!u.proj&&!u.shove&&!u.homeWalk&&!u.leaving&&!(u.dig&&(PL[u.digI]==='b'||u.digJ&&L.some(i=>PL[i]==='b'&&jobOf(i)===u.digJ)))&&!(u.order&&u.order.k==='attack')&&!(again&&(sel.includes(u)||u.order&&u.order.k==='move'&&!u.order.dig));
+ const at=new Map();for(const u of crew())if(ok(u)){const i=idx(tileOf(u.x),tileOf(u.y));if(!at.has(i))at.set(i,[]);at.get(i).push(u)}
+ const out=[],seen=new Uint8Array(N),q=[...L];for(const i of q)seen[i]=1;
+ for(let h=0;h<q.length&&out.length<n&&at.size;h++){const i=q[h],m=at.get(i);if(m){out.push(...m);at.delete(i)}const x=i%MW,y=(i/MW)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const j=idx(x+dx,y+dy);if(inMap(x+dx,y+dy)&&!seen[j]&&(walk(x+dx,y+dy)||at.has(j))){seen[j]=1;q.push(j)}}}
+ if(!out.length)for(const m of at.values())out.push(...m);return out.slice(0,n)}
+/* the man burning was called off or killed: the next nearest takes over */
+let burnAt=0;function burnMind(){if(!freshOn()||Math.abs(gameTime-burnAt)<2)return;burnAt=gameTime;const PL=PEACE.plan||{},F=fld(),L=[];for(const k in PL)if(PL[k]==='b'){if(!F[k]||F[k].s!==3)delete PL[k];else L.push(+k)}if(!L.length)return;const js=new Set(L.map(jobOf));if(diggers().some(u=>js.has(u.digJ)))return;const u=nearMen(L,1,1)[0];if(!u)return;const j=planJob(L);jobSave(u);digOn(u,j);if(u.job0)u.job0.hold=1}
+function burnTiles(ws){const F=fld(),PL=PEACE.plan||(PEACE.plan={}),L=Object.keys(F).filter(k=>F[k].s===3).map(Number);if(!L.length)return;
+ const men=ws&&ws.length?ws:nearMen(L,L.length>12?2:1);if(!men.length){toast('Nobody is free to burn it just now.',0,1,1);return}
  for(const i of L)PL[i]='b';const j=planJob(L);for(const u of men){jobSave(u);digOn(u,j);if(u.job0)u.job0.hold=1}HSEL.clear();sfx('cmd');saveGame()}
 function blightShow(){const F=fld(),L=Object.keys(F).filter(k=>F[k].s===3).map(Number);if(!L.length)return;sel=[];HSEL.clear();for(const i of L)HSEL.add(i);centerOn((L[0]%MW+.5)*T,((L[0]/MW|0)+.5)*T);cmdSig='';updateUI()}
 function burnBlight(){if(freshOn()){burnTiles();return}const F=fld();let n=0;for(const k in F)if(F[k].s===3){F[k]={s:4,t:gameTime};n++;const i=+k;if(n<40)fx.push({k:'puff',x:(i%MW+.5)*T,y:((i/MW|0)+.5)*T,t:0,d:1.2})}
  if(n){for(const k in F)if(F[k].s===4&&F[k].t===gameTime&&!F[k].deer&&!F[k].flood)F[k].burn=1;sfx('cmd');bramNote('Burned, '+sire()+': '+n+' tile'+(n===1?'':'s')+' of sick wheat. Replant when thou’re ready.')}}
 /* a tap on the wheat: laborers selected go tend it; otherwise its panel opens */
 function planTap(w){if(!freshOn()||!PEACE||!PEACE.plan)return false;const i=idx(clamp(tileOf(w.x),0,MW-1),clamp(tileOf(w.y),0,MH-1)),k=PEACE.plan[i];if(!k||k==='h')return false;
- const ws=sel.filter(u=>u.team===0&&u.type==='worker'&&!u.settler&&!u.dead);if(!ws.length)return false;const j=jobOf(i);for(const u of ws)digOn(u,j);sfx('cmd');fx.push({k:'ring',x:w.x,y:w.y,t:0,d:.5,c:'#e8c45a'});toast((ws.length===1?'He’ll ':'They’ll ')+(k==='d'?'dig the ditch':k==='u'?'fill in the ditch':k==='b'?'burn the blight':k==='g'?'see to the gate':'sow the field'),0,1,1);return true}/* tap marked-out work with laborers to put them on it (Shane, Dec 23) */
+ const ws=sel.filter(u=>u.team===0&&u.type==='worker'&&!u.settler&&!u.dead);if(!ws.length)return false;const j=jobOf(i);for(const u of ws)digOn(u,j);startAt(ws,i);sfx('cmd');fx.push({k:'ring',x:w.x,y:w.y,t:0,d:.5,c:'#e8c45a'});toast((ws.length===1?'He’ll ':'They’ll ')+(k==='d'?'dig the ditch':k==='u'?'fill in the ditch':k==='b'?'burn the blight':k==='g'?'see to the gate':'sow the field'),0,1,1);return true}/* tap marked-out work with laborers to put them on it (Shane, Dec 23) */
 function fieldTap(w){if(!freshOn()||!PEACE.fld)return false;const i=idx(clamp(tileOf(w.x),0,MW-1),clamp(tileOf(w.y),0,MH-1));if(!PEACE.fld[i])return false;
-  if(PEACE.fld[i].s===3){const bs=sel.filter(u=>u.team===0&&u.type==='worker'&&!u.settler&&!u.dead);if(bs.length&&!pick(w.x,w.y)){burnTiles(bs);toast(bs.length===1?'He’ll burn the blight':'They’ll burn the blight',0,1,1);return true}}
+  if(PEACE.fld[i].s===3){const bs=sel.filter(u=>u.team===0&&u.type==='worker'&&!u.settler&&!u.dead);if(bs.length&&!pick(w.x,w.y)){burnTiles(bs);startAt(bs,i);toast(bs.length===1?'He’ll burn the blight':'They’ll burn the blight',0,1,1);return true}}
  if(pick(w.x,w.y))return false;const ws=sel.filter(u=>u.team===0&&u.type==='worker'&&!u.settler&&!u.dead);
- if(ws.length&&Object.values(PEACE.plan||{}).includes('h')){const hj=harvJob();for(const u of ws)digOn(u,hj);sfx('cmd');fx.push({k:'ring',x:w.x,y:w.y,t:0,d:.5,c:'#e8c45a'});toast(ws.length===1?'He’ll help bring in the harvest':'They’ll help bring in the harvest');return true}
- if(freshOn()&&canHarv()&&PEACE.fld[i].s===2&&!(PEACE.plan||{})[i]&&ws.length){harvestTiles(hvPatch(i));return true}
+ if(freshOn()&&canHarv()&&PEACE.fld[i].s===2&&!(PEACE.plan||{})[i]&&ws.length){harvestTiles(hvPatch(i));startAt(ws,i);return true}/* before joining a harvest elsewhere: the field he tapped comes first */
+ if(ws.length&&Object.values(PEACE.plan||{}).includes('h')){const hj=harvJob();for(const u of ws)digOn(u,hj);startAt(ws,i);sfx('cmd');fx.push({k:'ring',x:w.x,y:w.y,t:0,d:.5,c:'#e8c45a'});toast(ws.length===1?'He’ll help bring in the harvest':'They’ll help bring in the harvest');return true}
  if(freshOn()&&!ws.length){if(sel.length){sel=[];HSEL.clear()}HVASK=null;if(HSEL.has(i))HSEL.delete(i);else HSEL.add(i);sfx('sel');cmdSig='';updateUI();return true}/* one tile at a time, like a building (Shane, Dec 23) */
  if(ws.length&&freshOn()){toast(PEACE.fld[i].s===1&&!irrAt(i)?'This wheat is dry: it needs water within reach to grow':'Tap the wheat to choose it, then Harvest. Bram will say when it’s all ripe.');return true}
  if(ws.length){for(const u of ws){u.tend=1;u.order={k:'idle'};u.path=null;u.tendT=0}sfx('cmd');fx.push({k:'ring',x:w.x,y:w.y,t:0,d:.5,c:'#e8c45a'});toast(ws.length===1?'He’ll tend the wheat':'They’ll tend the wheat');return true}
@@ -7556,20 +7569,21 @@ function yearFit(){const P=PEACE;if(P.yL===YEAR)return;const old=P.yL||720;P.yL=
 function seasNow(){if(!freshOn()||PEACE.t0==null)return null;yearFit();const t=Math.max(0,gameTime-PEACE.t0),yt=t%YEAR;let s=3;for(let i=0;i<4;i++)if(yt<SEAS_START[i]+SEAS_LENS[i]){s=i;break}const len=SEAS_LENS[s],f=(yt-SEAS_START[s])/len,ez=x=>x*x*(3-2*x),w=s===3?(f>.85?.35*ez((f-.85)/.15):0):f>.8?ez((f-.8)/.2):0,yr=Math.floor(t/YEAR),melt=s===0&&yr>0&&yt<30?.65*(1-ez(yt/30)):0;/* the snow melts on through the first half minute of spring (Shane, Dec 26) */return{melt,y:Math.floor(t/YEAR),s,f,w,n:(s+1)%4,left:len*(1-f),len,toW:s===3?0:SEAS_START[3]-yt}}
 const seasW=k=>{const S=seasNow();if(!S)return 0;return(S.s===k?1-S.w-S.melt:0)+(S.n===k?S.w:0)+(k===3?S.melt:0)};
 const seasHot=()=>{const S=seasNow();return!freshOn()&&!!S&&S.s===1&&S.f>.1};/* no summer heat in Ashvale: it was only ever a warning (Shane, Dec 26) */
-const SEAS_MODE=['soft-light','soft-light','color','source-over'];
+const SEAS_MODE=['soft-light','soft-light','color','source-over','soft-light'];
 const SEAS_RGBA=[ // [grass, forest, rock, water]
  [[120,215,80,.55],[105,205,85,.42],null,null],
- [[255,214,110,.38],[235,215,120,.26],[255,230,170,.16],null],
- [[205,150,55,.5],[220,95,28,.78],null,null],
- [[236,242,250,.84],[226,234,244,.56],[232,238,246,.6],[205,226,240,.8]]];/* the lakes and rivers freeze over */
-const SEAS_C=[null,null,null,null],SEAS_AT=[0,0,0,0];
+ [[232,236,96,.4],[190,215,100,.22],[255,230,170,.16],null],
+ [[226,170,72,.55],[226,92,24,.82],null,null],
+ [[236,242,250,.84],[226,234,244,.56],[232,238,246,.6],[205,226,240,.8]],/* the lakes and rivers freeze over */
+ [[255,255,232,.42],null,[255,255,245,.16],[190,235,255,.16]]];/* 4: open ground is lifted a shade in the warm months and the forest isn't, so trees, cabins and men stand out from it (Shane, Dec 28) */
+const SEAS_C=[null,null,null,null,null],SEAS_AT=[0,0,0,0,0];
 function seasTint(k){if(SEAS_C[k]&&gameTime-SEAS_AT[k]<8)return SEAS_C[k];const c=SEAS_C[k]||document.createElement('canvas');c.width=MW;c.height=MH;const g=c.getContext('2d'),im=g.createImageData(MW,MH),d=im.data,P=SEAS_RGBA[k];
  for(let i=0;i<N;i++){const t=terrain[i],q=t===1?P[1]:t===3?P[2]:t===2||t===4||t===6?P[3]:P[0];if(!q)continue;d[i*4]=q[0];d[i*4+1]=q[1];d[i*4+2]=q[2];d[i*4+3]=q[3]*255}
  g.putImageData(im,0,0);SEAS_C[k]=c;SEAS_AT[k]=gameTime;return c}
 function seasDraw(sx,sy,ex,ey){const S=seasNow();if(!S||ex<=sx||ey<=sy)return;
  const lay=(k,wt)=>{if(wt<=.01)return;let a=wt;if(k===2)a*=.45+.55*Math.min(1,(S.s===2?S.f:0)*1.6+(S.s===3?1:0));/* the leaves turn more as autumn wears on */if(k===3&&S.s===3)a*=Math.min(1,.45+S.f*3);/* the snow settles over the first minute of winter */
   const c=seasTint(k);ctx.save();ctx.imageSmoothingEnabled=true;ctx.globalCompositeOperation=SEAS_MODE[k];ctx.globalAlpha=Math.min(1,a);ctx.drawImage(c,sx/T,sy/T,(ex-sx)/T,(ey-sy)/T,sx,sy,ex-sx,ey-sy);ctx.restore()};
- lay(S.s,1-S.w-S.melt);lay(S.n,S.w);lay(3,S.melt)}
+ lay(S.s,1-S.w-S.melt);lay(S.n,S.w);lay(3,S.melt);lay(4,1-seasW(3))}
 const SFX_P=[];
 function seasFx(){const S=seasNow();if(!S||!running)return;const now=performance.now()/1000,dt=paused?0:Math.min(.05,now-(seasFx.lt||now));seasFx.lt=now;
  const aw=seasW(2)*(S.s===2?.35+.65*S.f:S.s===3?1-S.f*4:1),ww=seasW(3),hw=seasW(1),sc=Math.min(1.6,W*H/(390*760));
@@ -7619,7 +7633,7 @@ function ashTick(dt){if(!freshOn())return;try{idleWatch()}catch(e){}petsTick(dt)
    if(grow)P.ripeNow=0;else if(ripe&&!P.ripeNow){P.ripeNow=1;bramNote(`The wheat is ripe, ${sire()}: the whole crop is ready. Send men to cut it, then replant for another.`)}}
   else for(const k in F)if(F[k].s===1&&IRR.has(+k)&&gameTime-F[k].t>=FIELD_GROW)F[k].s=2}
  for(const u of settlersOf())if(u.settler.flood&&gameTime>=u.settler.flood){u.settler.fallow=0;u.settler.flood=0}
- newBuildsTick();strikeTick();tcHint();planTick();tendTick();penTick();looseJobs();grazeTick();hardTick();hungerTick()}
+ newBuildsTick();strikeTick();tcHint();burnMind();planTick();tendTick();penTick();looseJobs();grazeTick();hardTick();hungerTick()}
 
 function freshRoadTick(){const P=PEACE;if(!freshOn())return;cartTick();roadInCheck();/* the notice board is built by the men now, Bram's first job (Shane, Dec 21) */P.hideF=hideFrac();
  const day=Math.floor(gameTime/CYCLE);if(P.day==null)P.day=day;if(day!==P.day){P.day=day;const g=Math.round(P.hidG||0);P.hidG=0;P.hidDay=g;if(g>=15&&!taxmen()){herald('Captain','Families hid '+g+' gold of field tax from thee this day, '+sire()+'. Royal Tax Collectors at the Tax House would stop it, though the people will hate them for it.')}}
@@ -10943,6 +10957,7 @@ function startScreen(step){{const c=document.getElementById('twChip');if(c)c.hid
  
 // "What's new": tap the version number on the home screen. Newest first; short, player-facing.
 const NEWS=[/* Ashvale: Peacetime's own history (Shane, Dec 20): every update, dated, short and player-facing, so it can be posted */
+ ['0.351','Easier on the Eyes',['The ground is lighter in spring, summer and autumn, so cabins, trees and animals stand out from it.','Every person has a thin outline: pale on the grass, dark on the snow.','Nights aren’t as black.','Burn the blight always sends the closest man. If he’s called away, the next closest takes over.','Tap a wheat tile with a man selected and he starts at that tile.']],
  ['0.350','A Home for Every Rank',['Each Legacy rank now has its own picture, from one campfire in the snow to a royal castle.','Thy own rank is the one lit up. The ranks above stay dark until thou reach them.']],
  ['0.349','Rowing Boats',['A new winter’s work at the Longhouse: rowing boats. Send men across a lake or river and they row there.','Men can fish by boat in the warm months. Pick them and tap Fish: they row out, fill a basket and bring it home until the frost.','With boats there’s a second find each spring, across the water when there’s a far bank.','Wild wheat and finds no longer turn up where men can’t walk, unless the town has boats.']],
  ['0.348','Ten Winters',['Men who catch raiders now really fight them. In a big band, only the men beside the leader counted, so most raiders walked in, robbed the stores and left. Raiders stop to fight when enough men are on them.','A reign is ten winters now. Outlast them all and Ashvale stands: '+100+' extra score and Legacy, then a new reign to begin.','The last winter’s work is the Great Hall. Watch it go up beside the town. Finish it for 50 more.','More winter’s work at the Hut: iron spearheads, a smokehouse and hounds. And at the Longhouse: a windmill and strong roofs.']],
