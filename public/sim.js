@@ -90,6 +90,7 @@ const B={
  pen:{name:'Livestock Pen',w:3,h:3,hp:300,armor:1,cost:{g:120,w:60},time:25,sight:3,desc:'Up to six beasts, any mix. A laborer tends it. A torch nearby keeps wolves off.'},
  ditch:{name:'Ditch',w:1,h:1,hp:1,armor:0,cost:{g:4,w:0},time:1,sight:1,desc:'Leads river water to the wheat. Nobody can cross it without a road or a bridge over it.'},/* Ashvale (Dec 21) */
  field:{name:'Wheat Field',w:1,h:1,hp:1,armor:0,cost:{g:6,w:0},time:1,sight:1,desc:'The crown’s wheat, sown tile by tile. Every four tiles of ripe wheat feed one of the crown’s men.'},/* Ashvale (Dec 21) */
+ graveyard:{name:'Graveyard',w:4,h:4,hp:1,armor:0,cost:{g:0,w:0},time:0,sight:0,desc:'Where our dead are laid to rest.'},
  icehole:{name:'Fishing Hole',w:1,h:1,hp:1,armor:0,cost:{g:0,w:0},time:0,sight:0,desc:'A hole in the ice. Winter only.'},
  torch:{name:'Torch',w:1,h:1,hp:120,armor:1,cost:{g:0,w:20},time:6,sight:7,light:4,desc:'Lights the dark and keeps watch: clears the fog around it and lets you see far at night. Night creatures shun its light.'},
  wall:{name:'Palisade',w:1,h:1,hp:220,armor:3,cost:{g:0,w:15},time:5,sight:2,desc:'A timber palisade. Wolves, bears and night creatures can’t get through it: wall in the homes and fields to keep them safe.'}
@@ -702,7 +703,7 @@ function simDismantle(team,ids,noRefund){let g=0,w=0,st=0,n=0,names=[];
  if(!n)return null;if(noRefund){g=0;w=0;st=0}else refund(team,{g,w,s:st});HK.sfx('hammer',team);
  return{n,names,g,w,s:st}}
 let BANE={};// who struck each kingdom's last blows, for the 'X defeats Y' herald
-function kill(e){
+function kill(e){if(HK.fell&&e.team===0&&e.cat==='u')HK.fell(e);
  if(e.dead)return;e.dead=true;e.hp=0;if(e.carry&&e.carry.r==='egg'){const n=byId.get(e.carry.from);if(n&&!n.dead){n.egg=true;if(e.team>=0&&human(e.team))note(e.team,'Thy laborer fell and the egg rolled back into its nest.',true)}}if(e.team>=0&&e.lastHit!=null&&e.lastHit>=0&&e.lastHit!==e.team)BANE[e.team]=e.lastHit;
  if(e.cat==='u'){
   if(!U[e.type].scout){const mech=U[e.type].siege||U[e.type].bOnly||e.type==='wagon';/* the fallen lie where they drop, in a little pool of blood, and fade after about 16 seconds (Shane, Nov 26: twice as long); siege engines leave splintered wood instead */
