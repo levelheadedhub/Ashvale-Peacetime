@@ -186,8 +186,9 @@ function setMapSize(w){MW=MH=w;N=w*w;dang=new Uint8Array(N);G=new Float32Array(N
 const idx=(x,y)=>y*MW+x;
 const inMap=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH;
 /* gates in the walls (Shane, Dec 27): tile -> wall id. Ours walk through; while FOE is set (a beast or raider is moving) they count as wall */
-const GT=new Map();let FOE=0;
-function walk(x,y){if(!inMap(x,y))return false;const i=y*MW+x;if(FOE&&GT.size&&GT.has(i))return false;return (terrain[i]===0||terrain[i]===4||terrain[i]===6||terrain[i]===7||(terrain[i]===2&&deco[i]>=30&&deco[i]<=31))&&occ[i]===0&&!(HOT&&HOT[i])}
+const GT=new Map();let FOE=0,BT=0,BOATS=0;/* rowing boats (Shane, Dec 27): BOATS while the town has them and the water isn't frozen */
+const wet=(x,y)=>{const i=y*MW+x;return terrain[i]===2&&!(deco[i]>=30&&deco[i]<=31)&&!(HK.isDitch&&HK.isDitch(i))},rower=e=>!!BOATS&&e.cat==='u'&&e.team===0&&!e.settler&&(e.type==='worker'||!!e.capt);
+function walk(x,y){if(!inMap(x,y))return false;const i=y*MW+x;if(FOE&&GT.size&&GT.has(i))return false;if(BT&&terrain[i]===2&&occ[i]===0&&wet(x,y))return true;return (terrain[i]===0||terrain[i]===4||terrain[i]===6||terrain[i]===7||(terrain[i]===2&&deco[i]>=30&&deco[i]<=31))&&occ[i]===0&&!(HOT&&HOT[i])}
 /* bridges: wooden, straight over at most 5 tiles of water, solid land at both ends; built by laborers like roads, once the Citadel stands (Shane, Nov 29) */
 const isBridge=i=>terrain[i]===2&&deco[i]>=30&&deco[i]<=31,BRIDGE_MAX=5,BRIDGE_T=6;
 const FLW=new Set();/* flower beds are walked around (Shane, Nov 27) */// HOT: next to open lava, too hot to walk
@@ -558,7 +559,7 @@ const walkFor=(u,x,y)=>walk(x,y);
 function homeTree(cx,cy,Rr,kx,ky){let best=-1,bd=1e9;for(let y=Math.max(0,cy-Rr);y<=Math.min(MH-1,cy+Rr);y++)for(let x=Math.max(0,cx-Rr);x<=Math.min(MW-1,cx+Rr);x++){const i=idx(x,y);if(terrain[i]!==1||!treeOk(x,y)||(x-cx)**2+(y-cy)**2>Rr*Rr)continue;const d=(x-kx)**2+(y-ky)**2;if(d<bd){bd=d;best=i}}return best}
 function freeTree(u,i,kind){const cx=i%MW,cy=(i/MW)|0;let best=-1,bd=1e9;for(let y=cy-6;y<=cy+6;y++)for(let x=cx-6;x<=cx+6;x++){if(!inMap(x,y)||terrain[y*MW+x]!==kind||(kind===1&&!treeOk(x,y)))continue;const dd=(x-cx)**2+(y-cy)**2;if(dd>=bd||dd>36)continue;if(standFor(u,y*MW+x)<0)continue;bd=dd;best=y*MW+x}return best}
 function standFor(u,i){const tx=i%MW,ty=(i/MW)|0,taken=new Set();for(const e of ents)if(e!==u&&!e.dead&&e.cat==='u'&&e.order&&e.order.k==='gather'&&e.order.st!=null)taken.add(e.order.st);
- let best=-1,bd=1e18;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const x=tx+dx,y=ty+dy;if(!inMap(x,y)||!walkFor(u,x,y)||occ[y*MW+x])continue;const j=y*MW+x;if(taken.has(j))continue;const dd=((x+.5)*T-u.x)**2+((y+.5)*T-u.y)**2+(dx&&dy?T*T*.5:0);if(dd<bd){bd=dd;best=j}}return best}
+ let best=-1,bd=1e18;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const x=tx+dx,y=ty+dy;if(!inMap(x,y)||!walkFor(u,x,y)||occ[y*MW+x]||BT&&wet(x,y))continue;const j=y*MW+x;if(taken.has(j))continue;const dd=((x+.5)*T-u.x)**2+((y+.5)*T-u.y)**2+(dx&&dy?T*T*.5:0);if(dd<bd){bd=dd;best=j}}return best}
 function standTaken(u,j){for(const e of ents)if(e!==u&&!e.dead&&e.cat==='u'&&e.order&&e.order.k==='gather'&&e.order.st===j)return true;return false}
 
 /* ---------- pathfinding ---------- */
@@ -584,7 +585,7 @@ function astar(sx,sy,goal,gx,gy){
    if(!walk(nx,ny))continue;
    if(k>3&&(!walk(cx+dx,cy)||!walk(cx,cy+dy)))continue;
    const ni=ny*MW+nx;if(CL[ni]===stamp)continue;
-   const ng=G[cur]+(k>3?1.414:1)*(deco&&(deco[ni]===2||deco[ni]===10)?.75:1)+(dang[ni]?8:0)+(terrain[ni]===4?.6:terrain[ni]===7?3:0);/* a road is quicker going, so paths keep to the roads */
+   const ng=G[cur]+(k>3?1.414:1)*(deco&&(deco[ni]===2||deco[ni]===10)?.75:1)+(dang[ni]?8:0)+(terrain[ni]===4?.6:terrain[ni]===7?3:BT&&wet(nx,ny)?.9:0);/* rowing only when it's the shorter way *//* a road is quicker going, so paths keep to the roads */
    if(ST[ni]!==stamp||ng<G[ni]){ST[ni]=stamp;G[ni]=ng;CF[ni]=cur;hpush(ni,ng+hf(nx,ny))}}
  }
  astarPartial=found<0;let c=found>=0?found:best;const out=[];while(c!==start&&c>=0){out.push(c);c=CF[c]}out.reverse();return out;
@@ -593,8 +594,8 @@ function goTo(u,t){
  if(U[u.type]&&U[u.type].fly){let px,py;if(t.rect){px=(t.rect.tx+t.rect.w/2)*T;py=(t.rect.ty+t.rect.h/2)*T}else if(t.tile!=null){px=(t.tile%MW+.5)*T;py=(((t.tile/MW)|0)+.5)*T}else{px=clamp(t.x,8,MW*T-8);py=clamp(t.y,8,MH*T-8)}u.path=[[px,py]];u.pi=0;return}
  const sx=clamp(tileOf(u.x),0,MW-1),sy=clamp(tileOf(u.y),0,MH-1);
  let goal,gx,gy,exact=null;
- if(t.rect){const e=t.rect;gx=e.tx+(e.w>>1);gy=e.ty+(e.h>>1);goal=(x,y)=>walk(x,y)&&x>=e.tx-1&&x<=e.tx+e.w&&y>=e.ty-1&&y<=e.ty+e.h}
- else if(t.tile!=null){gx=t.tile%MW;gy=(t.tile/MW)|0;goal=(x,y)=>walk(x,y)&&Math.abs(x-gx)<=1&&Math.abs(y-gy)<=1}
+ if(t.rect){const e=t.rect;gx=e.tx+(e.w>>1);gy=e.ty+(e.h>>1);goal=(x,y)=>walk(x,y)&&!(BT&&wet(x,y))&&x>=e.tx-1&&x<=e.tx+e.w&&y>=e.ty-1&&y<=e.ty+e.h}
+ else if(t.tile!=null){gx=t.tile%MW;gy=(t.tile/MW)|0;goal=(x,y)=>walk(x,y)&&!(BT&&wet(x,y))&&Math.abs(x-gx)<=1&&Math.abs(y-gy)<=1}
  else{gx=clamp(tileOf(t.x),0,MW-1);gy=clamp(tileOf(t.y),0,MH-1);if(!walk(gx,gy)){const n=nearestWalk(gx,gy);if(n){gx=n[0];gy=n[1]}}else exact=[t.x,t.y];const X=gx,Y=gy;goal=(x,y)=>x===X&&y===Y}
  const p=astar(sx,sy,goal,gx,gy);u.partial=astarPartial;
  u.path=p.map(i=>[(i%MW+.5)*T,(((i/MW)|0)+.5)*T]);u.pi=0;
@@ -602,7 +603,7 @@ function goTo(u,t){
 }
 function stepPath(u,dt,sp){
  if(!u.path||u.pi>=u.path.length)return true;
- let step=sp*dt*(BOON&&!PVP&&u.team===0&&u.type==='worker'?2:1);{const ti=idx(clamp(tileOf(u.x),0,MW-1),clamp(tileOf(u.y),0,MH-1));if(terrain[ti]===4&&!(U[u.type]&&U[u.type].fly))step*=.6;else if(deco&&(deco[ti]===10||deco[ti]===2)&&!(U[u.type]&&U[u.type].fly))step*=u.type==='worker'?(deco[ti]===10?1.6:1.3):deco[ti]===10?1.3:1.15;/* laborers and settlers: +30% on dirt, +60% on cobbles (Shane, Nov 24); troops +15% / +30% */else if(LAND==='peaks'&&deco[ti]!==23&&terrain[ti]!==6&&u.cat==='u'&&u.type!=='worker'&&!(U[u.type]&&U[u.type].fly))step*=RAIN.on&&RAIN.snow?.65:.85;else if(BIO&&BIO[ti]===4&&deco[ti]!==23&&!(U[u.type]&&U[u.type].fly))step*=.75}if(u.sick)step*=.55;if(u.chill)step*=.75;/* the cold slows a man (Shane, Dec 23) *//* a man down with the fever shuffles (Shane, Dec 21) *//* Ashvale's highland: everyone wades the snow off the roads (Dec 20) *//* deep snow: troops wade (roads are cleared); a snowstorm makes it worse */
+ let step=sp*dt*(BOON&&!PVP&&u.team===0&&u.type==='worker'?2:1);{const ti=idx(clamp(tileOf(u.x),0,MW-1),clamp(tileOf(u.y),0,MH-1));if(BT&&terrain[ti]===2&&wet(ti%MW,(ti/MW)|0))step*=.85;else if(terrain[ti]===4&&!(U[u.type]&&U[u.type].fly))step*=.6;else if(deco&&(deco[ti]===10||deco[ti]===2)&&!(U[u.type]&&U[u.type].fly))step*=u.type==='worker'?(deco[ti]===10?1.6:1.3):deco[ti]===10?1.3:1.15;/* laborers and settlers: +30% on dirt, +60% on cobbles (Shane, Nov 24); troops +15% / +30% */else if(LAND==='peaks'&&deco[ti]!==23&&terrain[ti]!==6&&u.cat==='u'&&u.type!=='worker'&&!(U[u.type]&&U[u.type].fly))step*=RAIN.on&&RAIN.snow?.65:.85;else if(BIO&&BIO[ti]===4&&deco[ti]!==23&&!(U[u.type]&&U[u.type].fly))step*=.75}if(u.sick)step*=.55;if(u.chill)step*=.75;/* the cold slows a man (Shane, Dec 23) *//* a man down with the fever shuffles (Shane, Dec 21) *//* Ashvale's highland: everyone wades the snow off the roads (Dec 20) *//* deep snow: troops wade (roads are cleared); a snowstorm makes it worse */
  while(step>0&&u.pi<u.path.length){
   const p=u.path[u.pi],dx=p[0]-u.x,dy=p[1]-u.y,d=Math.hypot(dx,dy);
   if(d<=step){u.x=p[0];u.y=p[1];u.pi++;step-=d}
@@ -1831,10 +1832,10 @@ function physics(){
    if(a.mv){if(!planted(b))nudge(b,nx*p*2,ny*p*2)}else if(b.mv){if(!planted(a))nudge(a,-nx*p*2,-ny*p*2)}
    else if(planted(a)!==planted(b)){if(planted(a))nudge(b,nx*p*2,ny*p*2);else nudge(a,-nx*p*2,-ny*p*2)}else{nudge(a,-nx*p,-ny*p);nudge(b,nx*p,ny*p)}}}
  for(const u of us){if(u.settler&&u.settler.job&&u.settler.job.ix!=null)continue;// a settler working in his field stands among the rows
-  const tx=tileOf(u.x),ty=tileOf(u.y);if(!walk(tx,ty)){const n=nearestWalk(tx,ty);if(n){u.x=(n[0]+.5)*T;u.y=(n[1]+.5)*T}}}
+  const tx=tileOf(u.x),ty=tileOf(u.y);if((rower(u)||u.team===0&&!u.settler&&HK.rowed&&HK.rowed())&&inMap(tx,ty)&&wet(tx,ty))continue;if(!walk(tx,ty)){const n=nearestWalk(tx,ty);if(n){u.x=(n[0]+.5)*T;u.y=(n[1]+.5)*T}}}
 }
 const planted=u=>u.order&&u.order.k==='attack'&&!u.mv&&!u.settler;// in the thick of a fight
-function nudge(u,dx,dy){const nx=u.x+dx,ny=u.y+dy;if(walk(tileOf(nx),tileOf(ny))){u.x=nx;u.y=ny}}
+function nudge(u,dx,dy){const nx=u.x+dx,ny=u.y+dy;if(walk(tileOf(nx),tileOf(ny))||rower(u)&&inMap(tileOf(nx),tileOf(ny))&&wet(tileOf(u.x),tileOf(u.y))&&wet(tileOf(nx),tileOf(ny))){u.x=nx;u.y=ny}}
 
 /* ---------- AI ---------- */
 function segDist(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,l=vx*vx+vy*vy||1;const t=clamp(((px-ax)*vx+(py-ay)*vy)/l,0,1);return Math.hypot(px-ax-t*vx,py-ay-t*vy)}
@@ -2126,8 +2127,8 @@ function loadState(d){
 }
 // one tick of the world
 function simStep(dt){
- gameTime+=dt;
- for(let i=0;i<ents.length;i++){const e=ents[i];if(e.dead)continue;if(e.hurt>0)e.hurt-=dt;if(e.cat==='u')updUnit(e,dt);else if(e.cat==='b')updBuilding(e,dt);else if(e.cat==='c'){FOE=1;try{updCritter(e,dt)}finally{FOE=0}}}
+ gameTime+=dt;BOATS=HK.boats&&HK.boats()?1:0;
+ for(let i=0;i<ents.length;i++){const e=ents[i];if(e.dead)continue;if(e.hurt>0)e.hurt-=dt;if(e.cat==='u'){BT=rower(e)?1:0;try{updUnit(e,dt)}finally{BT=0}}else if(e.cat==='b')updBuilding(e,dt);else if(e.cat==='c'){FOE=1;try{updCritter(e,dt)}finally{FOE=0}}}
  wwTick(dt);bearTick(dt);wolfTick(dt);tornTick(dt);rainTick(dt);fissTick(dt);peaksTick(dt);thornTick(dt);if(FISS.length||HOT)fireTick(dt);monTick(dt);critT-=dt;if(critT<=0){critT=6+Math.random()*4;spawnCritters()}
  for(const p of projs){if(p.rock){p.k+=dt/p.dur;p.x=p.sx+(p.tx-p.sx)*Math.min(1,p.k);p.y=p.sy+(p.ty-p.sy)*Math.min(1,p.k);
    if(p.k>=1){p.done=true;const a=byId.get(p.a)||null;for(let q=0;q<10;q++)HK.fx({k:'puff',x:p.tx+(Math.random()-.5)*30,y:p.ty+(Math.random()-.5)*20,t:0,d:.5+Math.random()*.4});HK.sfxAt('crash',p.tx,p.ty);
