@@ -189,6 +189,9 @@ const inMap=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH;
 /* gates in the walls (Shane, Dec 27): tile -> wall id. Ours walk through; while FOE is set (a beast or raider is moving) they count as wall */
 const GT=new Map();let FOE=0,BT=0,BOATS=0;/* rowing boats (Shane, Dec 27): BOATS while the town has them and the water isn't frozen */
 const wet=(x,y)=>{const i=y*MW+x;return terrain[i]===2&&!(deco[i]>=30&&deco[i]<=31)&&!(HK.isDitch&&HK.isDitch(i))},rower=e=>!!BOATS&&e.cat==='u'&&e.team===0&&!e.settler&&(e.type==='worker'||!!e.capt);
+/* a man only takes a boat when he's told to: sent onto the water, sent to fish, already afloat, or sent somewhere there's no way to on foot (Shane, Dec 28) */
+const rowNow=e=>rower(e)&&(!!e.bf||!!(e.order&&e.order.row)||wet(Math.max(0,Math.min(MW-1,Math.floor(e.x/T))),Math.max(0,Math.min(MH-1,Math.floor(e.y/T)))));
+function onFoot(sx,sy,goal){const n=MW*MH,seen=new Uint8Array(n),Q=[sy*MW+sx];seen[Q[0]]=1;for(let h=0;h<Q.length;h++){const c=Q[h],x=c%MW,y=(c/MW)|0;if(goal(x,y))return true;for(let k=0;k<4;k++){const X=x+DIRS[k][0],Y=y+DIRS[k][1];if(!inMap(X,Y))continue;const j=Y*MW+X;if(!seen[j]&&walk(X,Y)){seen[j]=1;Q.push(j)}}}return false}
 function walk(x,y){if(!inMap(x,y))return false;const i=y*MW+x;if(FOE&&GT.size&&GT.has(i))return false;if(BT&&terrain[i]===2&&occ[i]===0&&wet(x,y))return true;return (terrain[i]===0||terrain[i]===4||terrain[i]===6||terrain[i]===7||(terrain[i]===2&&deco[i]>=30&&deco[i]<=31))&&occ[i]===0&&!(HOT&&HOT[i])}
 /* bridges: wooden, straight over at most 5 tiles of water, solid land at both ends; built by laborers like roads, once the Citadel stands (Shane, Nov 29) */
 const isBridge=i=>terrain[i]===2&&deco[i]>=30&&deco[i]<=31,BRIDGE_MAX=5,BRIDGE_T=6;
@@ -601,7 +604,7 @@ function goTo(u,t){
  if(t.rect){const e=t.rect;gx=e.tx+(e.w>>1);gy=e.ty+(e.h>>1);goal=(x,y)=>walk(x,y)&&!(BT&&wet(x,y))&&x>=e.tx-1&&x<=e.tx+e.w&&y>=e.ty-1&&y<=e.ty+e.h}
  else if(t.tile!=null){gx=t.tile%MW;gy=(t.tile/MW)|0;goal=(x,y)=>walk(x,y)&&!(BT&&wet(x,y))&&Math.abs(x-gx)<=1&&Math.abs(y-gy)<=1}
  else{gx=clamp(tileOf(t.x),0,MW-1);gy=clamp(tileOf(t.y),0,MH-1);if(!walk(gx,gy)){const n=nearestWalk(gx,gy);if(n){gx=n[0];gy=n[1]}}else exact=[t.x,t.y];const X=gx,Y=gy;goal=(x,y)=>x===X&&y===Y}
- const p=astar(sx,sy,goal,gx,gy);u.partial=astarPartial;
+ let p=astar(sx,sy,goal,gx,gy);if(astarPartial&&!BT&&rower(u)&&u.order&&!u.patrol&&!(u.order.k==='attack'&&!u.order.byMe)&&!onFoot(sx,sy,goal)){BT=1;const p2=astar(sx,sy,goal,gx,gy);if(astarPartial){BT=0;astarPartial=true}else{p=p2;u.order.row=1}}u.partial=astarPartial;
  u.path=p.map(i=>[(i%MW+.5)*T,(((i/MW)|0)+.5)*T]);u.pi=0;
  if(exact){const last=p.length?p[p.length-1]:idx(sx,sy);if(last===idx(gx,gy)){if(u.path.length)u.path[u.path.length-1]=exact;else u.path=[exact]}}
 }
@@ -1561,7 +1564,7 @@ function fleeTick(u,dt,wyrmOnly){if(u.hidden||u.shel)return false;const o=u.orde
  if(!e){if(u.fleePrev&&!o.flee){if(o.k==='idle'){u.order=u.fleePrev;u.path=null}u.fleePrev=null}return false}
  const a=Math.atan2(u.y-e.y,u.x-e.x),p=nearestWalk(tileOf(u.x+Math.cos(a)*6*T),tileOf(u.y+Math.sin(a)*6*T),6);if(!p)return false;
  if(!o.flee)u.fleePrev=o.k&&o.k!=='idle'&&o.k!=='move'?o:null;u.order={k:'move',dest:{x:(p[0]+.5)*T,y:(p[1]+.5)*T},flee:1};u.path=null;return true}
-function settlerTick(u,dt){const S=u.settler;if(u.shel)return false;/* running for shelter: no stopping */
+function settlerTick(u,dt){const S=u.settler;if(u.shel){S.job=null;return false}/* running for shelter: no stopping */
  if(u.mob)return false;/* the uprising: he marches with the mob, torch in hand */
  if(u.team>=0&&!S.consort&&fleeTick(u,dt)){S.job=null;S.ride=false}const o=u.order;if(o.flee)return false;
  /* stuck on the way somewhere (5 seconds without getting anywhere): give it up and think again */
@@ -1579,11 +1582,12 @@ function settlerTick(u,dt){const S=u.settler;if(u.shel)return false;/* running f
  if(S.home==null&&S.site){const b=ents.find(e=>!e.dead&&e.type==='cabin'&&e.team===u.team&&e.tx===S.site[0]&&e.ty===S.site[1]);if(b){S.home=b.id;home=b}S.site=null}
  const night=nightK()>.3;// head in at dusk, before the night creatures come out
  if(!(HK.fresh&&HK.fresh())&&u.hidden&&!u.horse&&(S.gold||0)>=HORSE_G&&home){S.gold-=HORSE_G;u.horse=true}
- if(u.hidden){if(!night){u.hidden=false;placeOutRect(u,home||{tx:tileOf(u.x),ty:tileOf(u.y),w:1,h:1});u.order={k:'idle'}}return true}
+ if(u.hidden){S.job=null;if(!night){u.hidden=false;placeOutRect(u,home||{tx:tileOf(u.x),ty:tileOf(u.y),w:1,h:1});u.order={k:'idle'}}return true}
  if(night&&home&&home.complete){if(adjRect(u,home)){u.hidden=true;S.ride=false;u.x=home.x;u.y=home.y;u.order={k:'idle'};u.path=null;return true}
   S.job=null;if(!(o.k==='move'&&o.home)){u.order={k:'move',dest:{x:home.x,y:home.y+T*1.4},home:true};u.path=null}return false}
  if(S.fish>0){S.job={k:'fish',t:S.fish};S.fish=0}
  // at work: he stands at his task a good while (farming, fishing, chopping firewood, warming by the fire...)
+ if(S.job&&S.job.k==='fish'&&!fishOk(u,S.job))S.job=null;
  if(S.job){const J=S.job;J.t-=dt;
   if(J.ix!=null){const out=J.t<1.2,tx=out?J.ex:J.ix,ty=out?J.ey:J.iy,dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy);if(d>1.5){const st=Math.min(d,26*dt);u.x+=dx/d*st;u.y+=dy/d*st;u.mv=true;if(!out||d>4)u.fa=Math.atan2(dy,dx)}else if(!out)u.fa=Math.atan2(J.fy-u.y,J.fx-u.x);if(out&&J.t<=0&&d>1.5){J.ot=(J.ot||0)+dt;if(J.ot<4)J.t=.01}}
   if(J.k==='fire'&&!u.mv){u.chop=(u.chop||0)+dt*.5}// poking the fire
@@ -1639,6 +1643,8 @@ function settlerTick(u,dt){const S=u.settler;if(u.shel)return false;/* running f
  if(r<.55){let best=-1,bd=1e9;const hx=tileOf(home.x),hy=tileOf(home.y);for(let y=hy-10;y<=hy+10;y++)for(let x=hx-10;x<=hx+10;x++){if(!inMap(x,y)||terrain[idx(x,y)]!==2||(HK.isDitch&&HK.isDitch(idx(x,y))))continue;const d=Math.hypot(x-hx,y-hy);if(d<bd){bd=d;best=idx(x,y)}}
   if(best>=0){const wx=best%MW,wy=(best/MW)|0,n=nearestWalk(wx,wy);if(n){S.fish=0;u.order={k:'move',dest:{x:(n[0]+.5)*T,y:(n[1]+.5)*T},fish:{x:(wx+.5)*T,y:(wy+.5)*T}};u.path=null;return false}}}
  const a=Math.random()*TAU,rr=(1.5+Math.random()*5)*T;u.order={k:'move',dest:{x:clamp(home.x+Math.cos(a)*rr,T,MW*T-T),y:clamp(home.y+Math.sin(a)*rr,T,MH*T-T)}};u.path=null;return false}
+/* a line is only cast from the bank into real water (Shane, Dec 28: families were fishing in the grass) */
+function fishOk(u,J){return J.fx!=null&&inMap(tileOf(J.fx),tileOf(J.fy))&&terrain[idx(tileOf(J.fx),tileOf(J.fy))]===2&&Math.hypot(J.fx-u.x,J.fy-u.y)<T*2.3}
 // arriving at the water's edge to fish: face the water and stand a while
 function settlerArrived(u,o){if(!u.settler)return;if(o.fish){u.fa=Math.atan2(o.fish.y-u.y,o.fish.x-u.x);u.settler.job={k:'fish',t:18+Math.random()*24,fx:o.fish.x,fy:o.fish.y}}
  else if(o.job){u.fa=Math.atan2(o.job.fy-u.y,o.job.fx-u.x);u.settler.job={...o.job}}}
@@ -2134,7 +2140,7 @@ function loadState(d){
 // one tick of the world
 function simStep(dt){
  gameTime+=dt;BOATS=HK.boats&&HK.boats()?1:0;
- for(let i=0;i<ents.length;i++){const e=ents[i];if(e.dead)continue;if(e.hurt>0)e.hurt-=dt;if(e.cat==='u'){BT=rower(e)?1:0;try{updUnit(e,dt)}finally{BT=0}}else if(e.cat==='b')updBuilding(e,dt);else if(e.cat==='c'){FOE=1;try{updCritter(e,dt)}finally{FOE=0}}}
+ for(let i=0;i<ents.length;i++){const e=ents[i];if(e.dead)continue;if(e.hurt>0)e.hurt-=dt;if(e.cat==='u'){BT=rowNow(e)?1:0;try{updUnit(e,dt)}finally{BT=0}}else if(e.cat==='b')updBuilding(e,dt);else if(e.cat==='c'){FOE=1;try{updCritter(e,dt)}finally{FOE=0}}}
  wwTick(dt);bearTick(dt);wolfTick(dt);tornTick(dt);rainTick(dt);fissTick(dt);peaksTick(dt);thornTick(dt);if(FISS.length||HOT)fireTick(dt);monTick(dt);critT-=dt;if(critT<=0){critT=6+Math.random()*4;spawnCritters()}
  for(const p of projs){if(p.rock){p.k+=dt/p.dur;p.x=p.sx+(p.tx-p.sx)*Math.min(1,p.k);p.y=p.sy+(p.ty-p.sy)*Math.min(1,p.k);
    if(p.k>=1){p.done=true;const a=byId.get(p.a)||null;for(let q=0;q<10;q++)HK.fx({k:'puff',x:p.tx+(Math.random()-.5)*30,y:p.ty+(Math.random()-.5)*20,t:0,d:.5+Math.random()*.4});HK.sfxAt('crash',p.tx,p.ty);

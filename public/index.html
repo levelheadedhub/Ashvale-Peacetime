@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- GAME_VERSION='0.999' : frozen on purpose. Copies older than 0.100 read the first version they find as a decimal number, so this tells them to update once; never change it --><script>window.GAME_VERSION='0.370'</script><!-- the version sits at the very top, so the update check only has to read the first few bytes -->
+<!-- GAME_VERSION='0.999' : frozen on purpose. Copies older than 0.100 read the first version they find as a decimal number, so this tells them to update once; never change it --><script>window.GAME_VERSION='0.371'</script><!-- the version sits at the very top, so the update check only has to read the first few bytes -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -985,7 +985,7 @@ html body #petPop{background:linear-gradient(#f6e9c8,#e7d3a4)!important;color:#2
   <button id="sndPill" hidden>🔊 Tap for sound</button>
 </div>
 
-<script src="sim.js?v=0.370"></script>
+<script src="sim.js?v=0.371"></script>
 <script>
 (()=>{
 'use strict';
@@ -2320,7 +2320,7 @@ function newGame(d,replay){cardsShut();NOSAVE=false;fogSnap=true;marks=[];setTim
 }
 /* ---------- commands ---------- */
 const ownUnits=()=>sel.filter(e=>e.cat==='u'&&e.team===0&&!e.dead&&!e.hidden&&!e.lost);
-function formationMove(units,wx,wy,amove){if(!BT&&units.length&&units.every(rower)){BT=1;try{formationMove(units,wx,wy,amove)}finally{BT=0}return}
+function formationMove(units,wx,wy,amove){if(!BT&&units.length&&units.every(rower)&&wet(clamp(tileOf(wx),0,MW-1),clamp(tileOf(wy),0,MH-1))){BT=1;try{formationMove(units,wx,wy,amove);for(const u of units)if(u.order)u.order.row=1}finally{BT=0}return}
  const gx=clamp(tileOf(wx),0,MW-1),gy=clamp(tileOf(wy),0,MH-1);const start=nearestWalk(gx,gy);if(!start)return;
  const tiles=[],seen=new Set([idx(start[0],start[1])]),q=[start];
  while(q.length&&tiles.length<units.length){const c=q.shift();tiles.push(c);for(let k=0;k<4;k++){const nx=c[0]+DIRS[k][0],ny=c[1]+DIRS[k][1],i=idx(nx,ny);if(walk(nx,ny)&&!seen.has(i)){seen.add(i);q.push([nx,ny])}}}
@@ -2567,7 +2567,7 @@ function statusOf(u){
 }
 function hpBar(e){const p=Math.max(0,e.hp/e.maxHp);const c=p>.6?'#6fd36a':p>.3?'#e8c44f':'#e2604f';return `<div class="hpbar"><i style="width:${p*100}%;background:${c}"></i></div>`}
 /* what's been added to a building shows in its own info: the winter's works, the gifts that last, a raised hall (Shane, Dec 28) */
-const UPG={plough:['Iron plough','farm 50% faster'],coats:['Fur coats','2 min in the snow'],map:['Map of the wilds','finds shown each spring'],barns:['Warm barns','twice the young'],stove:['Iron stoves','warm up twice as fast'],smoke:['Smokehouse','+50% meat and fish'],hounds:['Hounds','chase off wolves'],mill:['Windmill','+25% from wheat'],boat:['Rowing boats','cross any water'],roofs:['Strong roofs','snow can’t break it'],hall:['Great Hall','+50 score and Legacy']};
+const UPG={plough:['Iron plough','farm 50% faster'],coats:['Fur coats','2 min in the snow'],map:['Map of the wilds','finds shown each spring'],barns:['Warm barns','twice the young'],stove:['Iron stoves','warm up twice as fast'],smoke:['Smokehouse','+50% meat and fish'],hounds:['Hounds','chase off wolves'],mill:['Windmill','+25% from wheat'],boat:['Rowing boats','tap water to row there'],roofs:['Strong roofs','snow can’t break it'],hall:['Great Hall','+50 score and Legacy']};
 const UPG_G={hardy:['Hardy folk','eat ½ sack less each'],charcoal:['Charcoal burners','−25% firewood'],granary:['Stone granary','+25 sacks of room'],fishers:['Fisherfolk','fish bite a third faster'],woods:['Woodsmen','gather 25% faster']};
 const UPG_AT={granary:['mill','smoke','roofs','g:granary'],pen:['barns','smoke'],cabin:['g:charcoal','roofs'],hlodge:['smoke','roofs'],icehole:['smoke','g:fishers'],tower:['hounds']};
 const upgIc={},upgPic=k=>{if(upgIc[k])return upgIc[k];const c=document.createElement('canvas');c.width=c.height=90;const g=c.getContext('2d');g.scale(.9,.9);try{if(k==='hearth'){g.translate(4,14);const s=88/(B.keep.w*T);g.scale(s,s);drawBuilding(g,{cat:'b',type:'keep',team:0,tx:0,ty:0,w:B.keep.w,h:B.keep.h,x:B.keep.w*T/2,y:B.keep.h*T/2,complete:true,prog:1,hp:1,maxHp:1,id:-9,queue:[]})}else if(k==='stoneC'){const s=84/(B.cabin.w*T);g.translate(8,24);g.scale(s,s);drawBuilding(g,{cat:'b',type:'cabin',stone:1,team:0,tx:0,ty:0,w:B.cabin.w,h:B.cabin.h,x:B.cabin.w*T/2,y:B.cabin.h*T/2,complete:true,prog:1,hp:1,maxHp:1,id:-9,queue:[]})}else cardArt(g,k,.3)}catch(e){}return upgIc[k]=c.toDataURL()};
@@ -5922,7 +5922,7 @@ function drawTravelers(g){for(const w of trav.list){if(w.st==='inside')continue;
  else{g.strokeStyle='#6a4a2a';g.lineWidth=1.4;g.beginPath();g.moveTo(5,-12);g.lineTo(6,7);g.stroke()}g.restore()}}
 function drawSettlerJobs(g){const t=performance.now()/1000;for(const u of ents){if(u.dead||u.cat!=='u'||u.hidden||!u.settler||!u.settler.job)continue;const J=u.settler.job;
  if(u.horse&&u.settler&&u.settler.ride&&!u.mv){const sd=Math.cos(u.fa)>0?-1:1;drawHorse(g,u.x+sd*22,u.y+2,isHorde(u.team),t+u.id,true)}
- if(J.k==='fish'){const c=Math.cos(u.fa),sn=Math.sin(u.fa),hx=u.x+c*5,hy=u.y-12,tx=u.x+c*24,ty=u.y-26,bx=u.x+c*34,by=u.y+sn*30+Math.sin(t*2.4+u.id)*1.2;
+ if(J.k==='fish'){if(!fishOk(u,J))continue;const sd=J.fx>=u.x?1:-1,c=sd*Math.max(.45,Math.min(1,Math.abs(J.fx-u.x)/T)),hx=u.x+c*5,hy=u.y-12,tx=u.x+c*24,ty=u.y-26,bx=J.fx,by=J.fy+Math.sin(t*2.4+u.id)*1.2;
   g.strokeStyle='#5a3d22';g.lineWidth=1.6;g.beginPath();g.moveTo(hx,hy);g.lineTo(tx,ty);g.stroke();g.strokeStyle='rgba(240,240,240,.7)';g.lineWidth=.7;g.beginPath();g.moveTo(tx,ty);g.quadraticCurveTo(bx,ty+4,bx,by);g.stroke();
   circ(g,bx,by,1.8,'#e05a3a');g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=.7;g.beginPath();g.ellipse(bx,by+1,3+((t*1.3+u.id)%1)*5,1.2+((t*1.3+u.id)%1)*2,0,0,TAU);g.stroke()}
  else if(J.k==='fire'&&!u.mv){g.fillStyle='rgba(255,170,80,.18)';g.beginPath();g.arc(u.x-6,u.y-8,9,0,TAU);g.fill()}}}
@@ -7526,7 +7526,7 @@ const WW={plough:{t:'Iron plough',s:'plough',d:'Men sow and harvest 50% faster',
  smoke:{t:'Smokehouse',s:'smokehouse',d:'Hunting, slaughter and fishing give 50% more',done:'Hunting, slaughter and fishing give 50% more food.',w:350,st:300,hl:1},
  hounds:{t:'Hounds',s:'kennels',d:'Dogs chase off wolves, and warn thee sooner of raiders',done:'Three hounds guard the town now.',w:250,st:50,hl:1},
  mill:{t:'Windmill',s:'windmill',d:'Wheat makes 25% more sacks',done:'Wheat makes 25% more sacks from now on.',w:500,st:400,hl:2},
- boat:{t:'Rowing boats',s:'boats',d:'Men cross water, fish in the warm months, and a second find each spring',done:'Send a man across any water and he rows there.',w:400,st:50,hl:2},
+ boat:{t:'Rowing boats',s:'boats',d:'Tap the water and a man rows there. Fish in the warm months, and a second find each spring',done:'Pick a man and tap the water: he rows there.',w:400,st:50,hl:2},
  roofs:{t:'Strong roofs',s:'roofs',d:'Snow never caves a building in',done:'No roof will ever give in to the snow again.',w:500,st:300,hl:2},
  hall:{t:'Great Hall',s:'Great Hall',d:'The last work of the reign: +50 score and Legacy',done:'It will stand long after us.',w:500,st:600,fin:1,need:1040}};
 const WINTERS=10,FIN_B=100,HALL_B=50;/* a reign is ten winters, then it's won (Shane, Dec 27: we can't plan forever forward) */
@@ -7608,7 +7608,7 @@ function wwArt(g,k,t,part){/* part 1: without the mill's sails, 2: only the sail
  if(k==='plough'){g.strokeStyle=OL;g.lineWidth=8;g.beginPath();g.moveTo(12,40);g.quadraticCurveTo(34,46,46,66);g.moveTo(20,26);g.quadraticCurveTo(44,38,58,64);g.moveTo(40,62);g.lineTo(92,54);g.stroke();g.strokeStyle='#a0703c';g.lineWidth=5;g.stroke();poly(g,[36,64,68,60,60,80,34,90],st,OL,2);poly(g,[40,67,62,64,56,75,40,81],'#dfe7ee');circ(g,84,72,13,'#5a3a1e',OL,2);circ(g,84,72,8.5,'#c08a50');circ(g,84,72,3,'#3a2412');}
  else if(k==='coats'){g.strokeStyle=OL;g.lineWidth=6;g.beginPath();g.moveTo(50,12);g.lineTo(50,90);g.moveTo(36,91);g.lineTo(64,91);g.stroke();g.strokeStyle=Lw;g.lineWidth=3.4;g.stroke();poly(g,[34,24,66,24,84,58,74,64,68,52,70,80,30,80,32,52,26,64,16,58],'#7a4a30',OL,2.2);g.fillStyle='#f3ead8';g.strokeStyle='#b8a684';g.lineWidth=1.4;for(const [x,y,w,q] of [[33,18,34,11],[27,75,46,9]]){g.beginPath();g.roundRect(x,y,w,q,5);g.fill();g.stroke()}g.save();g.beginPath();g.roundRect(46,28,8,48,4);g.fill();g.stroke();g.restore();for(const y of [38,50,62])circ(g,50,y,1.8,'#5a3a1e')}
  else if(k==='map'){g.strokeStyle=OL;g.lineWidth=7;g.beginPath();g.moveTo(24,30);g.lineTo(24,92);g.moveTo(76,30);g.lineTo(76,92);g.stroke();g.strokeStyle=Lw;g.lineWidth=4;g.stroke();rr(g,12,22,76,50,4,'#ead6a4',OL,2.2);g.fillStyle='#9cb86a';g.beginPath();g.ellipse(32,40,13,9,.3,0,TAU);g.fill();g.strokeStyle='#5f94bf';g.lineWidth=5;g.beginPath();g.moveTo(50,24);g.quadraticCurveTo(44,42,58,50);g.quadraticCurveTo(66,56,62,70);g.stroke();g.strokeStyle='#8a3a1e';g.lineWidth=2;g.setLineDash([4,4]);g.beginPath();g.moveTo(24,62);g.quadraticCurveTo(44,54,70,38);g.stroke();g.setLineDash([]);g.strokeStyle='#c8321e';g.lineWidth=4;g.beginPath();g.moveTo(68,32);g.lineTo(78,42);g.moveTo(78,32);g.lineTo(68,42);g.stroke()}
- else if(k==='boat'){g.save();g.translate(48,62);g.scale(1.75,1.75);ell(g,0,10,27,6,0,'#4f8fb8');drawBoat(g,0,0,0,0);drawBoat(g,0,0,0,1,0);g.restore()}
+ else if(k==='boat'){g.save();g.translate(48,62);g.scale(1.75,1.75);/* hauled up on two logs, on dry land */ell(g,0,11,25,4,0,'rgba(0,0,0,.28)');drawBoat(g,0,0,0,0);drawBoat(g,0,0,0,1);for(const x of [-11,11]){circ(g,x,9.4,2.9,'#8a6238',OL,.7);circ(g,x,9.4,1.5,'#c79a62')}g.restore()}
  else if(k==='stove'){rr(g,56,4,11,42,1,'#4a4e56',OL,2.2);rr(g,52,2,19,6,1,'#5e636c',OL,1.8);for(const x of [30,66])poly(g,[x-4,78,x+6,78,x+4,91,x-2,91],'#3a3d44',OL,1.8);rr(g,20,42,60,38,5,'#4a4e56',OL,2.6);rr(g,16,38,68,8,2,'#6a7079',OL,2.2);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(24,48,5,28);const f=.8+Math.sin((t||0)*6)*.12;rr(g,34,50,32,22,3,'#1c0f08',OL,2);g.globalAlpha*=f;poly(g,[37,71,42,57,47,64,51,53,56,64,60,58,63,71],'#ff8a2a');poly(g,[43,71,47,64,51,60,55,66,58,71],'#ffe07a');g.globalAlpha/=f;g.strokeStyle='#8a9099';g.lineWidth=2;g.beginPath();for(const x of [42,50,58]){g.moveTo(x,51);g.lineTo(x,71)}g.stroke();circ(g,72,61,2.6,'#c4ccd4',OL,1)}
  else if(k==='smoke'){poly(g,[18,52,50,28,82,52,82,90,18,90],'#7a5230',OL,2.4);g.strokeStyle='rgba(40,22,8,.5)';g.lineWidth=1.6;for(let y=60;y<90;y+=8){g.beginPath();g.moveTo(20,y);g.lineTo(80,y);g.stroke()}poly(g,[10,55,50,24,90,55,84,59,50,34,16,59],'#4a3826',OL,2.2);rr(g,34,58,32,32,2,'#2a160a',OL,2);for(const x of [42,50,58]){g.strokeStyle='#caa46a';g.lineWidth=1.4;g.beginPath();g.moveTo(x,59);g.lineTo(x,65);g.stroke();ell(g,x,71,3.6,7,0,'#b5503a',OL,1.2)}const q=(t||0);for(let i=0;i<3;i++){const f=(q*.35+i/3)%1;g.globalAlpha=.55*(1-f);circ(g,50+Math.sin(q+i*2)*4+f*8,24-f*24,4+f*7,'#e8e8e8');g.globalAlpha=1}}
  else if(k==='hounds'){g.save();g.translate(52,74);g.scale(4.4,4.4);BEAST_DRAW.dog(g,0,0,'E',(t||0)*5);g.restore()}
@@ -7655,7 +7655,7 @@ function iceFrame(dt){const P=PEACE,L=P.ice;for(const u of crew())if(u.ice&&!(L|
  if(!on)P.ice=[]}
 function drawFishI(g,x,y,a,k){g.save();g.translate(x,y);g.rotate(a);g.scale(k,k);poly(g,[-4,0,-8,-3,-8,3],'#7f98a8',OL,.9);ell(g,0,0,5,2.6,0,OL);ell(g,0,0,4.3,2,0,'#a8c0cc');ell(g,.4,.7,3.2,.9,0,'#e6eef2');circ(g,2.6,-.4,.6,'#1a1a1a');g.restore()}
 /* ---------- Rowing boats (Shane, Dec 27) ----------
-   Any man sent over water rows: his boat is under him from bank to bank, and lies pulled up where he landed for a while. Fishing: he rows out, fills a basket (a sack), brings it home and goes back, till the frost */
+   A man sent onto the water, or somewhere he can't walk to, rows: his boat is under him from bank to bank, and lies where he landed until someone takes it. Fishing: he rows out, fills a basket (a sack), brings it home and goes back, till the frost */
 HK.boats=()=>wwHas('boat')&&!winterOn();HK.rowed=()=>wwHas('boat');
 const onWater=u=>{const x=tileOf(u.x),y=tileOf(u.y);return inMap(x,y)&&wet(x,y)};let SHB=[];
 function boatSpot(u){const k=myB('keep')[0];if(!k)return null;const tk=crew().filter(g=>g!==u&&g.bf&&g.bf.x!=null).map(g=>g.bf);let b=null,bd=1e9;for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){const i=idx(x,y);if(terrain[i]!==2||explored[i]!==1)continue;const d=Math.hypot(x-k.tx,y-k.ty)+Math.hypot((x+.5)*T-u.x,(y+.5)*T-u.y)/T*.35;if(d>=bd||!deepWater(x,y,1)||!isNat(i)||tk.some(q=>Math.hypot(q.x/T-x,q.y/T-y)<3))continue;bd=d;b={x:(x+.5)*T,y:(y+.5)*T}}return b}
@@ -7665,14 +7665,15 @@ function boatFrame(dt){const has=wwHas('boat');if(!has&&!SHB.length)return;const
  for(const u of [...crew(),capt()]){if(!u||u.hidden||u.ride)continue;const w=onWater(u);
   /* the frost: whoever is still out walks in over the new ice */
   if(!on){if(u.bf)boatStop(u);if(u.bS){u.onIce=2;if(iceStep(u,u.bS[0],u.bS[1],dt)){u.bS=null;u.onIce=0;u.order={k:'idle'}}continue}if(w&&!u.onIce&&!u.iceS){const p=nearestWalk(tileOf(u.x),tileOf(u.y),20);if(p){u.bS=[(p[0]+.5)*T,(p[1]+.5)*T];u.onIce=2;u.order={k:'idle'};u.path=null}}continue}
-  if(w){u.bw=[u.x,u.y,u.fa||0];u.bwT=(u.bwT||0)+dt}else if(u.bw){if(u.bwT>1.2)SHB.push({x:u.bw[0],y:u.bw[1],fa:u.bw[2],t:gameTime});if(SHB.length>14)SHB.shift();u.bw=null;u.bwT=0}
+  if(w){if(!u.bw){/* he takes the boat that's lying there */let b=null,bd=T*4;for(const c of SHB){const d=Math.hypot(c.x-u.x,c.y-u.y);if(!c.end&&d<bd){bd=d;b=c}}if(b)SHB=SHB.filter(c=>c!==b)}u.bw=[u.x,u.y,u.fa||0];u.bwT=(u.bwT||0)+dt}else if(u.bw){if(u.bwT>1.2){SHB.push({x:u.bw[0],y:u.bw[1],fa:u.bw[2]});const o=u.order;if(o&&o.k==='move'&&!o.row&&!o.bf)u.path=null;/* ashore: the rest is on foot */}const L=SHB.filter(c=>!c.end);if(L.length>6)L[0].end=gameTime+3;u.bw=null;u.bwT=0}
   const q=u.bf;if(!q||!k)continue;const o=u.order||{},free=!o.k||o.k==='idle';if(u.nf||u.trail||u.fj||u.gRest||u.shovel||u.hk||u.raid||o.nfBack||o.sf||o.k==='attack')continue;if(u.patrol||u.dig||u.ice||u.wild||u.proj||!free&&!o.bf){boatStop(u);continue}/* given another order */
   const go=(x,y)=>{if(free||Math.hypot(o.dest.x-x,o.dest.y-y)>2){u.order={k:'move',dest:{x,y},bf:1};u.path=null}};
   if(q.st==='home'){const x=k.x+(u.id%5-2)*T*.5,y=(k.ty+B.keep.h)*T+T*.8;u.sack=1;if(Math.hypot(u.x-k.x,u.y-y)<T*2.4){u.sack=0;fishIn(u);q.st='go';q.t=0;u.order={k:'idle'};u.path=null}else go(x,y);continue}
   if(room<FISH_V){boatStop(u);if(gameTime-(PEACE.iceFull||-99)>60){PEACE.iceFull=gameTime;fullSay('No use fishing.')}continue}
   if(Math.hypot(u.x-q.x,u.y-q.y)>T*.5){q.st='go';q.w=(q.w||0)+(free?dt:0);if(q.w>12){boatStop(u);continue}go(q.x,q.y);continue}q.w=0;if(!free){u.order={k:'idle'};u.path=null}q.st='fish';u.fa=0;q.t+=dt;
   if(q.t>=fishS()){q.t=0;q.j=gameTime;u.fishN=(u.fishN||0)+1;if(u.fishN>=4)q.st='home'}}
- SHB=SHB.filter(b=>gameTime-b.t<14&&gameTime>=b.t)}
+ if(!on)for(const b of SHB)if(!b.end)b.end=gameTime+3;SHB=SHB.filter(b=>!b.end||gameTime<b.end&&b.end-gameTime<4);
+ if(on&&!PEACE.boatSay&&k){PEACE.boatSay=1;bramNote(`The boats are ready, ${sire()}. Pick a man and tap the water: he’ll row there. Fish sends him out to fish.`)}}
 /* a clinker-built rowing boat. part 0: the whole hull; 1: only the near side, drawn over the man's legs */
 function drawBoat(g,x,y,fa,part,row){const dir=dirOf(Math.cos(fa),Math.sin(fa)),side=dir==='E'||dir==='W',t=performance.now()/1000,bob=row==null?0:Math.sin(t*2+x*.05)*.9;g.save();g.translate(x,y+bob);if(dir==='W')g.scale(-1,1);
  const hull=(w,hh)=>{g.beginPath();g.moveTo(-w,-3);g.quadraticCurveTo(-w+2,hh,-w*.45,hh);g.lineTo(w*.5,hh);g.quadraticCurveTo(w*.95,hh-1,w+5,-6);g.quadraticCurveTo(w*.5,0,0,0);g.quadraticCurveTo(-w*.6,0,-w,-3);g.closePath()};
@@ -9231,7 +9232,7 @@ function trailSheet(T0){const K=TR_K[T0.k],y=T0.y,k=myB('keep')[0],L=myGuards().
 function drawSpear(g,x,y,a,al){g.save();g.translate(x,y);g.rotate(a);g.lineCap='round';g.strokeStyle=OL;g.lineWidth=3.4;g.beginPath();g.moveTo(-26,0);g.lineTo(al?6:2,0);g.stroke();g.strokeStyle='#a87848';g.lineWidth=2;g.beginPath();g.moveTo(-26,0);g.lineTo(al?6:2,0);g.stroke();if(al)poly(g,[5,-3.2,14,0,5,3.2],'#d7dde4',OL,.8);g.restore()}
 function drawSpears(g){const P=PEACE;if(!P)return;for(const s of P.trSp||[]){const a=gameTime-s.t;if(a<0||a>90)continue;g.save();g.globalAlpha=a>86?(90-a)/4:1;ell(g,s.x+3,s.y+2,6,2.4,0,'rgba(60,80,105,.35)');drawSpear(g,s.x,s.y,Math.PI/2+(Math.cos(s.a)>0?-.55:.55),0);g.restore()}
  for(const [q,s] of [...(P.trails||[]).flatMap(q=>(q.sp||[]).map(s=>[q,s])),...SPR.map(s=>{const t=byId.get(s.g);return[t?{x0:t.x,y0:t.y}:{x0:s.mx,y0:s.my},s]})]){if(!s.t||s.end)continue;const f=Math.max(0,Math.min(1,(gameTime-s.t)/s.d)),X=s.hit?q.x0:s.mx,Y=s.hit?q.y0-T*.5:s.my,x=s.x+(X-s.x)*f,y0=s.y-T*.7+(Y-s.y+T*.7)*f,z=Math.sin(f*Math.PI)*T*.7;ell(g,x,y0+T*.6,7,2.4,0,'rgba(40,50,70,.25)');drawSpear(g,x,y0-z,Math.atan2(Y-s.y+T*.7-Math.cos(f*Math.PI)*T*2.2,X-s.x),1)}}
-function drawVacant(g){try{for(const b of SHB){g.globalAlpha=Math.min(1,(14-(gameTime-b.t))/3);drawBoat(g,b.x,b.y+3,b.fa,0);drawBoat(g,b.x,b.y+3,b.fa,1);g.globalAlpha=1}drawWild(g);drawOldBar(g);drawSpears(g);drawHvTally(g);drawIce(g);drawFamBeast(g);drawStoves(g);drawSplash(g);drawFore(g);drawHelp(g);trSay(g);drawGain(g)}catch(e){}drawRoyal(g);const z=cam.z;for(const b of ents){if(b.dead||b.team!==0||b.type!=='cabin'||!b.complete||!b.vacant)continue;const x=b.x,y=b.ty*T-8/z*1.2;g.save();g.font=`800 ${Math.round(10/z*10)/10}px system-ui`;const tx='Empty',w=g.measureText(tx).width+14/z;g.fillStyle='rgba(30,24,16,.82)';g.strokeStyle='#cbb98a';g.lineWidth=1.2/z;g.beginPath();g.roundRect?g.roundRect(x-w/2,y-8/z,w,16/z,8/z):g.rect(x-w/2,y-8/z,w,16/z);g.fill();g.stroke();g.fillStyle='#e8dcc0';g.textAlign='center';g.textBaseline='middle';g.fillText(tx,x,y+.5/z);g.restore()}g.textBaseline='alphabetic'}
+function drawVacant(g){try{for(const b of SHB){g.globalAlpha=b.end?Math.max(0,Math.min(1,(b.end-gameTime)/3)):1;drawBoat(g,b.x,b.y+3,b.fa,0);drawBoat(g,b.x,b.y+3,b.fa,1);g.globalAlpha=1}drawWild(g);drawOldBar(g);drawSpears(g);drawHvTally(g);drawIce(g);drawFamBeast(g);drawStoves(g);drawSplash(g);drawFore(g);drawHelp(g);trSay(g);drawGain(g)}catch(e){}drawRoyal(g);const z=cam.z;for(const b of ents){if(b.dead||b.team!==0||b.type!=='cabin'||!b.complete||!b.vacant)continue;const x=b.x,y=b.ty*T-8/z*1.2;g.save();g.font=`800 ${Math.round(10/z*10)/10}px system-ui`;const tx='Empty',w=g.measureText(tx).width+14/z;g.fillStyle='rgba(30,24,16,.82)';g.strokeStyle='#cbb98a';g.lineWidth=1.2/z;g.beginPath();g.roundRect?g.roundRect(x-w/2,y-8/z,w,16/z,8/z):g.rect(x-w/2,y-8/z,w,16/z);g.fill();g.stroke();g.fillStyle='#e8dcc0';g.textAlign='center';g.textBaseline='middle';g.fillText(tx,x,y+.5/z);g.restore()}g.textBaseline='alphabetic'}
 function attView(){return{x0:cam.x,x1:cam.x+W/cam.z,y0:cam.y+(topH+4)/cam.z,y1:cam.y+(H-panelH-6)/cam.z}}
 function attPos(a){const v=attView(),z=cam.z,ax=a.x,ay=a.y-T*1.4,m=26/z;if(ax>v.x0+m&&ax<v.x1-m&&ay>v.y0+m&&ay<v.y1-m)return{x:ax,y:ay,off:0};
  return{x:Math.max(v.x0+m,Math.min(v.x1-m,ax)),y:Math.max(v.y0+m+((130+(ax<v.x0+m+40/z?Math.max(0,SQ_N*49-18):0))/z),Math.min(v.y1-m,ay)),off:1,ang:Math.atan2(ay-Math.max(v.y0+m,Math.min(v.y1-m,ay)),ax-Math.max(v.x0+m,Math.min(v.x1-m,ax)))}}
@@ -11495,6 +11496,7 @@ function startScreen(step){{const c=document.getElementById('twChip');if(c)c.hid
  
 // "What's new": tap the version number on the home screen. Newest first; short, player-facing.
 const NEWS=[/* Ashvale: Peacetime's own history (Shane, Dec 20): every update, dated, short and player-facing, so it can be posted */
+ ['0.371','Fish Need Water',['Families only fish from the bank, with their lines in the water.','The rowing boat beside the Town Center rests on logs, not in a puddle.','Men walk unless told to row: pick a man and tap the water. A boat stays where it was left until someone takes it.']],
  ['0.370','In by the Fire',['Seek shelter shows at the Town Center whenever a blizzard blows. The men come in, warm up at full speed and stay in until thou callest them out.']],
  ['0.369','A Softer Edge',['The pale outline round thy people is thinner and fainter.']],
  ['0.368','Down to the Rock',['The mine is repainted: rock, timbers, lanterns and the men at work.','Every building and stage in the Codex has a painting; tap it to see it large.','Each rank has a new painted home.']],
