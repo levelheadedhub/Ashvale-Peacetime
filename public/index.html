@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- GAME_VERSION='0.999' : frozen on purpose. Copies older than 0.100 read the first version they find as a decimal number, so this tells them to update once; never change it --><script>window.GAME_VERSION='0.368'</script><!-- the version sits at the very top, so the update check only has to read the first few bytes -->
+<!-- GAME_VERSION='0.999' : frozen on purpose. Copies older than 0.100 read the first version they find as a decimal number, so this tells them to update once; never change it --><script>window.GAME_VERSION='0.369'</script><!-- the version sits at the very top, so the update check only has to read the first few bytes -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -985,7 +985,7 @@ html body #petPop{background:linear-gradient(#f6e9c8,#e7d3a4)!important;color:#2
   <button id="sndPill" hidden>🔊 Tap for sound</button>
 </div>
 
-<script src="sim.js?v=0.368"></script>
+<script src="sim.js?v=0.369"></script>
 <script>
 (()=>{
 'use strict';
@@ -5310,10 +5310,11 @@ function figSprite(u,dir,pose,frame){
   else{L.trim='#e8bb52';L.cape=tc.c;L.head=H?'skullhelm':'greathelm';L.bulk*=1.06}}/* thy Captain stands out from his guard: gold trim, a cloak in thy colours, a great helm */
  try{if(mount&&pose==='dead')paintFallenMount(g,s,L);else if(mount)paintMounted(g,s,L,dd,frame,pose);else if(pose==='dead')paintFallen(g,s,L);else paintPerson(g,s,L,dd,frame,pose)}catch(e){console.error('fig',key,e)}
  if(coat&&u.chill){g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(70,140,255,.5)';g.fillRect(0,0,c.width,c.height);g.restore()}/* blue with cold */
- if(freshOn())figRim(c,K,winterOn()?'#2a180c':'#fff3cf');
+ if(freshOn())winterOn()?figRim(c,K,'#2a180c',.6,1):figRim(c,K,'#f3e4ba',.42,.55);
  c.ox=ox;c.oy=oy;c.ww=W;c.hh=Hh;lruPut(figCache,key,c,420);return c}
 /* a thin rim, painted once into the sprite: cream on the grass, dark on the snow, so people stand out from the ground (Shane, Dec 28) */
-function figRim(c,K,col){const m=document.createElement('canvas');m.width=c.width;m.height=c.height;const q=m.getContext('2d');q.drawImage(c,0,0);q.globalCompositeOperation='source-in';q.fillStyle=col;q.fillRect(0,0,m.width,m.height);const g=c.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-over';const d=K*.6;for(let i=0;i<12;i++)g.drawImage(m,Math.cos(i*TAU/12)*d,Math.sin(i*TAU/12)*d);g.restore();m.width=m.height=0}
+/* the summer outline is thin and half see-through (Shane, Dec 28: take the white outline down a bit) */
+function figRim(c,K,col,th,al){const m=document.createElement('canvas');m.width=c.width;m.height=c.height;const q=m.getContext('2d');q.drawImage(c,0,0);q.globalCompositeOperation='source-in';q.fillStyle=col;q.fillRect(0,0,m.width,m.height);const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const w=o.getContext('2d'),d=K*th;for(let i=0;i<12;i++)w.drawImage(m,Math.cos(i*TAU/12)*d,Math.sin(i*TAU/12)*d);const g=c.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-over';g.globalAlpha=al;g.drawImage(o,0,0);g.restore();m.width=m.height=o.width=o.height=0}
 /* the settlers' women: long calico dresses, white aprons and sunbonnets, like the prairie (Shane, Nov 30) */
 const DRESS=['#5a6f9a','#8a5a4a','#7a6a8e','#5f7a5a','#9a6a72'];
 function drawWoman(g,x,fy,k,dir,ph,mv,col,kids){g.save();g.translate(x,fy);g.scale(k*dir,k);const sw=mv?Math.sin(ph)*1.2:0;
@@ -11493,6 +11494,7 @@ function startScreen(step){{const c=document.getElementById('twChip');if(c)c.hid
  
 // "What's new": tap the version number on the home screen. Newest first; short, player-facing.
 const NEWS=[/* Ashvale: Peacetime's own history (Shane, Dec 20): every update, dated, short and player-facing, so it can be posted */
+ ['0.369','A Softer Edge',['The pale outline round thy people is thinner and fainter.']],
  ['0.368','Down to the Rock',['The mine is repainted: rock, timbers, lanterns and the men at work.','Every building and stage in the Codex has a painting; tap it to see it large.','Each rank has a new painted home.']],
  ['0.367','Painted Cards',['Every card has a new painting across the top, in the style of the season scenes.','New pictures for the winter projects, the trader’s goods, the old places, the mine and the gifts of spring.']],
  ['0.366','Sun and Moon',['The season scenes on the pause screen follow the day: the sun and moon stand where they are over thy town.']],
