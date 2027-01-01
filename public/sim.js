@@ -91,6 +91,7 @@ const B={
  pen:{name:'Livestock Pen',w:3,h:3,hp:300,armor:1,cost:{g:120,w:60},time:25,sight:3,desc:'Up to six beasts, any mix. A laborer tends it. A torch nearby keeps wolves off.'},
  ditch:{name:'Ditch',w:1,h:1,hp:1,armor:0,cost:{g:4,w:0},time:1,sight:1,desc:'Leads river water to the wheat. Nobody can cross it without a road or a bridge over it.'},/* Ashvale (Dec 21) */
  field:{name:'Wheat Field',w:1,h:1,hp:1,armor:0,cost:{g:6,w:0},time:1,sight:1,desc:'The crown’s wheat, sown tile by tile. Every four tiles of ripe wheat feed one of the crown’s men.'},/* Ashvale (Dec 21) */
+ campsite:{name:'Camp',w:3,h:3,hp:1,time:1,cost:{g:0,w:0,s:0},desc:'Drag the camp where thou want it.'},
  graveyard:{name:'Graveyard',w:4,h:4,hp:1,armor:0,cost:{g:0,w:0},time:0,sight:0,desc:'Where our dead are laid to rest.'},
  icehole:{name:'Fishing Hole',w:1,h:1,hp:1,armor:0,cost:{g:0,w:0},time:0,sight:0,desc:'A hole in the ice. Winter only.'},
  torch:{name:'Torch',w:1,h:1,hp:120,armor:1,cost:{g:0,w:20},time:6,sight:7,light:4,desc:'Lights the dark and keeps watch: clears the fog around it and lets you see far at night. Night creatures shun its light.'},
@@ -285,7 +286,7 @@ function genPeace(){
  for(let k=0;k<5;k++){const t=(k-2)*W*.22+(rng()-.5)*8,o=roff-wig(t);fordC(c0+nx*o-ny*t,c0+ny*o+nx*t,3.4)}
  // the start: open meadow, well in from the edge, away from the high ground, with wood and stone within reach
  let best=null,bs=-1e9;
- for(let tr=0;tr<900;tr++){const x=12+((rng()*(W-27))|0),y=12+((rng()*(W-27))|0);let mead=0,hi=0,wet=0;
+ for(let tr=0;tr<900;tr++){const x=25+((rng()*(W-53))|0),y=25+((rng()*(W-53))|0);let mead=0,hi=0,wet=0;/* room to look round on every side (Shane, Jan 1) */
   for(let dy=-7;dy<=7;dy+=2)for(let dx=-7;dx<=7;dx+=2){const b=BIO[idx(x+dx,y+dy)];if(b===0)mead++;else if(b===4)hi++;else if(b===3)wet++}
 const sc=mead*2-hi*4-wet*2+(Math.abs(sd(x+1.5,y+1.5))<7?-60:0)+rng()*3;if(sc>bs){bs=sc;best=[x,y]}}
  const [kx,ky]=best,kc=[kx+1.5,ky+1.5];
