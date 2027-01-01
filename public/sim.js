@@ -266,8 +266,9 @@ function genPeace(){
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y),j=(nj(x,y)-.5)*.06;E[i]=ne(x,y)*.8+ne2(x,y)*.2+j;M[i]=nm(x,y)*.8+nm2(x,y)*.2-j}
  // biome by share of the land, so every map has all five: the highest ground is highland, then hills; of the rest, the wettest is wetland, then forest
  const q=(a,f)=>{const s=Float32Array.from(a).sort();return s[Math.min(s.length-1,Math.floor(s.length*f))]};
- const eHi=Infinity,eHill=q(E,.72);/* all lowland now: no snowy highland, since winter comes with the seasons (Shane, Dec 22) */
- const low=[];for(let i=0;i<N;i++)if(E[i]<eHill)low.push(M[i]);low.sort((a,b)=>a-b);const mWet=low[Math.floor(low.length*.80)],mFor=low[Math.floor(low.length*.46)];
+ const LP=HK.landPick&&HK.landPick()||'',RV=LP==='river',FO=LP==='forest',HI=LP==='hills';/* the land he chose: by the river, in the forest, under the hills (Shane, Jan 1) */
+ const eHi=Infinity,eHill=q(E,RV?.88:FO?.85:HI?.5:.72);/* all lowland now: no snowy highland, since winter comes with the seasons (Shane, Dec 22) */
+ const low=[];for(let i=0;i<N;i++)if(E[i]<eHill)low.push(M[i]);low.sort((a,b)=>a-b);const mWet=low[Math.floor(low.length*(RV?.78:FO?.95:HI?.93:.80))],mFor=low[Math.floor(low.length*(RV?.58:FO?.22:HI?.55:.46))];
  for(let i=0;i<N;i++)BIO[i]=E[i]>=eHi?4:E[i]>=eHill?2:M[i]>=mWet?3:M[i]>=mFor?1:0;
  deco.fill(0);
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y),b=BIO[i],v=n1(x,y)*.72+n2(x,y)*.28,r=n3(x,y),p=n4(x,y);let t=0;
@@ -278,7 +279,7 @@ function genPeace(){
   else{if(r>.56)t=3;else if(v>.62)t=1}
   terrain[i]=t;if(t===0&&b!==4){if(n5(x,y)>(b===0?.66:.76)&&hash(x,y)<.55)deco[i]=1;else if(hash(x+7,y+3)<.03)deco[i]=4}}
  // one winding river right across the land, with fords
- const c0=(W-1)/2,ra=rng()*Math.PI,nx=Math.cos(ra),ny=Math.sin(ra),roff=(rng()-.5)*W*.3,rw=1.6+rng()*.9,wa=.8+rng()*1.4,wf=.08+rng()*.1;
+ const c0=(W-1)/2,ra=rng()*Math.PI,nx=Math.cos(ra),ny=Math.sin(ra),roff=(rng()-.5)*W*.3,rw=(RV?2.6:HI?1.1:1.6)+rng()*.9,wa=.8+rng()*1.4,wf=.08+rng()*.1;
  const sd=(x,y)=>(x-c0)*nx+(y-c0)*ny-roff,al=(x,y)=>-(x-c0)*ny+(y-c0)*nx,wig=t=>Math.sin(t*wf+seedPhase)*wa*1.6+Math.sin(t*.05+1)*2;
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(Math.abs(sd(x,y)+wig(al(x,y)))<rw){const i=idx(x,y);terrain[i]=2;deco[i]=0}
  const clearC=(cx,cy,r)=>{for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if(inMap(x,y)&&Math.hypot(x+.5-cx,y+.5-cy)<r){const j=idx(x,y);terrain[j]=0;if(deco[j]===4)deco[j]=0}};
@@ -288,7 +289,8 @@ function genPeace(){
  let best=null,bs=-1e9;
  for(let tr=0;tr<900;tr++){const x=25+((rng()*(W-53))|0),y=25+((rng()*(W-53))|0);let mead=0,hi=0,wet=0;/* room to look round on every side (Shane, Jan 1) */
   for(let dy=-7;dy<=7;dy+=2)for(let dx=-7;dx<=7;dx+=2){const b=BIO[idx(x+dx,y+dy)];if(b===0)mead++;else if(b===4)hi++;else if(b===3)wet++}
-const sc=mead*2-hi*4-wet*2+(Math.abs(sd(x+1.5,y+1.5))<7?-60:0)+rng()*3;if(sc>bs){bs=sc;best=[x,y]}}
+const ds=Math.abs(sd(x+1.5,y+1.5));let nr=0;if(LP)for(let a=0;a<16;a++)for(const q of [9,13,17]){const X=Math.round(x+Math.cos(a/16*TAU)*q),Y=Math.round(y+Math.sin(a/16*TAU)*q);if(inMap(X,Y)){const t=terrain[idx(X,Y)];nr+=FO?(t===1?1:0):HI?(t===3?1:0):t===2?1:0}}
+const sc=mead*(LP?1:2)-hi*4-wet*2+(ds<7?-60:0)+(RV?nr*3-(ds>15?(ds-15)*4:0):FO?nr*3-(ds>26?(ds-26)*2:0):HI?nr*3-Math.abs(ds-19)*2.5:0)+rng()*3;if(sc>bs){bs=sc;best=[x,y]}}
  const [kx,ky]=best,kc=[kx+1.5,ky+1.5];
  const forest=(cx,cy,r)=>{for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if(inMap(x,y)&&terrain[idx(x,y)]!==2&&Math.hypot(x+.5-cx,y+.5-cy)<r*(.8+hash(x,y)*.4)){terrain[idx(x,y)]=1;deco[idx(x,y)]=0}};
  for(let i=0;i<3;i++){const an=rng()*TAU,dd=9.5+rng()*2.5;forest(kc[0]+Math.cos(an)*dd,kc[1]+Math.sin(an)*dd,2.6+rng()*1.6)}
@@ -985,9 +987,9 @@ let WOLF={den:null,wiped:-999,pup:0,rx:0,ry:0,rt:0,howl:0};
 function wolfTick(dt){if(WOLF.chk>0){WOLF.chk-=dt;return}WOLF.chk=20;
  const pack=ents.filter(e=>!e.dead&&e.type==='wolf'&&!e.oldG);
  if(!pack.length){if(WOLF.den&&WOLF.wiped<0)WOLF.wiped=gameTime;if(WOLF.den&&gameTime-WOLF.wiped<420)return;
-  let p=wwSpot(16,6);if(p&&HK.fresh&&HK.fresh()){const k=ents.find(e=>!e.dead&&e.team===0&&e.type==='keep'),far=w=>{const d=Math.hypot(w[0]/T-k.x/T,w[1]/T-k.y/T);return d<28?200-d:d};if(k)for(let z=0;z<25&&(far(p)>48);z++){const w=wwSpot(16,6);if(w&&far(w)<far(p))p=w}}/* within a hunt's walk of the town, never on its doorstep (Shane, Dec 28: pelts come from wolves) */if(!p)return;WOLF.den={x:p[0],y:p[1]};WOLF.wiped=-1;WOLF.pup=gameTime;const n=5+((rng()*2)|0);
+  let p=wwSpot(16,6);if(p&&HK.fresh&&HK.fresh()){const k=ents.find(e=>!e.dead&&e.team===0&&e.type==='keep'),far=w=>{const d=Math.hypot(w[0]/T-k.x/T,w[1]/T-k.y/T);return d<28?200-d:d};if(k)for(let z=0;z<25&&(far(p)>48);z++){const w=wwSpot(16,6);if(w&&far(w)<far(p))p=w}}/* within a hunt's walk of the town, never on its doorstep (Shane, Dec 28: pelts come from wolves) */if(!p)return;WOLF.den={x:p[0],y:p[1]};WOLF.wiped=-1;WOLF.pup=gameTime;const WF=HK.homeLand&&HK.homeLand()==='forest'?2:0,n=5+WF+((rng()*2)|0);
   for(let i=0;i<n;i++)mkWolf(p[0]+(rng()-.5)*T*2,p[1]+(rng()-.5)*T*2);return}
- if(pack.length<5&&gameTime-WOLF.pup>200&&WOLF.den){WOLF.pup=gameTime;mkWolf(WOLF.den.x,WOLF.den.y)}}// the pack slowly grows back
+ if(pack.length<5+(HK.homeLand&&HK.homeLand()==='forest'?2:0)&&gameTime-WOLF.pup>200&&WOLF.den){WOLF.pup=gameTime;mkWolf(WOLF.den.x,WOLF.den.y)}}// the pack slowly grows back
 function mkWolf(x,y){const C=CR.wolf,tx=tileOf(x),ty=tileOf(y);if(!inMap(tx,ty)||!walk(tx,ty)){x=WOLF.den.x;y=WOLF.den.y}
  addEnt({cat:'c',type:'wolf',team:-1,x,y,hp:C.hp,maxHp:C.hp,fa:rng()*TAU,anim:0,mv:false,wt:rng()*4,go:0,run:0,rest:0,sc:rng()*.5,hurt:0,cd:0,lunge:0,born:gameTime,den:WOLF.den,ox:(rng()-.5)*T*3,oy:(rng()-.5)*T*3})}
 function packCall(c,t){for(const e of ents)if(!e.dead&&e.type==='wolf'&&e!==c&&!e.tgt&&!(e.flee>0)&&(e.x-c.x)**2+(e.y-c.y)**2<(11*T)**2)e.tgt=t.id}
@@ -1135,7 +1137,7 @@ function critOk(x,y){const tx=tileOf(x),ty=tileOf(y);return inMap(tx,ty)&&walk(t
 function spawnCritters(){
  if(nightK()>.25)return;const first=!ents.some(e=>e.type==='deer'||e.type==='rabbit');// the map starts (and each morning begins) well stocked
  const sc=Math.sqrt(MW*MH/5184);// grows with map width, not area, so big 4-kingdom maps don't overflow with game
- for(const type of ['deer','rabbit']){const C=CR[type],have=ents.filter(e=>!e.dead&&e.cat==='c'&&e.type===type).length,cap=Math.max(1,Math.round(C.max*sc*WILD_MUL));
+ for(const type of ['deer','rabbit']){const C=CR[type],have=ents.filter(e=>!e.dead&&e.cat==='c'&&e.type===type).length,cap=Math.max(1,Math.round(C.max*sc*WILD_MUL*(type==='deer'&&HK.homeLand&&HK.homeLand()==='forest'?1.6:1)));
   let herds=first?12:2,cnt=have;
   for(let tries=0;tries<(first?400:60)&&herds>0&&cnt<cap;tries++){const x=(rng()*MW)|0,y=(rng()*MH)|0;if(!walk(x,y)||terrain[idx(x,y)]!==0)continue;
    let wood=false;for(let dy=-2;dy<=2&&!wood;dy++)for(let dx=-2;dx<=2;dx++)if(inMap(x+dx,y+dy)&&terrain[idx(x+dx,y+dy)]===1){wood=true;break}
