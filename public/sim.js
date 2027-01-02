@@ -486,6 +486,7 @@ function regrowTick(){const fr=HK.fresh&&HK.fresh();
   if(fr&&HK.winterOn&&HK.winterOn()){r[1]=gameTime+30;continue}/* nothing grows under the snow */
   if(terrain[i]!==0||deco[i]===10||deco[i]===2||occ[i]!==0||(HK.noRegrow&&HK.noRegrow(i))){REGROW.splice(k,1);continue}
   if(ents.some(e=>!e.dead&&((e.cat==='u'&&!U[e.type].fly&&Math.abs(e.x/T-x-.5)<1&&Math.abs(e.y/T-y-.5)<1)||((e.cat==='b'||e.cat==='m')&&rectDist((x+.5)*T,(y+.5)*T,e)<3.5*T)))){if(ents.some(e=>!e.dead&&(e.cat==='b'||e.cat==='m')&&rectDist((x+.5)*T,(y+.5)*T,e)<3.5*T)){REGROW.splice(k,1);continue}r[1]=gameTime+20;continue}/* never regrow within 3 tiles of a building or mine, so no one gets walled in by new forest */
+  if(fr&&HK.choke&&HK.choke(i)){r[1]=gameTime+60;continue}/* a way through stays a way through */
   terrain[i]=1;treeWood[i]=50;deco[i]=0;HK.tile(x,y,i);REGROW.splice(k,1)}}
 function THORN2(dt){
  const th=[];let open=0;for(let i=0;i<N;i++){if(terrain[i]===7)th.push(i);else if(terrain[i]===0)open++}
@@ -1568,6 +1569,7 @@ function fleeTick(u,dt,wyrmOnly){if(u.hidden||u.shel)return false;const o=u.orde
  const a=Math.atan2(u.y-e.y,u.x-e.x),p=nearestWalk(tileOf(u.x+Math.cos(a)*6*T),tileOf(u.y+Math.sin(a)*6*T),6);if(!p)return false;
  if(!o.flee)u.fleePrev=o.k&&o.k!=='idle'&&o.k!=='move'?o:null;u.order={k:'move',dest:{x:(p[0]+.5)*T,y:(p[1]+.5)*T},flee:1};u.path=null;return true}
 function settlerTick(u,dt){const S=u.settler;if(u.shel){S.job=null;return false}/* running for shelter: no stopping */
+ if(S.come){S.job=null;return false}/* on the way to her first home: nothing else first (Shane, Jan 2) */
  if(u.mob)return false;/* the uprising: he marches with the mob, torch in hand */
  if(u.team>=0&&!S.consort&&fleeTick(u,dt)){S.job=null;S.ride=false}const o=u.order;if(o.flee)return false;
  /* stuck on the way somewhere (5 seconds without getting anywhere): give it up and think again */
