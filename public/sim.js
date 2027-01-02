@@ -268,13 +268,13 @@ function genPeace(){
  const q=(a,f)=>{const s=Float32Array.from(a).sort();return s[Math.min(s.length-1,Math.floor(s.length*f))]};
  const LP=HK.landPick&&HK.landPick()||'',RV=LP==='river',FO=LP==='forest',HI=LP==='hills';/* the land he chose: by the river, in the forest, under the hills (Shane, Jan 1) */
  const eHi=Infinity,eHill=q(E,RV?.88:FO?.85:HI?.5:.72);/* all lowland now: no snowy highland, since winter comes with the seasons (Shane, Dec 22) */
- const low=[];for(let i=0;i<N;i++)if(E[i]<eHill)low.push(M[i]);low.sort((a,b)=>a-b);const mWet=low[Math.floor(low.length*(RV?.78:FO?.95:HI?.93:.80))],mFor=low[Math.floor(low.length*(RV?.58:FO?.22:HI?.55:.46))];
+ const low=[];for(let i=0;i<N;i++)if(E[i]<eHill)low.push(M[i]);low.sort((a,b)=>a-b);const mWet=low[Math.floor(low.length*(RV?.84:FO?.95:HI?.93:.84))],mFor=low[Math.floor(low.length*(RV?.66:FO?.36:HI?.64:.58))];
  for(let i=0;i<N;i++)BIO[i]=E[i]>=eHi?4:E[i]>=eHill?2:M[i]>=mWet?3:M[i]>=mFor?1:0;
  deco.fill(0);
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y),b=BIO[i],v=n1(x,y)*.72+n2(x,y)*.28,r=n3(x,y),p=n4(x,y);let t=0;
-  if(b===0){if(v>.70)t=1;else if(r>.82)t=3;if(p>.86)t=2}
-  else if(b===1){if(v>.40)t=1;else if(r>.86)t=3;if(p>.9)t=2}
-  else if(b===2){if(r>.52)t=3;else if(v>.68)t=1}
+  if(b===0){if(v>.73)t=1;else if(r>.82)t=3;if(p>.86)t=2}
+  else if(b===1){if(v>(FO?.50:.47))t=1;/* glades in the woods: room to build (Shane, Jan 2) */else if(r>.86)t=3;if(p>.9)t=2}
+  else if(b===2){if(r>.57)t=3;else if(v>.70)t=1}
   else if(b===3){if(p>.56)t=2;else if(p>.49)t=4;else if(v>.72)t=1}
   else{if(r>.56)t=3;else if(v>.62)t=1}
   terrain[i]=t;if(t===0&&b!==4){if(n5(x,y)>(b===0?.66:.76)&&hash(x,y)<.55)deco[i]=1;else if(hash(x+7,y+3)<.03)deco[i]=4}}
@@ -293,9 +293,9 @@ const ds=Math.abs(sd(x+1.5,y+1.5));let nr=0;if(LP)for(let a=0;a<16;a++)for(const
 const sc=mead*(LP?1:2)-hi*4-wet*2+(ds<7?-60:0)+(RV?nr*3-(ds>15?(ds-15)*4:0):FO?nr*3-(ds>26?(ds-26)*2:0):HI?nr*3-Math.abs(ds-19)*2.5:0)+rng()*3;if(sc>bs){bs=sc;best=[x,y]}}
  const [kx,ky]=best,kc=[kx+1.5,ky+1.5];
  const forest=(cx,cy,r)=>{for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if(inMap(x,y)&&terrain[idx(x,y)]!==2&&Math.hypot(x+.5-cx,y+.5-cy)<r*(.8+hash(x,y)*.4)){terrain[idx(x,y)]=1;deco[idx(x,y)]=0}};
- for(let i=0;i<3;i++){const an=rng()*TAU,dd=9.5+rng()*2.5;forest(kc[0]+Math.cos(an)*dd,kc[1]+Math.sin(an)*dd,2.6+rng()*1.6)}
- {const an=rng()*TAU,dd=10.5+rng()*2,rx=kc[0]+Math.cos(an)*dd,ry=kc[1]+Math.sin(an)*dd;for(let y=Math.floor(ry-2);y<=ry+2;y++)for(let x=Math.floor(rx-2);x<=rx+2;x++)if(inMap(x,y)&&terrain[idx(x,y)]!==2&&Math.hypot(x+.5-rx,y+.5-ry)<1.9*(.8+hash(x,y)*.4)){terrain[idx(x,y)]=3;deco[idx(x,y)]=0}}
- clearC(kc[0]+2,kc[1]+1.5,7.5);for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++)if(Math.hypot(x,y)<8.5&&inMap(kx+x,ky+y))BIO[idx(kx+x,ky+y)]=0;/* the clearing is meadow */
+ for(let i=0;i<3;i++){const an=rng()*TAU,dd=12+rng()*2.5;forest(kc[0]+Math.cos(an)*dd,kc[1]+Math.sin(an)*dd,2.4+rng()*1.4)}
+ {const an=rng()*TAU,dd=12+rng()*2,rx=kc[0]+Math.cos(an)*dd,ry=kc[1]+Math.sin(an)*dd;for(let y=Math.floor(ry-2);y<=ry+2;y++)for(let x=Math.floor(rx-2);x<=rx+2;x++)if(inMap(x,y)&&terrain[idx(x,y)]!==2&&Math.hypot(x+.5-rx,y+.5-ry)<1.9*(.8+hash(x,y)*.4)){terrain[idx(x,y)]=3;deco[idx(x,y)]=0}}
+ clearC(kc[0]+1,kc[1]+1,10);for(let y=-11;y<=11;y++)for(let x=-11;x<=11;x++)if(Math.hypot(x,y)<10.5&&inMap(kx+x,ky+y))BIO[idx(kx+x,ky+y)]=0;/* the clearing is meadow */
  openPaths(Math.floor(kc[0]),Math.floor(kc[1]));
  for(let i=0;i<N;i++)treeWood[i]=terrain[i]===1?(BIO[i]===1?80:50):terrain[i]===3?(BIO[i]===2||BIO[i]===4?90:60):0;/* the deep forest's trees and the hills' rock hold more */
  return{peace:true,keep:[kx,ky]};
@@ -499,7 +499,7 @@ function THORN2(dt){
   const c=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[bx+dx,by+dy]).filter(([x,y])=>inMap(x,y)&&thornOk(idx(x,y)));if(!c.length)continue;
   if(rng()<(push?.8:.4))c.sort((a,b2)=>near(a[0],a[1])-near(b2[0],b2[1]));else c.sort(()=>rng()-.5);// creep toward the kingdoms
   const [x,y]=c[0],j=idx(x,y);terrain[j]=7;deco[j]=0;HK.tile(x,y,j)}}
-function fellTree(i){terrain[i]=0;if(deco)deco[i]=0;treeWood[i]=0;HK.tile(i%MW,(i/MW)|0,i);if(LP().regrow&&!CLASSIC)REGROW.push([i,gameTime+150+rng()*120]);else if(HK.fresh&&HK.fresh())REGROW.push([i,gameTime+90+Math.random()*60])}/* Dec 26: trees grow back in 1.5-2.5 min so timber keeps up */
+function fellTree(i){terrain[i]=0;if(deco)deco[i]=0;treeWood[i]=0;HK.tile(i%MW,(i/MW)|0,i);if(LP().regrow&&!CLASSIC)REGROW.push([i,gameTime+150+rng()*120]);else if(HK.fresh&&HK.fresh())REGROW.push([i,gameTime+300+Math.random()*120])}/* Jan 2: 5-7 minutes, and never within seven tiles of a building (1.5-2.5 before: no ground could be cleared) */
 /* ---------- entities ---------- */
 function addEnt(e){e.id=nextId++;ents.push(e);byId.set(e.id,e);return e}
 function setOcc(e,v){const gate=v&&e.type==='toll'&&HK.fresh&&HK.fresh();for(let y=e.ty;y<e.ty+e.h;y++)for(let x=e.tx;x<e.tx+e.w;x++){if(gate&&x===e.tx+1)continue;if(e.gate){if(v)GT.set(idx(x,y),e.id);else GT.delete(idx(x,y));occ[idx(x,y)]=0;continue}occ[idx(x,y)]=v}}/* Peacetime: the Toll Gate's opening stays open, so people walk through it (Shane, Dec 20) */
@@ -529,7 +529,7 @@ function placeOutRect(u,e,toX,toY){
  }
  if(best){u.x=best[0]+(Math.random()-.5)*6;u.y=best[1]+(Math.random()-.5)*6}
 }
-function canPlace(tx,ty,w,h,margin){
+function canPlace(tx,ty,w,h,margin){if(HK.parked&&HK.parked(tx,ty,w,h))return false;
  for(let y=ty-margin;y<ty+h+margin;y++)for(let x=tx-margin;x<tx+w+margin;x++){
   const inner=x>=tx&&x<tx+w&&y>=ty&&y<ty+h;
   if(!inMap(x,y))return false;const i=idx(x,y);
